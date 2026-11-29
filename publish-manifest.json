@@ -1042,24 +1042,24 @@
       "sha256": "d48e88f0ac0e8308f2009e2048569e7fa0a03c8b63895ea8a6667bde4646c477"
     },
     "membership/index.html": {
-      "bytes": 28487,
-      "sha256": "9a7decdfef147216802e34e47594a7121f92e93c11aecfd1ef63b0c01dff4cb6"
+      "bytes": 31641,
+      "sha256": "48660eca8c9a4cf2fb21c83a70f56439bc907f3b24fd22e23514757e2ce72c02"
     },
     "membership/membership.css": {
       "bytes": 17387,
       "sha256": "7ba008526a8012b76b78e4a8d751c5497eb23f5075f1e13c656aed6a51fe5d29"
     },
     "membership/membership.js": {
-      "bytes": 49245,
-      "sha256": "53d169718cbcfde6e83f8f276793836246f9c793594373b3efd7b8b9ba62afb0"
+      "bytes": 52601,
+      "sha256": "2f4c4b86b8b439770168b51ff1d87362e96442296280a07fb4a7cdf6a0a8774b"
     },
     "motion.css": {
       "bytes": 8872,
       "sha256": "47e0d1d4113b8e738a01688b92284ad2cd4faaf8adfb9b8ea6d07c21a3c7899f"
     },
     "privacy/index.html": {
-      "bytes": 93571,
-      "sha256": "cba55ad0bcef005f7611923f8b6b583b57d96e25b7f813bf5a9e29b9bb55def8"
+      "bytes": 95607,
+      "sha256": "35f7a78b6405aac782cda331d5866611f4fc31d2c9b0f906f48c637e50c809d5"
     },
     "robots.txt": {
       "bytes": 71,
@@ -1082,12 +1082,12 @@
       "sha256": "14e67e042655322654f62b0522b418f4f6257ea50c584e56ea36fdc571b8a828"
     },
     "support/index.html": {
-      "bytes": 15482,
-      "sha256": "2fdb96c8241faebbb81fb664e6f65181ebdd5482a2f8bfe78230b22dd160f116"
+      "bytes": 16573,
+      "sha256": "dd8fac07ce3bd4acda8b2f226a180702ada184df5a8d48fdeb8685772ce5160e"
     },
     "terms/index.html": {
-      "bytes": 32199,
-      "sha256": "437b054ef5f335e73671a5102cab52809007eb3ed2ca180d869a327ac4b1a519"
+      "bytes": 35108,
+      "sha256": "4d7610fccac0c37397c2eafbe557cfa75480441de71b2dcfd9e5c8d928267be2"
     },
     "use.js": {
       "bytes": 3854,
@@ -1132,5 +1132,5 @@
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "f19304750d40125b70831be78d0af063e2b909c0"
+  "source_sha": "358cf9fb6457c156879e8a1b2f1aa52a43106050"
 }

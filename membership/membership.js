@@ -23,7 +23,8 @@
   // `name` is the card's Korean name (owner mockup 2026-11-10, #3910) and its button reads
   // "<name> 선택". Every other line on a card is in the HTML, with the same text the app's
   // membershipPlanCards.js builds — the site test compares the two. `storage` is checked against
-  // the backend plan contract (test_domain_contract.py).
+  // the backend plan contract (test_domain_contract.py). `label` and `storage` are what the page
+  // shows before the catalog answers; once it has, the catalog's label and storage_mb win (#7456).
   const PLANS = {
     sparrow: { label: 'Sparrow', name: '스페로우', storage: '2GB', sold: true, base: null },
     birdie: { label: 'Birdie', name: '버디', storage: '5GB', sold: true, base: 'sparrow' },
@@ -46,10 +47,19 @@
     credits_1500: { group: 'credits', action: '충전하기', size: 'M' },
     credits_5000: { group: 'credits', action: '충전하기', size: 'L' },
     credits_15000: { group: 'credits', action: '충전하기', size: 'XL' },
+    // Catalog v4 (#7424): three token packs under new ids, shown only when the catalog is v4.
+    tokens_100: { group: 'credits', action: '충전하기', size: 'S' },
+    tokens_300: { group: 'credits', action: '충전하기', size: 'M' },
+    tokens_1000: { group: 'credits', action: '충전하기', size: 'L' },
     reset_full: { group: 'tickets', action: '구매하기' },
     reset_half: { group: 'tickets', action: '구매하기' }
   };
   const TICKET_NAMES = { full: '전체', half: '절반' };
+  // Which catalog's copy the page draws. Every node marked data-catalog="v3" or "v4" is shown only
+  // when the catalog the server answered is that version; until it answers, or when it names no
+  // version this page knows, the page is today's v3 (SIDEKICK_BILLING_CATALOG_V4 off).
+  const CATALOG_V4 = 'v4';
+  const CATALOG_V3 = 'v3';
   // The plan every pack share is measured against ("Birdie 한 달의 N%"). A plan's
   // multiple is measured against its own `base` in PLANS.
   const BASE_PLAN = 'birdie';
@@ -123,16 +133,40 @@
   function itemPrice(id) {
     return state.catalog && state.catalog.items[id] ? state.catalog.items[id] : null;
   }
+  function catalogVersion() {
+    return state.catalog && state.catalog.version === CATALOG_V4 ? CATALOG_V4 : CATALOG_V3;
+  }
+  // The plan's name as the catalog writes it (v4 calls `birdie` Buddy), else this page's own.
+  function labelOf(planId) {
+    const row = state.catalog && state.catalog.plans[planId];
+    return row && row.label ? row.label : (PLANS[planId] ? PLANS[planId].label : String(planId || ''));
+  }
+  function storageText(mb) {
+    return mb >= 1024 && mb % 1024 === 0 ? `${mb / 1024}GB` : `${mb}MB`;
+  }
+  // One storage number per plan (#7424 §4): v4 calls it 저장 공간, v3 keeps 자료함, both from storage_mb.
+  function storageLine(planId) {
+    const row = state.catalog && state.catalog.plans[planId];
+    const mb = row && row.storageMb;
+    if (catalogVersion() === CATALOG_V4) return mb ? `저장 공간 ${storageText(mb)}` : '';
+    return `자료함 ${mb ? storageText(mb) : PLANS[planId].storage}`;
+  }
 
   // Only the fields this page prints, each checked. Anything else in the answer is ignored.
   function readCatalog(value) {
     if (!value || typeof value !== 'object' || value.schema_version !== 'membership_catalog.v3') return null;
     const plans = {};
+    let trialDays = null;
     (Array.isArray(value.plans) ? value.plans : []).forEach((row) => {
+      if (row && row.id === 'free' && row.trial && Number.isInteger(row.trial.days) && row.trial.days > 0 && row.trial.days < 100) {
+        trialDays = row.trial.days;
+      }
       if (!row || !Object.prototype.hasOwnProperty.call(PLANS, row.id)) return;
       const price = positiveWon(row.price && row.price.web_krw);
       const credits = row.credits && Number.isInteger(row.credits.amount) && row.credits.amount > 0 ? row.credits.amount : null;
-      if (price) plans[row.id] = { price, credits };
+      const label = typeof row.label === 'string' && /^[A-Za-z][A-Za-z ]{0,23}$/.test(row.label) ? row.label : null;
+      const storageMb = Number.isInteger(row.storage_mb) && row.storage_mb > 0 ? row.storage_mb : null;
+      if (price) plans[row.id] = { price, credits, label, storageMb };
     });
     const items = {};
     const packCredits = {};
@@ -147,7 +181,28 @@
       const price = id ? positiveWon(row.price && row.price.web_krw) : null;
       if (price) items[id] = price;
     });
-    return { plans, items, packCredits };
+    const version = value.catalog_version === CATALOG_V4 ? CATALOG_V4 : CATALOG_V3;
+    return { version, plans, items, packCredits, trialDays };
+  }
+
+  // The copy of the catalog version the server answered: plan names, storage lines, the Free or
+  // trial line, the packs on sale and the small print (#7456). Numbers are the catalog's only.
+  function renderCatalogCopy(subscribed) {
+    const version = catalogVersion();
+    document.querySelectorAll('[data-catalog]').forEach((node) => {
+      node.hidden = node.dataset.catalog !== version || (subscribed && node.classList.contains('promo-line'));
+    });
+    planCards.forEach((card) => {
+      const id = card.dataset.plan;
+      const english = card.querySelector('.plan-en');
+      if (english) english.textContent = labelOf(id);
+      const storage = card.querySelector(`[data-storage="${id}"]`);
+      const line = storageLine(id);
+      if (storage) storage.textContent = line;
+      if (storage && storage.parentNode) storage.parentNode.hidden = !line;
+    });
+    const days = state.catalog && state.catalog.trialDays;
+    if (days) document.querySelectorAll('[data-trial-days]').forEach((node) => { node.textContent = String(days); });
   }
 
   // Usage is shown relative to another plan, never as a credit number: a plan is
@@ -274,7 +329,7 @@
     panel.hidden = !visible;
     if (!visible) return;
     const plan = PLANS[subscription.plan_id];
-    $('subscription-line').textContent = plan ? plan.label : String(subscription.plan_id || '');
+    $('subscription-line').textContent = plan ? labelOf(subscription.plan_id) : String(subscription.plan_id || '');
     const until = periodEndLabel(subscription);
     // 다른 곳(App Store)의 구독이 살아 있거나 서버가 웹 결제를 허락하지 않으면 다시 시작하기를
     // 내놓지 않는다. 해지는 언제나 할 수 있어야 하므로 해지 버튼은 이 조건과 무관하다.
@@ -376,12 +431,13 @@
         button.disabled = Boolean(purchaseBlock) || !(ready || (changeable && (!quoted || payable)));
         button.textContent = state.busy && state.plan === id && !state.item ? '연결 중…'
           : changeable && payable ? (quoted.charge_krw > 0 ? `오늘 ${won(quoted.charge_krw)} 결제하고 바꾸기` : '추가 결제 없이 바꾸기')
-          : subscribed ? `${plan.label}로 바꾸기`
+          : subscribed ? `${labelOf(id)}로 바꾸기`
           : `${plan.name} 선택`;
       }
       card.classList.toggle('is-current', current);
       card.classList.toggle('is-selected', !current && state.requestedPlan === id);
     });
+    renderCatalogCopy(subscribed);
     renderItems();
     renderUsageRatios();
 
@@ -391,7 +447,6 @@
     if (authenticated) setLine($('auth-status'), '');
     renderSubscription();
     $('page-title').textContent = subscribed ? '구독 관리' : '내 업무에 맞는 플랜을 선택하세요';
-    document.querySelector('.promo-line').hidden = subscribed;
 
     if (!$('checkout-status').dataset.pinned) {
       const status = testModeHere()
@@ -736,12 +791,12 @@
         state.quote = quote;
         if (quote.applies_now) {
           say(quote.charge_krw > 0
-            ? `${plan.label}로 바꾸면 남은 ${quote.remaining_days}일만큼 ${won(quote.charge_krw)}을 오늘 결제하고 바로 바뀌어요. 지금 플랜의 남은 값 ${won(quote.unused_krw)}은 뺐어요. 버튼을 한 번 더 누르면 결제돼요.`
-            : `${plan.label}로 바꾸면 남은 기간 추가 결제 없이 바로 바뀌어요. 버튼을 한 번 더 누르면 적용돼요.`, false);
+            ? `${labelOf(planId)}로 바꾸면 남은 ${quote.remaining_days}일만큼 ${won(quote.charge_krw)}을 오늘 결제하고 바로 바뀌어요. 지금 플랜의 남은 값 ${won(quote.unused_krw)}은 뺐어요. 버튼을 한 번 더 누르면 결제돼요.`
+            : `${labelOf(planId)}로 바꾸면 남은 기간 추가 결제 없이 바로 바뀌어요. 버튼을 한 번 더 누르면 적용돼요.`, false);
         } else {
           // 서버가 낮은 플랜으로의 변경은 견적만 내고 적용하지 않는다. 그 사실을
           // 여기서 그대로 말한다 — 200 을 "바꿨어요" 로 읽지 않는다.
-          say(`${plan.label}로 낮추는 변경은 아직 이 페이지에서 할 수 없어요. 지금 플랜은 이번 달 끝까지 그대로 쓸 수 있고, 낮은 플랜은 해지 뒤 다음 달에 새로 구독해 주세요.`, true);
+          say(`${labelOf(planId)}로 낮추는 변경은 아직 이 페이지에서 할 수 없어요. 지금 플랜은 이번 달 끝까지 그대로 쓸 수 있고, 낮은 플랜은 해지 뒤 다음 달에 새로 구독해 주세요.`, true);
         }
       } else if (quoted.applies_now) {
         const result = await api('/membership/toss/plan', { method: 'POST', body });
@@ -749,8 +804,8 @@
         if (result.applied) {
           await loadSubscription();
           say(result.charged
-            ? `${plan.label}로 바꿨어요. ${won(result.proration.charge_krw)}이 결제됐고 바로 적용됐어요.`
-            : `${plan.label}로 바꿨어요. 추가 결제 없이 바로 적용됐어요.`, false);
+            ? `${labelOf(planId)}로 바꿨어요. ${won(result.proration.charge_krw)}이 결제됐고 바로 적용됐어요.`
+            : `${labelOf(planId)}로 바꿨어요. 추가 결제 없이 바로 적용됐어요.`, false);
         } else {
           say('플랜을 바꾸지 못했어요. 청구되지 않았어요.', true);
         }
