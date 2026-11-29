@@ -170,18 +170,15 @@ input { min-width: 0; min-height: 44px; padding: 0 11px; border: 1px solid #d9d2
 .plan-includes svg { flex: 0 0 auto; width: 17px; height: 17px; margin-top: 1px; fill: none;
   stroke: var(--ink-soft); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-/* One band of three under the cards, split by vertical rules; each cell goes to its section or page. */
-.plan-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 22px 0 0; border: 1px solid var(--line);
+/* One band of two under the cards, split by a vertical rule; each cell goes to its section. */
+.plan-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 22px 0 0; border: 1px solid var(--line);
   border-radius: 18px; background: var(--card); overflow: hidden; }
 .plan-links a { min-height: 64px; padding: 14px 16px; display: flex; align-items: center; justify-content: center; gap: 10px;
   color: var(--ink); font-size: 15px; font-weight: 700; text-decoration: none; }
 .plan-links a + a { border-left: 1px solid var(--line); }
-/* Signed out, only the first cell shows: it takes the whole band. */
-.plan-links:has(a[hidden]) { grid-template-columns: minmax(0, 1fr); }
 .plan-links a:hover { background: var(--sunken); }
 .plan-links svg { flex: 0 0 auto; width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 1.8;
   stroke-linecap: round; stroke-linejoin: round; }
-.plan-links-note { margin: 12px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
 .intro > p.price-basis { margin-top: 6px; color: var(--soft); font-size: 13px; }
 
 @media (max-width: 1040px) {
@@ -224,6 +221,10 @@ input { min-width: 0; min-height: 44px; padding: 0 11px; border: 1px solid #d9d2
 /* One line under the prices: the renewal and how to stop it, before anyone
    presses buy (terms 7. 자동 갱신). */
 .renew-note { margin: 16px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
+/* Signed out: one centred line with the header's ink login pill. Signed in, both halves hide and the row takes no room. */
+.signed-in-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px;
+  color: var(--muted); font-size: 13px; text-align: center; }
+.signed-in-row:has(> :not([hidden])) { margin-top: 24px; }
 
 .billing-details { margin-top: 24px; padding: 16px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .billing-details summary { min-height: 44px; cursor: pointer; display: list-item; align-content: center; color: var(--ink); font-weight: 600; }
