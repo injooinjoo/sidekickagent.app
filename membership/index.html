@@ -55,8 +55,10 @@
       <p>사용량과 동시 업무 수를 비교해 보세요.</p>
       <p class="price-basis">웹 월간 요금 · 부가세 포함</p>
       <!-- D79 (2026-10-25): 가입하면 결제수단 없이 Free 플랜으로 시작한다. Free 는 플랜 카드 네 장(#3910)에
-           넣지 않고 여기서 한 줄로 알린다. -->
-      <p class="promo-line"><strong>Free</strong> · 가입하면 매일 기본 제공</p>
+           넣지 않고 여기서 한 줄로 알린다. data-catalog 가 붙은 글은 서버 카탈로그의 catalog_version 에 맞는 쪽만
+           보인다(membership.js): v3 이 지금이고, v4(#7424·#7456)는 SIDEKICK_BILLING_CATALOG_V4 를 켠 뒤다. -->
+      <p class="promo-line" data-catalog="v3"><strong>Free</strong> · 가입하면 매일 기본 제공</p>
+      <p class="promo-line" data-catalog="v4" hidden><strong>무료 체험 <span data-trial-days>7</span>일</strong>(앱에서 시작, 초대·승인 후)</p>
     </section>
 
     <p class="checkout-status" id="checkout-status" aria-live="polite">안전한 결제 연결을 확인하고 있어요.</p>
@@ -84,7 +86,7 @@
             <li data-feature="usage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><span>기본 사용량 제공</span></li>
             <li data-feature="runs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>동시 진행 업무 1개</span></li>
             <li data-feature="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>업무당 AI 직원 1명</span></li>
-            <li data-feature="storage"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>자료함 2GB</span></li>
+            <li data-feature="storage"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span data-storage="sparrow">자료함 2GB</span></li>
             <li data-feature="memory"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><span>작업 컴퓨터 메모리 2GB</span></li>
             <li data-feature="keep_alive"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>마지막 사용 후 1시간 유지</span></li>
           </ul>
@@ -100,7 +102,7 @@
             <li data-feature="usage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><span>스페로우 대비 <span data-usage-multiple="birdie">3</span>배 사용량</span></li>
             <li data-feature="runs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>동시 진행 업무 1개</span></li>
             <li data-feature="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>업무당 AI 직원 1명</span></li>
-            <li data-feature="storage"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>자료함 5GB</span></li>
+            <li data-feature="storage"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span data-storage="birdie">자료함 5GB</span></li>
             <li data-feature="memory"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><span>작업 컴퓨터 메모리 2GB</span></li>
             <li data-feature="keep_alive"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>마지막 사용 후 3시간 유지</span></li>
           </ul>
@@ -116,7 +118,7 @@
             <li data-feature="usage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><span>버디 대비 <span data-usage-multiple="eagle">3</span>배 사용량</span></li>
             <li data-feature="runs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>동시 진행 업무 2개</span></li>
             <li data-feature="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>업무당 AI 직원 2명</span></li>
-            <li data-feature="storage"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>자료함 25GB</span></li>
+            <li data-feature="storage"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span data-storage="eagle">자료함 25GB</span></li>
             <li data-feature="memory"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><span>작업 컴퓨터 메모리 4GB</span></li>
             <li data-feature="keep_alive"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>마지막 사용 후 3시간 유지</span></li>
           </ul>
@@ -132,7 +134,7 @@
             <li data-feature="usage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><span>버디 대비 <span data-usage-multiple="albatross">6</span>배 사용량</span></li>
             <li data-feature="runs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>동시 진행 업무 4개</span></li>
             <li data-feature="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>업무당 AI 직원 3명</span></li>
-            <li data-feature="storage"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>자료함 100GB</span></li>
+            <li data-feature="storage"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span data-storage="albatross">자료함 100GB</span></li>
             <li data-feature="memory"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><span>작업 컴퓨터 메모리 8GB</span></li>
             <li data-feature="keep_alive"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>마지막 사용 후 3시간 유지</span></li>
           </ul>
@@ -153,8 +155,9 @@
       <h2 id="topup-heading">추가 사용량</h2>
       <p class="extras-note" data-items-closed="credits" hidden>지금은 추가 사용량을 살 수 없어요.</p>
       <p class="extras-note">유효기간 없음 · 플랜 사용량을 다 쓴 뒤에 써요 · 구독을 해지해도 남아요</p>
+      <p class="extras-note" data-catalog="v4" hidden>추가 사용량은 유료 플랜을 구독 중일 때 살 수 있어요</p>
       <div class="extra-grid">
-        <article class="extra-card" data-item="credits_500">
+        <article class="extra-card" data-item="credits_500" data-catalog="v3">
           <span class="extra-name">추가 사용량 S</span>
           <p class="extra-desc">Birdie 한 달의 <span data-usage-share="credits_500">5</span>%</p>
           <p class="extra-price"><strong data-item-price="credits_500">—</strong><span>부가세 포함</span></p>
@@ -162,7 +165,7 @@
             <button class="checkout-button" type="button" data-buy-item="credits_500" disabled hidden>구매하기</button>
           </div>
         </article>
-        <article class="extra-card" data-item="credits_1500">
+        <article class="extra-card" data-item="credits_1500" data-catalog="v3">
           <span class="extra-name">추가 사용량 M</span>
           <p class="extra-desc">Birdie 한 달의 <span data-usage-share="credits_1500">15</span>%</p>
           <p class="extra-price"><strong data-item-price="credits_1500">—</strong><span>부가세 포함</span></p>
@@ -170,7 +173,7 @@
             <button class="checkout-button" type="button" data-buy-item="credits_1500" disabled hidden>구매하기</button>
           </div>
         </article>
-        <article class="extra-card" data-item="credits_5000">
+        <article class="extra-card" data-item="credits_5000" data-catalog="v3">
           <span class="extra-name">추가 사용량 L</span>
           <p class="extra-desc">Birdie 한 달의 <span data-usage-share="credits_5000">50</span>%</p>
           <p class="extra-price"><strong data-item-price="credits_5000">—</strong><span>부가세 포함</span></p>
@@ -178,12 +181,36 @@
             <button class="checkout-button" type="button" data-buy-item="credits_5000" disabled hidden>구매하기</button>
           </div>
         </article>
-        <article class="extra-card" data-item="credits_15000">
+        <article class="extra-card" data-item="credits_15000" data-catalog="v3">
           <span class="extra-name">추가 사용량 XL</span>
           <p class="extra-desc">Birdie 한 달의 <span data-usage-share="credits_15000">150</span>%</p>
           <p class="extra-price"><strong data-item-price="credits_15000">—</strong><span>부가세 포함</span></p>
           <div class="card-action">
             <button class="checkout-button" type="button" data-buy-item="credits_15000" disabled hidden>구매하기</button>
+          </div>
+        </article>
+        <article class="extra-card" data-item="tokens_100" data-catalog="v4" hidden>
+          <span class="extra-name">추가 사용량 S</span>
+          <p class="extra-desc">Buddy 한 달의 <span data-usage-share="tokens_100">—</span>%</p>
+          <p class="extra-price"><strong data-item-price="tokens_100">—</strong><span>부가세 포함</span></p>
+          <div class="card-action">
+            <button class="checkout-button" type="button" data-buy-item="tokens_100" disabled hidden>구매하기</button>
+          </div>
+        </article>
+        <article class="extra-card" data-item="tokens_300" data-catalog="v4" hidden>
+          <span class="extra-name">추가 사용량 M</span>
+          <p class="extra-desc">Buddy 한 달의 <span data-usage-share="tokens_300">—</span>%</p>
+          <p class="extra-price"><strong data-item-price="tokens_300">—</strong><span>부가세 포함</span></p>
+          <div class="card-action">
+            <button class="checkout-button" type="button" data-buy-item="tokens_300" disabled hidden>구매하기</button>
+          </div>
+        </article>
+        <article class="extra-card" data-item="tokens_1000" data-catalog="v4" hidden>
+          <span class="extra-name">추가 사용량 L</span>
+          <p class="extra-desc">Buddy 한 달의 <span data-usage-share="tokens_1000">—</span>%</p>
+          <p class="extra-price"><strong data-item-price="tokens_1000">—</strong><span>부가세 포함</span></p>
+          <div class="card-action">
+            <button class="checkout-button" type="button" data-buy-item="tokens_1000" disabled hidden>구매하기</button>
           </div>
         </article>
       </div>
@@ -223,7 +250,9 @@
     <details class="billing-details">
       <summary>결제·해지·환불 안내</summary>
       <p>원(KRW) 기준 월 정기결제이며, 서비스 제공기간은 결제 시점부터 1개월이에요. 해지 전까지 매월 자동 갱신돼요. 한 계정의 유료 멤버십은 한 곳에서만 유효해요.</p>
-      <p>가입하면 결제수단 없이 Free 플랜으로 시작해요. Free는 매일 오전 9시에 기본 사용량이 다시 채워지고, 남은 사용량은 쌓이지 않아요.</p>
+      <p data-catalog="v3">가입하면 결제수단 없이 Free 플랜으로 시작해요. Free는 매일 오전 9시에 기본 사용량이 다시 채워지고, 남은 사용량은 쌓이지 않아요.</p>
+      <p data-catalog="v4" hidden>무료 체험은 앱에서 시작해요. 초대 코드나 운영자 승인을 받은 계정만 쓸 수 있고, 처음 사용한 날부터 <span data-trial-days>7</span>일 동안 매일 0시(한국 시간)에 체험 사용량이 다시 채워지며 남은 양은 쌓이지 않아요. 체험이 끝나면 구독해야 계속 일을 맡길 수 있고, 지난 대화와 결과물은 그대로 볼 수 있어요. 웹에서는 체험을 시작할 수 없어요.</p>
+      <p data-catalog="v4" hidden>저장 공간은 작업 파일과 결과물에 각각 같은 크기로 있어요. 체험이 끝나고 7일 뒤 작업 공간을 보관하고, 30일 뒤 체험 때 만든 파일을 지워요. 그 전에 구독하면 그대로 이어서 써요.</p>
       <p>매일 오전 9시에 전날 내 업무 공간이 켜져 있던 시간과 저장한 자료만큼 사용량에서 빠져요. 내 AI 계정으로 처리한 일은 사용량에서 빠지지 않아요.</p>
       <p>카드 정보는 토스페이먼츠 결제창에 입력해요.</p>
       <p>추가 사용량과 사용량 다시 채우기는 한 번만 결제하는 상품이에요. 추가 사용량은 사는 즉시 계정에 들어와 환불되지 않고, 할 수 있는 것은 구독 해지뿐이에요(2026년 11월 24일 이후 구매분부터). 사용량 다시 채우기는 쓰지 않았다면 결제일로부터 7일 안에 청약철회할 수 있고, 쓰기 시작하면 청약철회가 제한될 수 있어요.</p>
