@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-a4vfC2qWsvzDMn5xmJgTdy9n77ZoiKOGpv6R5HM0Tuc=' 'sha256-iApW1RWVQ/8WD4mPiDd0F2oMZWEl7R4fdOHc7sPEqDg=' https://challenges.cloudflare.com; style-src 'sha256-gTPf0bhNvWhNYpLKgiA5ZWYEVuZ59JgfTo8PIaNOzyE='; img-src 'self'; connect-src https://api.sidekickagent.app https://wdjlokfsehsnvcipkods.supabase.co; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-a4vfC2qWsvzDMn5xmJgTdy9n77ZoiKOGpv6R5HM0Tuc=' 'sha256-iApW1RWVQ/8WD4mPiDd0F2oMZWEl7R4fdOHc7sPEqDg=' https://challenges.cloudflare.com; style-src 'sha256-Rml21dlvtPbauC2bEn1mG6ZXxoevt/ve1v4iqUtBPgk='; img-src 'self'; connect-src https://api.sidekickagent.app https://wdjlokfsehsnvcipkods.supabase.co; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <script>/* Clickjacking guard: a page framed by another page is hidden, stopped and moved to the top. */ (function () { if (window.top === window.self) return; document.documentElement.style.setProperty('display', 'none', 'important'); try { window.stop(); } catch (e) {} try { window.top.location.replace(window.location.href); } catch (e) {} })();</script>
   <script>(() => {
@@ -176,6 +176,8 @@
     .app-login p { margin: 0; }
     .app-login-qr { display: block; width: min(100%, 240px); height: auto; margin: 0 auto; background: #ffffff; border-radius: var(--radius-md); }
     .app-login-qr path { fill: #000000; }
+    .app-login-match { text-align: center; }
+    .app-login-number { font-size: 56px; line-height: 1.1; font-weight: 700; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; color: var(--ink); }
     [hidden] { display: none !important; }
     @media (max-height: 620px) { .card > .brand { margin: 0 0 24px; } }
     @media (min-width: 768px) { main { min-height: min(760px, calc(var(--login-visible-height, 100svh) - 48px)); } }
@@ -239,7 +241,7 @@
             <button type="button" id="login-with-app" class="quiet" hidden>앱으로 로그인</button>
           </form>
           <div id="app-login-panel" class="app-login" hidden>
-            <div id="app-login-waiting"><p>휴대폰으로 알림을 보냈어요. 사이드킥 앱에서 승인해 주세요.</p><svg id="app-login-qr" class="app-login-qr" viewBox="0 0 41 41" role="img" aria-label="로그인 요청 큐알코드" focusable="false"><path id="app-login-qr-path" d=""/></svg><p class="note">알림이 안 오면 사이드킥 앱으로 이 큐알코드를 찍어 주세요.</p><p id="app-login-left" class="note"></p></div>
+            <div id="app-login-waiting"><p>사이드킥 앱에서 아래 숫자와 같은 숫자를 골라 승인해 주세요.</p><div id="app-login-match" class="app-login-match" hidden><p class="note">앱에서 고를 숫자</p><p id="app-login-number" class="app-login-number" aria-live="polite"></p></div><svg id="app-login-qr" class="app-login-qr" viewBox="0 0 41 41" role="img" aria-label="로그인 요청 큐알코드" focusable="false"><path id="app-login-qr-path" d=""/></svg><p class="note">알림이 안 오면 사이드킥 앱으로 이 큐알코드를 찍어 주세요.</p><p id="app-login-left" class="note"></p></div>
             <p id="app-login-status" class="form-status" role="status" aria-live="polite"></p>
             <div class="code-actions"><button type="button" id="app-login-renew" class="quiet" hidden>새로 만들기</button><button type="button" id="app-login-code" class="quiet">인증번호로 로그인</button><button type="button" id="app-login-cancel" class="quiet">취소</button></div>
           </div>

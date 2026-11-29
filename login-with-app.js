@@ -12,6 +12,11 @@
 // URL, storage or a log -- and a session is taken only from the check answer of this page's own request (login
 // CSRF, #3688). A request lives two minutes; then '새로 만들기' opens a new one.
 //
+// Number matching (#7358, owner 2026-11-29, replacing 11-20's approve button only): the start answer carries a two-digit
+// `match_code` bound to this request; the page shows it large and the app approves only by picking the same number among
+// three (the server checks the pick). The wait line never says whether a push went out: a quiet phone (a daily cap, or a
+// day after a decline) looks exactly like a busy one.
+//
 // Bound only on /login/ in its website mode; the app hand-off (#app_handoff=…) and every other page are untouched.
 // The pure part is on window.SidekickAppLogin for apps/site/test_login_with_app.mjs. The QR encoder below is this
 // file's own (byte mode, error correction L, versions 1-5): the site loads no library.
@@ -34,6 +39,7 @@
     waitHuman: '보안 확인이 끝나면 앱으로 알림을 보낼 수 있어요. 잠시 뒤 다시 눌러 주세요.',
     phoneGuide: '번호를 넣고 앱으로 로그인을 누르면 휴대폰으로 알림이 가요'
   };
+  const MATCH_CODE = /^\d{2}$/;
   const CHOICES_WAIT_MS = 100;
   const CHOICES_WAIT_TRIES = 100;
 
@@ -63,6 +69,12 @@
       case 'cancelled': return { kind: 'cancelled' };
       default: return { kind: 'failed' };
     }
+  }
+
+  // The two-digit number the app must pick, from a start answer; '' when the answer has none.
+  function matchCode(answer) {
+    const code = answer && typeof answer === 'object' ? answer.match_code : null;
+    return typeof code === 'string' && MATCH_CODE.test(code) ? code : '';
   }
 
   // How long to wait before the next check: the server's poll_after_seconds, kept between one and five seconds.
@@ -285,6 +297,8 @@
     const block = el('otp-block');
     const qr = el('app-login-qr');
     const qrPathNode = el('app-login-qr-path');
+    const numberNode = el('app-login-number');
+    const numberBlock = el('app-login-match');
     if (!button || !panel || !form || !block || !qr || !qrPathNode) return false;
     const waiting = el('app-login-waiting');
     const leftLine = el('app-login-left');
@@ -335,6 +349,12 @@
 
     function clearQr() {
       qrPathNode.setAttribute('d', '');
+      showNumber('');
+    }
+
+    function showNumber(code) {
+      if (numberNode) numberNode.textContent = code;
+      if (numberBlock) numberBlock.hidden = !code;
     }
 
     function closePanel() {
@@ -438,6 +458,7 @@
       const side = matrix.size + 8;
       qr.setAttribute('viewBox', `0 0 ${side} ${side}`);
       qrPathNode.setAttribute('d', qrPath(matrix));
+      showNumber(matchCode(answer));
       form.hidden = true;
       panel.hidden = false;
       refresh();
@@ -472,6 +493,6 @@
     }
   }
 
-  window.SidekickAppLogin = Object.freeze({ appLoginView, pollDelayMs, makeProof, appLink, qrMatrix, phoneForPush });
+  window.SidekickAppLogin = Object.freeze({ appLoginView, pollDelayMs, makeProof, appLink, qrMatrix, phoneForPush, matchCode });
   bindLoginPage();
 })();
