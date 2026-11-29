@@ -74,20 +74,20 @@
       "sha256": "1b0764cf7f8361389a97c9d0d777f25d8aa922a4a2e4c14c07766c6e97186790"
     },
     "analytics-contract.json": {
-      "bytes": 26143,
-      "sha256": "82c0bf02d898a663088166f4d6c6a214a2a4d6728d3e155dc7e2b2a457560bf4"
+      "bytes": 26287,
+      "sha256": "37fbe138c5d863a52ac81c46dc87e95ef8f732a8c91e7fe8b18016d34a56f459"
     },
     "analytics-runtime.js": {
-      "bytes": 21107,
-      "sha256": "e977f9723c19628835aeb2c8b55561bf07623262e590e2d2fb54bfb9f96f6626"
+      "bytes": 22061,
+      "sha256": "9048b799435369c21adc5b098a9aee001554ba60c9ff6c7fa3ae56cc97ab3a07"
     },
     "analytics.css": {
       "bytes": 3376,
       "sha256": "4f1c04839d39929f0fe7bb8492221711613dca888cfe636371aa46ebdb9f1a3a"
     },
     "analytics.js": {
-      "bytes": 28915,
-      "sha256": "148e6559d91263ba9b2aef89d6c6a9ab029167e7501582166bccc5d7217bedb2"
+      "bytes": 29003,
+      "sha256": "dbfdbe0c509a05fd3d0c15158c5824811a74d65076c9f17805761ef2002d995d"
     },
     "app-mode.js": {
       "bytes": 5568,
@@ -1132,5 +1132,5 @@
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "fd6a793638cda15690609894052fe67cd614cae8"
+  "source_sha": "99e094ec2071a0257255ddc54c05b774588103cc"
 }
