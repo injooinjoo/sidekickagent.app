@@ -513,6 +513,12 @@
     },
     "first_utm_term": {
       "type": "label"
+    },
+    "has_fbclid": {
+      "type": "boolean"
+    },
+    "has_gclid": {
+      "type": "boolean"
     }
   },
   "events": {
@@ -1309,7 +1315,9 @@
         "utm_medium",
         "utm_campaign",
         "utm_content",
-        "utm_term"
+        "utm_term",
+        "has_fbclid",
+        "has_gclid"
       ],
       "pii": false
     },

@@ -14,7 +14,19 @@
   const surfaces = [['/account', 'web_account'], ['/membership', 'web_checkout'],
     ['/ai', 'web_oauth'], ['/privacy', 'web_settings'], ['/terms', 'web_settings']];
   const surface = (surfaces.find(([path]) => location.pathname.startsWith(path)) || ['', 'web_marketing'])[1];
-  const safePage = () => {
+  // A fragment can carry a secret handed between pages, so such a page stays silent. A query does not silence a
+  // consented page (#7422: ad and social links add fbclid/gclid/si...): no address, path, query or referrer ever
+  // leaves -- events carry the page label, the five filtered utm values and, for the two click ids, only whether
+  // one was present.
+  const safePage = () => !location.hash;
+  const clickIds = () => {
+    let params; try { params = new URLSearchParams(location.search); } catch (_) { return {}; }
+    return Object.fromEntries([['fbclid', 'has_fbclid'], ['gclid', 'has_gclid']]
+      .filter(([name]) => params.has(name)).map(([, flag]) => [flag, true]));
+  };
+  // Replay records the address itself, so it runs only on a plain address: no fragment, each of the five campaign
+  // keys at most once, and otherwise only the landing's one public, enumerated goal.
+  const plainAddress = () => {
     if (location.hash) return false;
     if (!location.search) return true;
     // A public, enumerated goal is navigation state, never the visitor's input. Each of the five
@@ -171,7 +183,7 @@
     try {
       await Promise.all([script(), release()]);
       if (version !== revision || !consent.enabled || !safePage()) return;
-      const replay = consent.replay && config.replayEnabled === true;
+      const replay = consent.replay && config.replayEnabled === true && plainAddress();
       const record = entry();
       facade = contract.createAnalytics({ key: config.key, host: config.host,
         environment: config.environment, enabled: true, consent: true,
@@ -194,7 +206,7 @@
               recordHeaders: false, recordBody: false, sampleRate: config.replaySampleRate },
             before_send: event => {
               if (!consent.enabled || version !== revision || !safePage() || blocked()) return null;
-              if (event?.event === '$snapshot' && replay) {
+              if (event?.event === '$snapshot' && replay && plainAddress()) {
                 const raw = event.properties || {}, id = raw.distinct_id;
                 if (!contract.canonicalId(id) && !contract.validValue('anonymous_id', id)) return null;
                 const allowed = ['$snapshot_data','$snapshot_bytes','$session_id','$window_id','distinct_id','$lib','$lib_version'];
@@ -214,7 +226,7 @@
           return client;
         } });
       if (known) facade.identify(known);
-      if (session.get(entryKey + ':posthog') !== 'sent' && facade.track('site_entered', record)) session.set(entryKey + ':posthog', 'sent');
+      if (session.get(entryKey + ':posthog') !== 'sent' && facade.track('site_entered', { ...record, ...clickIds() })) session.set(entryKey + ':posthog', 'sent');
       if (!pageSent && facade.track('page_viewed', { page })) pageSent = true;
       if (surface === 'web_marketing') facade.track('landing_viewed', {}, { onceKey: 'landing_viewed' });
       if (surface === 'web_checkout') facade.track('subscription_viewed', {}, { onceKey: 'subscription_viewed' });
