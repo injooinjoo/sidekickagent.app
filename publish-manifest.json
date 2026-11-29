@@ -1014,12 +1014,12 @@
       "sha256": "51038bc1559cfc8f1c5ad8388c9e2f70435ed3504b64540c00e0368355cb9c76"
     },
     "login-with-app.js": {
-      "bytes": 21150,
-      "sha256": "b0589849172d6da2215fe7b8a50f76ff2cfb894b7432751af6a3489199a44ab5"
+      "bytes": 22200,
+      "sha256": "ea9e61542fcfd7c92122a8a3814443ee96123366171b5f6a6ed5ac7eeb635f45"
     },
     "login/index.html": {
-      "bytes": 24059,
-      "sha256": "c0b66972dcc60b4101e808702e94626f6ac366d7d296314de8c314b7f03cd86d"
+      "bytes": 24442,
+      "sha256": "cde41b0e3479d1a9cb92d2c1d571075ecef79548e859a5b197c4bcaef90129c1"
     },
     "maintenance.js": {
       "bytes": 13901,
@@ -1132,5 +1132,5 @@
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "99e094ec2071a0257255ddc54c05b774588103cc"
+  "source_sha": "f19304750d40125b70831be78d0af063e2b909c0"
 }
