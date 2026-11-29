@@ -965,6 +965,11 @@
         choices.hidden = false;
         say(browser ? '이 브라우저의 계정으로 계속하거나, 같은 계정으로 로그인해 주세요.'
           : '로그인 방법을 골라 주세요. 마치면 앱으로 돌아가요.');
+        // The app's own first screen already offers the phone number, so a login it opened here starts on the other
+        // doors (#7357); 닫기 brings back the phone door. Display only: the attempt is the same either way. A browser
+        // already signed in keeps its 이 계정으로 이어서 하기 in front instead.
+        const methods = el('login-methods');
+        if (!browser && methods && typeof methods.showModal === 'function' && !methods.open) methods.showModal();
         // The app's hint stresses one door; it never starts it and never hides the others.
         const hinted = pending.provider ? el('handoff-' + pending.provider) : null;
         if (hinted) {
