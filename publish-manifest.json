@@ -74,8 +74,8 @@
       "sha256": "1b0764cf7f8361389a97c9d0d777f25d8aa922a4a2e4c14c07766c6e97186790"
     },
     "analytics-contract.json": {
-      "bytes": 26287,
-      "sha256": "37fbe138c5d863a52ac81c46dc87e95ef8f732a8c91e7fe8b18016d34a56f459"
+      "bytes": 27110,
+      "sha256": "e5fa4621c7bc78456bea5d3aeb8ef8d59603561b9920baff058af4ba3707f0b5"
     },
     "analytics-runtime.js": {
       "bytes": 22061,
@@ -86,8 +86,8 @@
       "sha256": "4f1c04839d39929f0fe7bb8492221711613dca888cfe636371aa46ebdb9f1a3a"
     },
     "analytics.js": {
-      "bytes": 29003,
-      "sha256": "dbfdbe0c509a05fd3d0c15158c5824811a74d65076c9f17805761ef2002d995d"
+      "bytes": 29516,
+      "sha256": "b1045b2209406509f92498030006a24b7ae6566662ce7d5ed0bae3aeeb21b605"
     },
     "app-mode.js": {
       "bytes": 5568,
@@ -1132,5 +1132,5 @@
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "57ff55fb1c05c56529e29dbe5b65305d32b60a48"
+  "source_sha": "69e128ce3c7c09127113a9c1644fb4a04a1440bb"
 }
