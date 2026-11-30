@@ -366,6 +366,19 @@
       "type": "number",
       "minimum": 0
     },
+    "suggestion_kind": {
+      "type": "label"
+    },
+    "suggestion_action": {
+      "type": "label"
+    },
+    "suggestion_response": {
+      "type": "enum",
+      "values": [
+        "snooze",
+        "dismiss"
+      ]
+    },
     "page": {
       "type": "enum",
       "values": [
@@ -1300,6 +1313,35 @@
         "transition_id",
         "target",
         "error_type"
+      ],
+      "pii": false
+    },
+    "suggestion_shown": {
+      "owner": "client",
+      "required": [],
+      "optional": [
+        "suggestion_kind",
+        "suggestion_action"
+      ],
+      "pii": false
+    },
+    "suggestion_accepted": {
+      "owner": "client",
+      "required": [],
+      "optional": [
+        "suggestion_kind",
+        "suggestion_action"
+      ],
+      "pii": false
+    },
+    "suggestion_dismissed": {
+      "owner": "client",
+      "required": [
+        "suggestion_response"
+      ],
+      "optional": [
+        "suggestion_kind",
+        "suggestion_action"
       ],
       "pii": false
     },
