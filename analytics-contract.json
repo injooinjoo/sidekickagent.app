@@ -379,6 +379,55 @@
         "dismiss"
       ]
     },
+    "space_id": {
+      "type": "opaque_id"
+    },
+    "space_entry": {
+      "type": "enum",
+      "values": [
+        "home_slot",
+        "space_list",
+        "chat",
+        "notification"
+      ]
+    },
+    "space_part_count": {
+      "type": "number",
+      "minimum": 0
+    },
+    "space_slot_count": {
+      "type": "number",
+      "minimum": 0
+    },
+    "space_action": {
+      "type": "enum",
+      "values": [
+        "create",
+        "rename",
+        "pin",
+        "unpin",
+        "reorder",
+        "archive",
+        "unarchive",
+        "delete",
+        "restore_version"
+      ]
+    },
+    "space_edit_action": {
+      "type": "enum",
+      "values": [
+        "hide_part",
+        "reorder_parts",
+        "delete_part"
+      ]
+    },
+    "space_proposal_response": {
+      "type": "enum",
+      "values": [
+        "applied",
+        "rejected"
+      ]
+    },
     "page": {
       "type": "enum",
       "values": [
@@ -1342,6 +1391,62 @@
       "optional": [
         "suggestion_kind",
         "suggestion_action"
+      ],
+      "pii": false
+    },
+    "space_opened": {
+      "owner": "client",
+      "required": [],
+      "optional": [
+        "space_id",
+        "space_entry",
+        "space_part_count"
+      ],
+      "pii": false
+    },
+    "space_home_slot_shown": {
+      "owner": "client",
+      "required": [
+        "space_slot_count"
+      ],
+      "optional": [],
+      "pii": false
+    },
+    "space_managed": {
+      "owner": "client",
+      "required": [
+        "space_action"
+      ],
+      "optional": [
+        "space_id"
+      ],
+      "pii": false
+    },
+    "space_edited": {
+      "owner": "client",
+      "required": [
+        "space_edit_action"
+      ],
+      "optional": [
+        "space_id"
+      ],
+      "pii": false
+    },
+    "space_proposal_responded": {
+      "owner": "client",
+      "required": [
+        "space_proposal_response"
+      ],
+      "optional": [
+        "space_id"
+      ],
+      "pii": false
+    },
+    "space_action_pressed": {
+      "owner": "client",
+      "required": [],
+      "optional": [
+        "space_id"
       ],
       "pii": false
     },
