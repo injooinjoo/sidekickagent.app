@@ -428,6 +428,57 @@
         "rejected"
       ]
     },
+    "contribution_id": {
+      "type": "opaque_id"
+    },
+    "contribution_type": {
+      "type": "enum",
+      "values": [
+        "bug",
+        "ux",
+        "feature",
+        "ai_quality",
+        "workflow",
+        "cost",
+        "integration",
+        "beta_test",
+        "security",
+        "other"
+      ]
+    },
+    "contribution_source": {
+      "type": "enum",
+      "values": [
+        "settings",
+        "chat",
+        "result",
+        "error",
+        "mission",
+        "security"
+      ]
+    },
+    "contribution_outcome": {
+      "type": "enum",
+      "values": [
+        "rejected",
+        "duplicate"
+      ]
+    },
+    "contribution_evidence_count": {
+      "type": "number",
+      "minimum": 0
+    },
+    "reward_reason": {
+      "type": "enum",
+      "values": [
+        "accept",
+        "ship_bonus",
+        "mission"
+      ]
+    },
+    "mission_id": {
+      "type": "opaque_id"
+    },
     "page": {
       "type": "enum",
       "values": [
@@ -1448,6 +1499,95 @@
       "optional": [
         "space_id"
       ],
+      "pii": false
+    },
+    "contribution_started": {
+      "owner": "client",
+      "required": [],
+      "optional": [
+        "contribution_source",
+        "contribution_type"
+      ],
+      "pii": false
+    },
+    "contribution_submitted": {
+      "owner": "server",
+      "required": [
+        "contribution_id"
+      ],
+      "optional": [
+        "contribution_type",
+        "contribution_source",
+        "contribution_evidence_count"
+      ],
+      "pii": false
+    },
+    "contribution_info_requested": {
+      "owner": "server",
+      "required": [
+        "contribution_id"
+      ],
+      "optional": [
+        "contribution_type"
+      ],
+      "pii": false
+    },
+    "contribution_accepted": {
+      "owner": "server",
+      "required": [
+        "contribution_id"
+      ],
+      "optional": [
+        "contribution_type"
+      ],
+      "pii": false
+    },
+    "contribution_declined": {
+      "owner": "server",
+      "required": [
+        "contribution_id",
+        "contribution_outcome"
+      ],
+      "optional": [
+        "contribution_type"
+      ],
+      "pii": false
+    },
+    "contribution_shipped": {
+      "owner": "server",
+      "required": [
+        "contribution_id"
+      ],
+      "optional": [
+        "contribution_type"
+      ],
+      "pii": false
+    },
+    "contribution_reward_granted": {
+      "owner": "server",
+      "required": [
+        "reward_reason"
+      ],
+      "optional": [
+        "contribution_id",
+        "mission_id"
+      ],
+      "pii": false
+    },
+    "contribution_mission_started": {
+      "owner": "server",
+      "required": [
+        "mission_id"
+      ],
+      "optional": [],
+      "pii": false
+    },
+    "contribution_mission_completed": {
+      "owner": "server",
+      "required": [
+        "mission_id"
+      ],
+      "optional": [],
       "pii": false
     },
     "site_entered": {
