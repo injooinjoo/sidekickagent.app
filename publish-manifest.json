@@ -1042,16 +1042,16 @@
       "sha256": "d48e88f0ac0e8308f2009e2048569e7fa0a03c8b63895ea8a6667bde4646c477"
     },
     "membership/index.html": {
-      "bytes": 34471,
-      "sha256": "fd1bf5727006049588c990ea1e14375c3e7371d9b83d4af752e7a51074a68753"
+      "bytes": 34176,
+      "sha256": "b8ee0a74c9e671c3e8ac206256fa8f56005a103c2758ac3d7a2348ecc6515c8d"
     },
     "membership/membership.css": {
       "bytes": 17387,
       "sha256": "7ba008526a8012b76b78e4a8d751c5497eb23f5075f1e13c656aed6a51fe5d29"
     },
     "membership/membership.js": {
-      "bytes": 56722,
-      "sha256": "d66f9b0ac7a82ec4f44c47c2bf012909a1462250f9211c8473b1829c11923cac"
+      "bytes": 56856,
+      "sha256": "79f0e80f4561ccfb87c4e05f2182a994de8a2e140bf2e69ce2c245cbfd4c3cd4"
     },
     "motion.css": {
       "bytes": 8872,
@@ -1132,5 +1132,5 @@
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "2e23f62e1b4f9a9f2ca79cdeffb4f759aa972d72"
+  "source_sha": "d0c3d30e8aec2b0b7421f04db7162f42ca2a99da"
 }

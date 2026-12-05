@@ -10,7 +10,7 @@
   const { api } = auth;
   const TOSS_SDK_URL = 'https://js.tosspayments.com/v2/standard';
   // The plans this page sells through Toss, identity only. What each one costs
-  // is Korean won held in the backend's catalog (GET /membership/catalog?schema=v3,
+  // is Korean won held in the backend's catalog (GET /membership/catalog?schema=v5,
   // D79), so this page has no price table to drift from — it renders what the
   // server said or it renders nothing. `sold` is here because the page must know
   // before the backend answers whether a plan may open a card window at all.
@@ -23,8 +23,9 @@
   // `name` is the card's Korean name (owner mockup 2026-11-10, #3910) and its button reads
   // "<name> 선택". Every other line on a card is in the HTML, with the same text the app's
   // membershipPlanCards.js builds — the site test compares the two. `storage` is checked against
-  // the backend plan contract (test_domain_contract.py). `label` and `storage` are what the page
-  // shows before the catalog answers; once it has, the catalog's label and storage_mb win (#7456).
+  // the backend plan contract with its catalog switches off (test_domain_contract.py). `label` and `storage` are
+  // what the page shows before the catalog answers; once it has, the catalog's label and storage_mb win (#7456),
+  // so a v4 or v5 catalog draws its own storage (v5: billing/catalog_v4.json `v5`).
   const PLANS = {
     sparrow: { label: 'Sparrow', name: '스페로우', storage: '2GB', sold: true, base: null },
     birdie: { label: 'Birdie', name: '버디', storage: '5GB', sold: true, base: 'sparrow' },
@@ -89,7 +90,8 @@
     token: auth.token(),
     user: null,
     billing: { sales_enabled: false, mode: 'unavailable', client_key: '', plans: {}, review_checkout_allowed: false },
-    // GET /membership/catalog?schema=v3 signed in; signed out, the plan prices of
+    // GET /membership/catalog?schema=v5 signed in (the v5 catalog while the server's SIDEKICK_BILLING_CATALOG_V5
+    // is on, else the same v3 catalog as ?schema=v3, #7843); signed out, the plan prices of
     // GET /membership/catalog/public (#4110). null until it answered or when it could not be read;
     // `catalogChecked` tells those two apart. `catalogPublic` marks the signed-out
     // read, so a sign-in reads the account's own catalog as before.
@@ -245,22 +247,22 @@
     renderV5Amounts(version === CATALOG_V5);
   }
 
-  // v5 names its amounts (#7946): each card's monthly work credits and runs (in place of today's lines, once per
-  // plan), the one-time trial and each pack, all read from the catalog. A trial the catalog did not state as the one-time grant hides its lines.
-  function amount(value) { return value ? value.toLocaleString('ko-KR') : '—'; }
+  // v5 (#7946, #7843) draws each card's runs from the catalog, and its usage the way every catalog does: as a
+  // multiple of the base plan's month and a share of Buddy's month, never a credit number (owner 2026-10-27).
+  // The one-time trial is a share of Buddy's month too. A trial the catalog did not state as the one-time grant,
+  // or one with no Buddy month to measure against, hides its lines.
   function renderV5Amounts(on) {
     if (!on) return;
     Object.keys(PLANS).forEach((id) => {
       const row = state.catalog.plans[id];
-      document.querySelectorAll(`[data-v5-credits="${id}"]`).forEach((node) => { node.textContent = `월 작업 크레딧 ${amount(row && row.credits)}`; });
-      document.querySelectorAll(`[data-v5-runs="${id}"]`).forEach((node) => { node.textContent = `동시 진행 업무 ${amount(row && row.runLimit)}개`; });
+      const runs = row && row.runLimit ? row.runLimit : '—';
+      document.querySelectorAll(`[data-v5-runs="${id}"]`).forEach((node) => { node.textContent = `동시 진행 업무 ${runs}개`; });
     });
     const trial = state.catalog.trialCredits;
-    document.querySelectorAll('[data-trial-credits]').forEach((node) => { node.textContent = amount(trial); });
-    document.querySelectorAll('[data-needs-trial]').forEach((node) => { if (!trial) node.hidden = true; });
-    document.querySelectorAll('[data-pack-credits]').forEach((node) => {
-      node.textContent = amount(state.catalog.packCredits[node.dataset.packCredits]);
-    });
+    const base = baseCredits();
+    const share = trial && base ? String(roundedRatio((trial * 100) / base)) : null;
+    document.querySelectorAll('[data-trial-share]').forEach((node) => { if (share) node.textContent = share; });
+    document.querySelectorAll('[data-needs-trial]').forEach((node) => { if (!share) node.hidden = true; });
   }
 
   // Usage is shown relative to another plan, never as a credit number: a plan is
@@ -594,7 +596,7 @@
   async function loadCatalog() {
     const signedIn = Boolean(state.token);
     try {
-      state.catalog = readCatalog(await api(signedIn ? '/membership/catalog?schema=v3' : '/membership/catalog/public', { method: 'GET' }));
+      state.catalog = readCatalog(await api(signedIn ? '/membership/catalog?schema=v5' : '/membership/catalog/public', { method: 'GET' }));
     } catch (_) {
       state.catalog = null;
     }
