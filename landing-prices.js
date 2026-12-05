@@ -41,7 +41,8 @@
 
   // Plan id -> web won from the public catalog; null when it did not answer as one.
   function catalogPlans(catalog) {
-    if (!catalog || catalog.schema_version !== 'membership_catalog.v3' || !Array.isArray(catalog.plans)) return null;
+    const known = catalog && (catalog.schema_version === 'membership_catalog.v3' || catalog.schema_version === 'membership_catalog.v5');
+    if (!known || !Array.isArray(catalog.plans)) return null;
     const plans = {};
     catalog.plans.forEach((row) => { if (row && typeof row.id === 'string' && row.price) plans[row.id] = row.price.web_krw; });
     return plans;

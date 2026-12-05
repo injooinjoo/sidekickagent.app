@@ -982,8 +982,8 @@
       "sha256": "4253689322b1b260c732fb8fc3f7ec7c00b150e7336a2b577b9000fb8659b513"
     },
     "landing-prices.js": {
-      "bytes": 2633,
-      "sha256": "f32ac932ac862a0deb7c1b90fa0c915c03619e347579a764e2df20a438fc38a7"
+      "bytes": 2714,
+      "sha256": "dc13370f7e12ff0a3d9a271276e26aaf85f85fcf06246faaf4b0068b3a76cf0f"
     },
     "landing-shots.css": {
       "bytes": 1167,
@@ -1042,16 +1042,16 @@
       "sha256": "d48e88f0ac0e8308f2009e2048569e7fa0a03c8b63895ea8a6667bde4646c477"
     },
     "membership/index.html": {
-      "bytes": 31641,
-      "sha256": "48660eca8c9a4cf2fb21c83a70f56439bc907f3b24fd22e23514757e2ce72c02"
+      "bytes": 34471,
+      "sha256": "fd1bf5727006049588c990ea1e14375c3e7371d9b83d4af752e7a51074a68753"
     },
     "membership/membership.css": {
       "bytes": 17387,
       "sha256": "7ba008526a8012b76b78e4a8d751c5497eb23f5075f1e13c656aed6a51fe5d29"
     },
     "membership/membership.js": {
-      "bytes": 52601,
-      "sha256": "2f4c4b86b8b439770168b51ff1d87362e96442296280a07fb4a7cdf6a0a8774b"
+      "bytes": 56722,
+      "sha256": "d66f9b0ac7a82ec4f44c47c2bf012909a1462250f9211c8473b1829c11923cac"
     },
     "motion.css": {
       "bytes": 8872,
@@ -1082,8 +1082,8 @@
       "sha256": "14e67e042655322654f62b0522b418f4f6257ea50c584e56ea36fdc571b8a828"
     },
     "support/index.html": {
-      "bytes": 16573,
-      "sha256": "dd8fac07ce3bd4acda8b2f226a180702ada184df5a8d48fdeb8685772ce5160e"
+      "bytes": 19051,
+      "sha256": "be5aae6d8cabad35ef85a2b36e6c1cbd3b0468de0e45a4f28c96cb225c6ed03f"
     },
     "terms/index.html": {
       "bytes": 35108,
@@ -1132,5 +1132,5 @@
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "97c5f03b4be8f410d5ad5e3f014f258c43a8a396"
+  "source_sha": "9d29325f6e3fdfb965f5a576706addd4d58c5e6a"
 }
