@@ -51,6 +51,11 @@
     tokens_100: { group: 'credits', action: '충전하기', size: 'S' },
     tokens_300: { group: 'credits', action: '충전하기', size: 'M' },
     tokens_1000: { group: 'credits', action: '충전하기', size: 'L' },
+    // Catalog v5 (#7946, canon billing/catalog_v4.json `v5`): three work-credit packs, sold without a
+    // subscription. Read only from a v5 catalog, and a v5 catalog reads only these.
+    v5_pack_1000: { group: 'credits', action: '충전하기', size: 'S', catalog: 'v5' },
+    v5_pack_4000: { group: 'credits', action: '충전하기', size: 'M', catalog: 'v5' },
+    v5_pack_12000: { group: 'credits', action: '충전하기', size: 'L', catalog: 'v5' },
     reset_full: { group: 'tickets', action: '구매하기' },
     reset_half: { group: 'tickets', action: '구매하기' }
   };
@@ -59,6 +64,9 @@
   // when the catalog the server answered is that version; until it answers, or when it names no
   // version this page knows, the page is today's v3 (SIDEKICK_BILLING_CATALOG_V4 off).
   const CATALOG_V4 = 'v4';
+  // v5 (#7946) is drawn only when the answer names it: schema_version membership_catalog.v5, or catalog_version v5
+  // on the v3 wire. Nothing else is read as v5, and a v5 answer is never drawn with v3/v4 trial or member copy.
+  const CATALOG_V5 = 'v5';
   const CATALOG_V3 = 'v3';
   // The plan every pack share is measured against ("Birdie 한 달의 N%"). A plan's
   // multiple is measured against its own `base` in PLANS.
@@ -109,6 +117,11 @@
   // The Free card carries no data-plan: it has no price node and no button.
   const planCards = [...document.querySelectorAll('.plan-card[data-plan]')];
   const itemCards = [...document.querySelectorAll('.extra-card[data-item]')];
+  // Eagle's title names today's run count ("두 업무를 동시에"); v5 reads the count from the catalog, so its title
+  // promises no number (#7968). Other versions keep the markup's own title.
+  const eagleCard = planCards.find((card) => card.dataset.plan === 'eagle');
+  const eagleTitle = eagleCard && eagleCard.querySelector('.plan-title') ? eagleCard.querySelector('.plan-title').querySelector('strong') : null;
+  const legacyEagleTitle = eagleTitle ? eagleTitle.textContent : '';
   // 로그인 화면은 구매를 누른 순간에만 열린다. 그때 무엇을 사려던
   // 중이었는지 기억해 두었다가, 로그인이 끝나면 사람이 다시 누르지
   // 않아도 그 구매를 이어서 시작한다.
@@ -134,7 +147,8 @@
     return state.catalog && state.catalog.items[id] ? state.catalog.items[id] : null;
   }
   function catalogVersion() {
-    return state.catalog && state.catalog.version === CATALOG_V4 ? CATALOG_V4 : CATALOG_V3;
+    const version = state.catalog && state.catalog.version;
+    return version === CATALOG_V4 || version === CATALOG_V5 ? version : CATALOG_V3;
   }
   // The plan's name as the catalog writes it (v4 calls `birdie` Buddy), else this page's own.
   function labelOf(planId) {
@@ -148,13 +162,28 @@
   function storageLine(planId) {
     const row = state.catalog && state.catalog.plans[planId];
     const mb = row && row.storageMb;
-    if (catalogVersion() === CATALOG_V4) return mb ? `저장 공간 ${storageText(mb)}` : '';
+    if (catalogVersion() !== CATALOG_V3) return mb ? `저장 공간 ${storageText(mb)}` : '';
     return `자료함 ${mb ? storageText(mb) : PLANS[planId].storage}`;
   }
 
   // Only the fields this page prints, each checked. Anything else in the answer is ignored.
+  function catalogVersionOf(value) {
+    if (value.schema_version === 'membership_catalog.v5') return CATALOG_V5;
+    if (value.schema_version !== 'membership_catalog.v3') return null;
+    if (value.catalog_version === CATALOG_V5) return CATALOG_V5;
+    return value.catalog_version === CATALOG_V4 ? CATALOG_V4 : CATALOG_V3;
+  }
+  // v5's one free grant: a positive amount with no expiry and no periodic refill, exactly as the canon writes it.
+  // Anything else draws no trial line rather than a promise the server did not make.
+  function v5TrialCredits(trial) {
+    return trial && typeof trial === 'object' && Number.isInteger(trial.credits) && trial.credits > 0
+      && trial.expires_days === null && trial.periodic_grant === 0 ? trial.credits : null;
+  }
   function readCatalog(value) {
-    if (!value || typeof value !== 'object' || value.schema_version !== 'membership_catalog.v3') return null;
+    if (!value || typeof value !== 'object') return null;
+    const version = catalogVersionOf(value);
+    if (!version) return null;
+    const v5 = version === CATALOG_V5;
     const plans = {};
     let trialDays = null;
     (Array.isArray(value.plans) ? value.plans : []).forEach((row) => {
@@ -166,12 +195,14 @@
       const credits = row.credits && Number.isInteger(row.credits.amount) && row.credits.amount > 0 ? row.credits.amount : null;
       const label = typeof row.label === 'string' && /^[A-Za-z][A-Za-z ]{0,23}$/.test(row.label) ? row.label : null;
       const storageMb = Number.isInteger(row.storage_mb) && row.storage_mb > 0 ? row.storage_mb : null;
-      if (price) plans[row.id] = { price, credits, label, storageMb };
+      const runLimit = Number.isInteger(row.concurrent_run_limit) && row.concurrent_run_limit > 0 ? row.concurrent_run_limit : null;
+      if (price) plans[row.id] = { price, credits, label, storageMb, runLimit };
     });
     const items = {};
     const packCredits = {};
     (Array.isArray(value.credit_packs) ? value.credit_packs : []).forEach((row) => {
       if (!row || !Object.prototype.hasOwnProperty.call(ITEMS, row.id) || ITEMS[row.id].group !== 'credits') return;
+      if ((ITEMS[row.id].catalog === CATALOG_V5) !== v5) return;
       const price = positiveWon(row.price && row.price.web_krw);
       if (price) items[row.id] = price;
       if (Number.isInteger(row.credits) && row.credits > 0) packCredits[row.id] = row.credits;
@@ -181,14 +212,16 @@
       const price = id ? positiveWon(row.price && row.price.web_krw) : null;
       if (price) items[id] = price;
     });
-    const version = value.catalog_version === CATALOG_V4 ? CATALOG_V4 : CATALOG_V3;
-    return { version, plans, items, packCredits, trialDays };
+    const trialCredits = v5 ? v5TrialCredits(value.trial) : null;
+    if (v5) trialDays = null;
+    return { version, plans, items, packCredits, trialDays, trialCredits };
   }
 
   // The copy of the catalog version the server answered: plan names, storage lines, the Free or
   // trial line, the packs on sale and the small print (#7456). Numbers are the catalog's only.
   function renderCatalogCopy(subscribed) {
     const version = catalogVersion();
+    if (eagleTitle) eagleTitle.textContent = version === CATALOG_V5 ? '여러 업무를 동시에' : legacyEagleTitle;
     document.querySelectorAll('[data-catalog]').forEach((node) => {
       node.hidden = node.dataset.catalog !== version || (subscribed && node.classList.contains('promo-line'));
     });
@@ -203,6 +236,31 @@
     });
     const days = state.catalog && state.catalog.trialDays;
     if (days) document.querySelectorAll('[data-trial-days]').forEach((node) => { node.textContent = String(days); });
+    // Today's lines that v5 replaces or does not sell (usage multiples, the runs text, usage resets). Nodes that are
+    // also signed-in only keep the sign-in state render() gave them.
+    document.querySelectorAll('[data-not-v5]').forEach((node) => {
+      if (version === CATALOG_V5) node.hidden = true;
+      else if (!node.hasAttribute('data-signed-in-only')) node.hidden = false;
+    });
+    renderV5Amounts(version === CATALOG_V5);
+  }
+
+  // v5 names its amounts (#7946): each card's monthly work credits and runs (in place of today's lines, once per
+  // plan), the one-time trial and each pack, all read from the catalog. A trial the catalog did not state as the one-time grant hides its lines.
+  function amount(value) { return value ? value.toLocaleString('ko-KR') : '—'; }
+  function renderV5Amounts(on) {
+    if (!on) return;
+    Object.keys(PLANS).forEach((id) => {
+      const row = state.catalog.plans[id];
+      document.querySelectorAll(`[data-v5-credits="${id}"]`).forEach((node) => { node.textContent = `월 작업 크레딧 ${amount(row && row.credits)}`; });
+      document.querySelectorAll(`[data-v5-runs="${id}"]`).forEach((node) => { node.textContent = `동시 진행 업무 ${amount(row && row.runLimit)}개`; });
+    });
+    const trial = state.catalog.trialCredits;
+    document.querySelectorAll('[data-trial-credits]').forEach((node) => { node.textContent = amount(trial); });
+    document.querySelectorAll('[data-needs-trial]').forEach((node) => { if (!trial) node.hidden = true; });
+    document.querySelectorAll('[data-pack-credits]').forEach((node) => {
+      node.textContent = amount(state.catalog.packCredits[node.dataset.packCredits]);
+    });
   }
 
   // Usage is shown relative to another plan, never as a credit number: a plan is
