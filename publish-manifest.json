@@ -962,8 +962,8 @@
       "sha256": "7cb4676f3f2a2f517e797cf534988b619c97cc66a4f0dbdc865195dfddbe4fe4"
     },
     "index.html": {
-      "bytes": 42936,
-      "sha256": "5194dac7c344b80acd63fc6f0fb7bd5c5316e1f602e29ec6e5b0d3b6d451879e"
+      "bytes": 42940,
+      "sha256": "527afd321ac34f41b2783ae1c5d2da0aee29568b085be3e891b0f02b4fd3ac2b"
     },
     "invite/index.html": {
       "bytes": 11085,
@@ -1066,8 +1066,8 @@
       "sha256": "21e93c9a147521f0e35a294c01ee8249b8143ee56593bfec11298252f3642916"
     },
     "roles.json": {
-      "bytes": 23461,
-      "sha256": "09035e60cd7bbeaa1720b3ab8d1f3d0b739b6e86c679e581a4d28c4c968e8952"
+      "bytes": 23518,
+      "sha256": "5a2ea0d5b05190b22db636d46754e09697c5227f1f0bc2348f580c587c868966"
     },
     "scroll-light.js": {
       "bytes": 14000,
@@ -1082,8 +1082,8 @@
       "sha256": "14e67e042655322654f62b0522b418f4f6257ea50c584e56ea36fdc571b8a828"
     },
     "support/index.html": {
-      "bytes": 19051,
-      "sha256": "be5aae6d8cabad35ef85a2b36e6c1cbd3b0468de0e45a4f28c96cb225c6ed03f"
+      "bytes": 15787,
+      "sha256": "bec89498eec94a21efde31795660c028a118d44105c196c4460d63e9665efa06"
     },
     "terms/index.html": {
       "bytes": 35108,
@@ -1126,11 +1126,11 @@
       "sha256": "e5ad3120bba7e3e2dbf22715263952f790de0b6ed839707acd0c9d4dee6f8186"
     },
     "use/youtube/index.html": {
-      "bytes": 15334,
-      "sha256": "7aba991e51f04a5961167e904b9ce0da6750ceb36e8a8e286b6f8801279356c1"
+      "bytes": 15391,
+      "sha256": "9099a495401b8535dc9d4aabcb4f9ba90675d12f89f9c6811cc76d068ff21bf4"
     }
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "69700c814eaaa4c93d3782826d4bc9105ad1d48f"
+  "source_sha": "9078ae6527a3ffa39a0a0275b9fad2655a4d87dd"
 }
