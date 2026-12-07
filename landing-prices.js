@@ -4,9 +4,9 @@
   // The home page's "첫 업무부터, Free로." rows show each paid plan's web price
   // (owner 2026-11-10). The figure is never written in the page: it is the same
   // public answer /membership/ shows a signed-out visitor — the public price list
-  // (GET /membership/catalog/public → plans[].price.web_krw, #4110), or from an
-  // older backend GET /membership/toss/config → plans, monthly won incl. VAT — so
-  // the two pages cannot disagree. Without an answer a row keeps its "멤버십에서
+  // (GET /membership/catalog/public → plans[].price.web_krw, #4110) under the
+  // amount GET /membership/toss/config → plans charges (monthly won incl. VAT) —
+  // so the two pages cannot disagree. Without an answer a row keeps its "멤버십에서
   // 확인" slot. A row's plan is the one its link hands /membership/ (?plan=…).
   const CATALOG_URL = 'https://api.sidekickagent.app/membership/catalog/public';
   const CONFIG_URL = 'https://api.sidekickagent.app/membership/toss/config';
@@ -48,9 +48,16 @@
     return plans;
   }
 
-  read(CATALOG_URL)
-    .then((catalog) => catalogPlans(catalog) || read(CONFIG_URL).then((config) => (
-      config && config.plans && typeof config.plans === 'object' ? config.plans : null)))
-    .then((plans) => { if (plans) fill(plans); })
+  // A row never shows a price Toss would not charge (#8379, as /membership/ does): the Toss config's amount
+  // first, the catalogue's web price only for a plan the config does not name.
+  Promise.all([read(CATALOG_URL), read(CONFIG_URL)])
+    .then(([catalog, config]) => {
+      const listed = catalogPlans(catalog);
+      const charged = config && config.plans && typeof config.plans === 'object' ? config.plans : null;
+      if (!listed && !charged) return;
+      const plans = { ...(listed || {}) };
+      Object.keys(charged || {}).forEach((id) => { if (positiveWon(charged[id]) !== null) plans[id] = charged[id]; });
+      fill(plans);
+    })
     .catch(() => { /* the rows keep "멤버십에서 확인" */ });
 })();
