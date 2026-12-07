@@ -103,6 +103,13 @@
   const METHOD_KINDS = ['account', 'api_key', 'free', 'cloud'];
   // How a connection was made, as its row says it: an account login is a subscription (구독), a key is API.
   const CONNECTION_METHODS = { oauth: '구독', credential: 'API', cloud: '클라우드' };
+  // The page the app opens (?in_app=1, /app-mode.js marks <html> in-app) is part of the app for App Review (#7620, owner
+  // 2026-12-07): there, as in the app, no account login that borrows another product's client id (ChatGPT/Codex, Grok,
+  // MiniMax, Nous, Copilot). Only a login the provider publishes for third-party apps (the server's
+  // for_third_party_apps: OpenRouter) and every key stay. A visitor outside the app sees every login as before.
+  function appLoginOnly() {
+    return document.documentElement.classList.contains('in-app');
+  }
 
   // Every failure is told in Korean the page chose. The server's code only
   // picks which sentence; its own wording is never shown.
@@ -359,6 +366,7 @@
     const add = (entry) => {
       if (!METHOD_KINDS.includes(entry.kind) || seen.has(entry.kind)) return;
       if (entry.kind === 'cloud' && !CLOUD_FIELDS[row.id]) return;
+      if (entry.kind === 'account' && entry.forApps !== true && appLoginOnly()) return;
       seen.add(entry.kind);
       entries.push(entry);
     };
@@ -369,7 +377,8 @@
           kind: method.kind,
           flow: method.kind === 'account' && ['device_code', 'pkce'].includes(method.flow) ? method.flow : null,
           requirement: method.kind === 'account' ? cleanText(method.requirement, 160) : '',
-          note: cleanText(method.note, 200)
+          note: cleanText(method.note, 200),
+          forApps: method.kind === 'account' && method.for_third_party_apps === true
         });
       });
       return entries;
