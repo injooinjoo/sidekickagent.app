@@ -139,12 +139,21 @@
   function positiveWon(value) {
     return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : null;
   }
-  // The catalog's web price first; a plain plan key in the Toss config second.
-  // Never a price keyed by the removed AI-account choice.
-  function priceOf(plan) {
-    const fromCatalog = state.catalog && state.catalog.plans[plan] ? state.catalog.plans[plan].price : null;
-    return fromCatalog || positiveWon(state.billing.plans[plan]);
+  // The card never shows a price Toss would not charge (#8379): the Toss config's amount (a plain plan key, never one
+  // keyed by the removed AI-account choice) first, the catalog's web price only while Toss names none.
+  function catalogPrice(plan) {
+    return state.catalog && state.catalog.plans[plan] ? state.catalog.plans[plan].price : null;
   }
+  function priceOf(plan) {
+    return positiveWon(state.billing.plans[plan]) || catalogPrice(plan);
+  }
+  // The catalog and Toss disagree on a plan: its checkout stays closed and the page says why.
+  function priceMismatch(plan) {
+    const charged = positiveWon(state.billing.plans[plan]);
+    const shown = catalogPrice(plan);
+    return Boolean(charged && shown && charged !== shown);
+  }
+  const PRICE_MISMATCH_COPY = '안내된 가격과 실제 결제 금액이 맞지 않아 지금은 결제를 열지 않았어요. 잠시 뒤 다시 시도해 주세요.';
   function itemPrice(id) {
     return state.catalog && state.catalog.items[id] ? state.catalog.items[id] : null;
   }
@@ -468,7 +477,7 @@
       }
 
       const button = card.querySelector('[data-buy]');
-      const open = publicCheckoutReady() && plan.sold;
+      const open = publicCheckoutReady() && plan.sold && !priceMismatch(id);
       const ready = publicCheckoutReady() && plan.sold && amount !== null && !subscribed && !state.busy;
       const current = subscribed && state.subscription.plan_id === id;
       // 구독 중이면 다른 플랜 카드의 버튼은 "바꾸기" 다. 견적을 받은 카드만
@@ -488,7 +497,7 @@
         button.textContent = `${plan.name} 선택`;
       } else {
         // 서버가 웹 결제를 허락하지 않은 계정에는 결제·바꾸기 버튼을 모두 닫는다.
-        button.disabled = Boolean(purchaseBlock) || !(ready || (changeable && (!quoted || payable)));
+        button.disabled = Boolean(purchaseBlock) || !open || !(ready || (changeable && (!quoted || payable)));
         button.textContent = state.busy && state.plan === id && !state.item ? '연결 중…'
           : changeable && payable ? (quoted.charge_krw > 0 ? `오늘 ${won(quoted.charge_krw)} 결제하고 바꾸기` : '추가 결제 없이 바꾸기')
           : subscribed ? `${labelOf(id)}로 바꾸기`
@@ -514,6 +523,7 @@
         : !publicCheckoutReady()
         ? '지금은 구독을 시작할 수 없어요.'
         : purchaseBlock ? WEB_PURCHASE_BLOCK_COPY[purchaseBlock]
+        : Object.keys(PLANS).some((id) => PLANS[id].sold && priceMismatch(id)) ? PRICE_MISMATCH_COPY
         : '';
       setLine($('checkout-status'), status);
     }
@@ -730,6 +740,7 @@
     if (!publicCheckoutReady() || !state.token || !plan.sold || state.busy) return;
     const purchaseBlock = webPurchaseBlock();
     if (purchaseBlock) { say(WEB_PURCHASE_BLOCK_COPY[purchaseBlock], true); render(); return; }
+    if (priceMismatch(state.plan)) { say(PRICE_MISMATCH_COPY, true); render(); return; }
     state.busy = true;
     render();
     try {
@@ -841,6 +852,7 @@
     if (!publicCheckoutReady() || !state.token || !plan || !plan.sold || state.busy) return;
     if (!subscription || !subscription.active || subscription.plan_id === planId) return;
     if (webPurchaseBlock()) { say(WEB_PURCHASE_BLOCK_COPY[webPurchaseBlock()], true); return; }
+    if (priceMismatch(planId)) { say(PRICE_MISMATCH_COPY, true); return; }
     const body = JSON.stringify({ plan_id: planId });
     const quoted = state.quote && state.quote.to_plan_id === planId ? state.quote : null;
     state.busy = true;

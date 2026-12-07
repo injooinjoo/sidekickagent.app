@@ -1050,8 +1050,8 @@
       "sha256": "7ba008526a8012b76b78e4a8d751c5497eb23f5075f1e13c656aed6a51fe5d29"
     },
     "membership/membership.js": {
-      "bytes": 56856,
-      "sha256": "79f0e80f4561ccfb87c4e05f2182a994de8a2e140bf2e69ce2c245cbfd4c3cd4"
+      "bytes": 57726,
+      "sha256": "b4b1f714bffa92c19c61b53bba57e2f3397b9c3e996c3ea2eb3b4565d2804b19"
     },
     "motion.css": {
       "bytes": 8872,
@@ -1132,5 +1132,5 @@
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "595e6c7ea4e0b17282fae82a99d63f6571494e1b"
+  "source_sha": "13eb3e522f18b324ed10fc9530f7338b04906f65"
 }
