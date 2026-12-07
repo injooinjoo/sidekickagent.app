@@ -1058,8 +1058,8 @@
       "sha256": "47e0d1d4113b8e738a01688b92284ad2cd4faaf8adfb9b8ea6d07c21a3c7899f"
     },
     "privacy/index.html": {
-      "bytes": 103398,
-      "sha256": "f93634ce2beba6a3b7b284b8f35a0cd430a72229dc62495fb2f36abf1399e7e8"
+      "bytes": 103367,
+      "sha256": "7a64768527a915eb0b8769ca7870c8d8da2a54e422b3fc96a9eda8b767ecdd63"
     },
     "robots.txt": {
       "bytes": 71,
@@ -1086,8 +1086,8 @@
       "sha256": "bec89498eec94a21efde31795660c028a118d44105c196c4460d63e9665efa06"
     },
     "terms/index.html": {
-      "bytes": 35108,
-      "sha256": "4d7610fccac0c37397c2eafbe557cfa75480441de71b2dcfd9e5c8d928267be2"
+      "bytes": 35320,
+      "sha256": "cd27d5f1a36fca84b5757b0753927cf8f032d89f9495c3e799bf9faba13a608c"
     },
     "use.js": {
       "bytes": 3854,
@@ -1132,5 +1132,5 @@
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "71ddb8d377b4d9614686e8573b3ae7dfb3827f3e"
+  "source_sha": "105aebe3e4b1912da7b674d00393a0ac6328faf3"
 }
