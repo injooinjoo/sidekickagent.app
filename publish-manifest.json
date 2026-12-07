@@ -938,8 +938,8 @@
       "sha256": "0d74643ac989f3c4ba041566ae3234f51e1f9b293dac3fbd7eb1a15839ceced0"
     },
     "delete-account/index.html": {
-      "bytes": 8435,
-      "sha256": "03bd82bfe9064500e656307e3278d3774d8fe896cda3b59f07711f53869a0c8d"
+      "bytes": 8707,
+      "sha256": "4e7e09fb84229372a5f6bac0e8c68ab4e05216eeeaf06ea7090cb84d1345edce"
     },
     "demo/demo.css": {
       "bytes": 9454,
@@ -1132,5 +1132,5 @@
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "b500fe788afba1353260fc300cb324bff540b4c8"
+  "source_sha": "a40accf6bf312470c6549c96e61f6f3077c5c626"
 }
