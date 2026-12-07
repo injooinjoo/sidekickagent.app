@@ -26,8 +26,8 @@
       "sha256": "27311ea27669a60d53dcf53af7ec694b6cfd1af42cd063405ce049a2e88fe4fa"
     },
     "ai-apps/ai-apps.css": {
-      "bytes": 5458,
-      "sha256": "4c7a971f4d027754fb5c06aaff276bae6dffa237b66a54f9f66466dff8c6a540"
+      "bytes": 5464,
+      "sha256": "0923f85f17b853bd8b831e5c946393dfc4e6600ec9f3e04e942a64e6f21c0559"
     },
     "ai-apps/ai-apps.js": {
       "bytes": 9532,
@@ -66,8 +66,8 @@
       "sha256": "79675d9dc45fc970597085a6af81469ef400b0a912ca7793a12c1b2cde4cb966"
     },
     "ai/provider-logos.js": {
-      "bytes": 3042,
-      "sha256": "15bfe945f693bcdb80fba241c0386ec72377745c3e383dee2f46138b5829a457"
+      "bytes": 3663,
+      "sha256": "453cb092e95b200562f9c4c05300f5d453cc30067d9ecc385dd132cfc31b718b"
     },
     "analytics-config.js": {
       "bytes": 466,
@@ -982,8 +982,8 @@
       "sha256": "4253689322b1b260c732fb8fc3f7ec7c00b150e7336a2b577b9000fb8659b513"
     },
     "landing-prices.js": {
-      "bytes": 2714,
-      "sha256": "dc13370f7e12ff0a3d9a271276e26aaf85f85fcf06246faaf4b0068b3a76cf0f"
+      "bytes": 3122,
+      "sha256": "3c9360eb56417ff00ca1ddfa6bc7c98df0b8b087db1e05f15d524a2374f22c4c"
     },
     "landing-shots.css": {
       "bytes": 1167,
@@ -1132,5 +1132,5 @@
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "13eb3e522f18b324ed10fc9530f7338b04906f65"
+  "source_sha": "92a49f3738ea5f0b2b51d9893888f7e1b967bab6"
 }

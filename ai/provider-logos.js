@@ -2,9 +2,17 @@
 (() => {
   'use strict';
   const logos = Object.assign(Object.create(null), {
+  "9router": {
+    "light": "/assets/ai/9router.png",
+    "dark": "/assets/ai/9router.png"
+  },
   "ai-gateway": {
     "light": "/assets/ai/ai-gateway.png",
     "dark": "/assets/ai/ai-gateway.png"
+  },
+  "alibaba-cloud": {
+    "light": "/assets/ai/alibaba-cloud.png",
+    "dark": "/assets/ai/alibaba-cloud.png"
   },
   "anthropic": {
     "light": "/assets/ai/anthropic.png",
@@ -13,6 +21,14 @@
   "arcee": {
     "light": "/assets/ai/arcee.png",
     "dark": "/assets/ai/arcee.png"
+  },
+  "azure-foundry": {
+    "light": "/assets/ai/azure-foundry.png",
+    "dark": "/assets/ai/azure-foundry.png"
+  },
+  "bedrock": {
+    "light": "/assets/ai/bedrock.png",
+    "dark": "/assets/ai/bedrock.png"
   },
   "copilot": {
     "light": "/assets/ai/copilot-light.svg",
@@ -70,9 +86,17 @@
     "light": "/assets/ai/ollama-cloud.png",
     "dark": "/assets/ai/ollama-cloud-dark.png"
   },
+  "omniroute": {
+    "light": "/assets/ai/omniroute.png",
+    "dark": "/assets/ai/omniroute.png"
+  },
   "openai": {
     "light": "/assets/ai/openai-light.svg",
     "dark": "/assets/ai/openai-dark.svg"
+  },
+  "opencode": {
+    "light": "/assets/ai/opencode.png",
+    "dark": "/assets/ai/opencode.png"
   },
   "openrouter": {
     "light": "/assets/ai/openrouter-light.svg",
