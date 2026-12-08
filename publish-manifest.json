@@ -1,5 +1,5 @@
 {
-  "export_rules_sha256": "c6e712354d593108f85f1edfaf2ac7b9bee31410831ef6e55229af27be413ff9",
+  "export_rules_sha256": "4c67d8d176cb19d79451d48d5a5cc559bcfe5898984b23825c91a2dee2276e64",
   "files": {
     ".nojekyll": {
       "bytes": 0,
@@ -74,20 +74,20 @@
       "sha256": "1b0764cf7f8361389a97c9d0d777f25d8aa922a4a2e4c14c07766c6e97186790"
     },
     "analytics-contract.json": {
-      "bytes": 31779,
-      "sha256": "21b8611814fdeac4f11bf31941fcf92a8f1eed74f002e454183fda7866589dbb"
+      "bytes": 32031,
+      "sha256": "3f3bab09789653f726909fe44c73dd5783a35a45266119763ea6f80faa6d06ef"
     },
     "analytics-runtime.js": {
-      "bytes": 22061,
-      "sha256": "9048b799435369c21adc5b098a9aee001554ba60c9ff6c7fa3ae56cc97ab3a07"
+      "bytes": 22193,
+      "sha256": "069d946292fe2dd4a63f0c10743f4d4a3f7fe1367a211232a62aa3bf3855d113"
     },
     "analytics.css": {
       "bytes": 3376,
       "sha256": "4f1c04839d39929f0fe7bb8492221711613dca888cfe636371aa46ebdb9f1a3a"
     },
     "analytics.js": {
-      "bytes": 32332,
-      "sha256": "3f7912d338580b0790a55e10816a84d7821a357a3aa0b83a7dd84f2e9fc6eac7"
+      "bytes": 32476,
+      "sha256": "152eeaedd91da15d65700cc67faa7079a27651ae2a01d799203c1ff5695e8a74"
     },
     "app-mode.js": {
       "bytes": 5568,
@@ -953,6 +953,14 @@
       "bytes": 21497,
       "sha256": "31b762f5cb04a7da239c696128de116e5b0af77621059f8a0bf1fd7c19a5d448"
     },
+    "en/privacy/index.html": {
+      "bytes": 107439,
+      "sha256": "a31d09b9e022e4c5ccf2434460541aa21f30ce207975ef75ba05b6c1c3f7b0f9"
+    },
+    "en/terms/index.html": {
+      "bytes": 35992,
+      "sha256": "fcd3f786808dcc26374530806886064731af12d64041523b311fb586c6daa726"
+    },
     "favicon.ico": {
       "bytes": 15086,
       "sha256": "4186d7d3cfab29eb758bf54b4dbcfe6255ee0dcc2ac9d5d91505b67d99656870"
@@ -972,6 +980,14 @@
     "invite/send/index.html": {
       "bytes": 11265,
       "sha256": "234ac218baa4cabe1f30c8baf7fe0e27bb45386a42cd4a52835c4e1249eb6bde"
+    },
+    "ja/privacy/index.html": {
+      "bytes": 119334,
+      "sha256": "6ac9eb9e9c69275da6757dbb5ead05932c60052a63d50772f3246fb46a833b8c"
+    },
+    "ja/terms/index.html": {
+      "bytes": 40420,
+      "sha256": "0ca257cdf39e94965f02ad66a7de2c05ab2f63cc05c4cc393040457285e072a6"
     },
     "landing-day.js": {
       "bytes": 6286,
@@ -1074,8 +1090,8 @@
       "sha256": "3f19117dd366a78d207d4c677922c27407822edc39d65690b404eefd6d0b3ae8"
     },
     "sitemap.xml": {
-      "bytes": 1198,
-      "sha256": "394b07444a7f9ca69541761a3229932c4eedc505b3ce28e30f7424783e9477e7"
+      "bytes": 1442,
+      "sha256": "4a1b27fd64b8410d4cbd32c1a795f8dff81121cd3cf7cdb52e61645fe5688e7e"
     },
     "styles.css": {
       "bytes": 121615,
@@ -1132,5 +1148,5 @@
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "348c1df3879b6eefb892a817f6becc0a9fab9e19"
+  "source_sha": "ccc43177415e64513663f48c857f23e58c74f638"
 }
