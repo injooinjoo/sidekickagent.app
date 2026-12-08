@@ -12,7 +12,8 @@
   let sourceRelease = null;
   const stored = name => { try { return localStorage.getItem(name); } catch (_) { return null; } };
   const surfaces = [['/account', 'web_account'], ['/membership', 'web_checkout'],
-    ['/ai', 'web_oauth'], ['/privacy', 'web_settings'], ['/terms', 'web_settings']];
+    ['/ai', 'web_oauth'], ['/privacy', 'web_settings'], ['/terms', 'web_settings'],
+    ['/en/privacy', 'web_settings'], ['/en/terms', 'web_settings'], ['/ja/privacy', 'web_settings'], ['/ja/terms', 'web_settings']];
   const surface = (surfaces.find(([path]) => location.pathname.startsWith(path)) || ['', 'web_marketing'])[1];
   // A fragment can carry a secret handed between pages, so such a page stays silent. A query does not silence a
   // consented page (#7422: ad and social links add fbclid/gclid/si...): no address, path, query or referrer ever
