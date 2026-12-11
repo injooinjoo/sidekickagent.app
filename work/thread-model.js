@@ -24,6 +24,20 @@ export function projectsForAccount(payload) {
   return [...projects.values()];
 }
 
+// An account with no project opens its own Sidekick the way the app does: POST /app-bootstrap with this body. That
+// route alone makes the acctsk_ row (once per account) and answers the same row on every later call.
+export function accountSidekickStart(userId) {
+  if (typeof userId !== 'string' || !userId.trim()) throw new Error('unverified_account');
+  return { user_id: userId, start_account_sidekick: true };
+}
+
+// The launch answer becomes the one picker entry. Anything but the own Sidekick is refused, never shown as it.
+export function sidekickFromLaunch(payload) {
+  const row = payload?.workspace;
+  if (!validId(row?.id) || !row.id.startsWith(ACCOUNT_SIDEKICK_PREFIX)) throw new Error('invalid_account_sidekick');
+  return { id: row.id, title: titleOf(row.name, SIDEKICK_TITLE), recent: true, sidekick: true };
+}
+
 // The picker keeps the own Sidekick apart from companies and projects. Without one it stays a single plain list.
 export function pickerGroups(projects) {
   const sidekick = projects.filter((project) => project.sidekick);

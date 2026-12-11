@@ -1,0 +1,16 @@
+/* /shared/: one shared result, read-only (#8548). The site's own tokens only; a readable document width. */
+.shared-shell [hidden] { display: none !important; }
+.shared-shell { max-width: 760px; margin: auto; padding: var(--space-10) var(--space-6) var(--space-12); }
+.shared-status { color: var(--muted); margin: 0 0 var(--space-5); overflow-wrap: anywhere; }
+.shared-artifact { padding: var(--space-6); border-radius: var(--radius-xl); background: var(--card); overflow-wrap: anywhere; }
+.shared-artifact h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.25; letter-spacing: -.03em; margin: 0 0 var(--space-4); }
+.shared-artifact h2 { font-size: var(--text-lg); margin: var(--space-6) 0 var(--space-3); }
+.shared-artifact h3 { font-size: var(--text-md); margin: var(--space-5) 0 var(--space-2); }
+.shared-artifact p, .shared-artifact li { line-height: 1.7; }
+.shared-artifact .shared-lead { font-size: var(--text-lg); color: var(--ink-soft); }
+.shared-artifact blockquote { margin: var(--space-4) 0; padding-left: var(--space-4); color: var(--muted); border-left: 3px solid var(--sunken); }
+.shared-artifact pre { padding: var(--space-4); border-radius: var(--radius-md); background: var(--sunken); overflow-x: auto; white-space: pre-wrap; }
+.shared-artifact hr { border: 0; border-top: 1px solid var(--sunken); margin: var(--space-6) 0; }
+.shared-artifact img { display: block; max-width: 100%; height: auto; border-radius: var(--radius-md); margin: var(--space-4) 0; }
+.shared-artifact .shared-file { display: inline-flex; margin: var(--space-4) 0; color: var(--ink); font-weight: 700; }
+.shared-note { color: var(--muted); font-size: var(--text-sm); margin-top: var(--space-6); }

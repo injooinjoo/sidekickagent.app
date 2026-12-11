@@ -25,8 +25,9 @@
   // * /health is asked again no sooner than Retry-After (30 s when absent,
   //   never more than 120 s, plus a little jitter so open tabs do not arrive
   //   together), and not at all while the page is hidden.
-  const API_ORIGIN = 'https://api.sidekickagent.app';
-  const HEALTH_URL = API_ORIGIN + '/health';
+  // The API hosts a page may call (#8699): the current one and api.crws.ai. Which one a page calls is
+  // /auth.js's API_ORIGIN, the site's one setting; /health is asked on the host the failed request went to.
+  const API_ORIGINS = Object.freeze(['https://api.sidekickagent.app', 'https://api.crws.ai']);
   const DEFAULT_DELAY_S = 30;
   const MIN_DELAY_S = 5;
   const MAX_DELAY_S = 120;
@@ -56,12 +57,15 @@
     probe: null,
     probeAt: 0,
     probeResult: false,
+    // The API host the page last called; /health is asked there.
+    origin: '',
     notice: null
   };
 
-  function isApi(url) {
+  // The API origin a request goes to, or '' when it is not ours.
+  function apiOriginOf(url) {
     const text = String(url && url.url ? url.url : url || '');
-    return text === API_ORIGIN || text.startsWith(API_ORIGIN + '/');
+    return API_ORIGINS.find((origin) => text === origin || text.startsWith(origin + '/')) || '';
   }
 
   function methodOf(url, init) {
@@ -129,7 +133,7 @@
   async function checkHealth() {
     let response;
     try {
-      response = await rawFetch(HEALTH_URL, {
+      response = await rawFetch((state.origin || API_ORIGINS[0]) + '/health', {
         method: 'GET', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error'
       });
     } catch (_) {
@@ -335,7 +339,9 @@
   // ---- The guarded fetch ------------------------------------------------------
 
   async function guardedFetch(url, init = {}) {
-    if (!isApi(url)) return rawFetch(url, init);
+    const origin = apiOriginOf(url);
+    if (!origin) return rawFetch(url, init);
+    state.origin = origin;
     const replayable = ['GET', 'HEAD'].includes(methodOf(url, init));
     const signal = init && init.signal;
     for (;;) {
@@ -363,7 +369,7 @@
   }
 
   window.SidekickMaintenance = Object.freeze({
-    API_ORIGIN,
+    API_ORIGINS,
     COPY,
     fetch: guardedFetch,
     isMaintenance,

@@ -6,6 +6,7 @@ import { attachmentView, threadAttachmentRows } from './attachments.js';
 import { threadRefresh } from './thread-refresh.js';
 import { homeLists, startOfToday } from './home-lists.js';
 import { UNSUPPORTED_COPY, messageView } from './message-view.js';
+import { decisionPanel } from './approval-decision.js';
 
 const READ_TIMEOUT = 15_000;
 // The home lists are read on open, on 새로고침, and when the tab comes back a minute or more after the last read.
@@ -13,6 +14,7 @@ const HOME_STALE_AFTER = 60_000;
 const HOME_EMPTY = { waiting: '확인할 일이 없어요.', running: '진행 중인 일이 없어요.', finished: '오늘 끝난 일이 없어요.' };
 const MISSING_THREAD = '대화를 찾을 수 없어요.';
 const TURN_TIMEOUT = 240_000;
+const DECISION_TIMEOUT = 60_000;
 
 export function mountWorkPage({ auth, document, window, mergeVersionedMessageFields, canonicalMessageSequence, errorCopy }) {
   const $ = (name) => document.getElementById(`work-${name}`);
@@ -41,6 +43,15 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
       request(captured, `/attachments/${encodeURIComponent(id)}/preview${download ? '?download=1' : ''}`,
         { credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' }),
   });
+  // 승인 · 수정 요청 · 거절 for the open conversation's confirmation request (#8536). It replaces the app-only line.
+  const decision = decisionPanel({ document, window, errorCopy, inApp, scope, current, failed,
+    send: (captured, { path, init }) => request(captured, path, init, DECISION_TIMEOUT),
+    settled: () => {
+      if (state.threadId) readThread();
+      if (state.projectId) readProject();
+    },
+  });
+  nodes.approval.replaceWith(decision.element);
 
   function scope() {
     return { generation: state.generation, token: auth.token(), userId: state.userId,
@@ -98,7 +109,6 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
   }
 
   function updateComposer() {
-    nodes.approval.hidden = !needsApproval();
     nodes.form.hidden = !state.thread || needsApproval();
     nodes.draft.readOnly = Boolean(state.pending);
     nodes.send.disabled = nodes.form.hidden || Boolean(state.pending?.sending) || !nodes.draft.value.trim();
@@ -146,6 +156,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     }
     nodes.messages.replaceChildren(...rows);
     nodes.empty.hidden = rows.length !== 0;
+    decision.show(state.thread);
     updateComposer();
   }
 
@@ -159,6 +170,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     state.thread = null;
     state.etag = null;
     clearTurn();
+    decision.reset();
     drawThread();
   }
 
