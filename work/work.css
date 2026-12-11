@@ -60,6 +60,8 @@
 .work-unsupported { display: block; margin-top: var(--space-1); }
 .work-composer { margin-top: var(--space-5); }
 .work-composer .work-button { margin-top: var(--space-2); }
+.work-delegate-choices { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; padding: 0; margin: var(--space-2) 0 0; }
+.work-delegate-list { margin: var(--space-1) 0 0; padding-left: var(--space-5); }
 @media (max-width: 640px) {
   .work-shell { padding: var(--space-6) var(--space-4) var(--space-10); }
   .work-layout { grid-template-columns: minmax(0, 1fr); }
