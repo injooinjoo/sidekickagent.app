@@ -1,0 +1,439 @@
+import {
+  THREAD_PAGE_SIZE, hasConfirmedTurn, listsForProject, pickerGroups, projectsForAccount, reconcileThread, turnBody,
+  turnWasAccepted,
+} from './thread-model.js';
+import { attachmentView, threadAttachmentRows } from './attachments.js';
+import { threadRefresh } from './thread-refresh.js';
+import { homeLists, startOfToday } from './home-lists.js';
+import { UNSUPPORTED_COPY, messageView } from './message-view.js';
+
+const READ_TIMEOUT = 15_000;
+// The home lists are read on open, on 새로고침, and when the tab comes back a minute or more after the last read.
+const HOME_STALE_AFTER = 60_000;
+const HOME_EMPTY = { waiting: '확인할 일이 없어요.', running: '진행 중인 일이 없어요.', finished: '오늘 끝난 일이 없어요.' };
+const MISSING_THREAD = '대화를 찾을 수 없어요.';
+const TURN_TIMEOUT = 240_000;
+
+export function mountWorkPage({ auth, document, window, mergeVersionedMessageFields, canonicalMessageSequence, errorCopy }) {
+  const $ = (name) => document.getElementById(`work-${name}`);
+  const nodes = {
+    status: $('status'), refresh: $('refresh'), signIn: $('sign-in'), layout: $('layout'),
+    projects: $('projects'), threads: $('threads'), detail: $('thread'), heading: $('thread-title'),
+    messages: $('messages'), empty: $('empty'), approval: $('approval'), form: $('composer'),
+    draft: $('message'), send: $('send'), home: $('home'), homeRetry: $('home-retry'),
+    lists: { waiting: $('list-waiting'), running: $('list-running'), finished: $('list-finished') },
+  };
+  const state = { generation: 0, read: 0, userId: '', projectId: '', threadId: '', projects: [], threads: [],
+    thread: null, etag: null, pending: null, booted: false,
+    homeRead: 0, homeReadAt: 0, homeThreads: new Set() };
+  const requests = new Set();
+  let reading = 0;
+  const refresh = threadRefresh({ window, document,
+    poll: (captured, signal, publish) => state.pending?.sending || reading || !current(captured)
+      ? undefined : readThread({ signal, publish }),
+    receive: receiveThreadRefresh,
+  });
+  const notice = (text) => { nodes.status.textContent = text; };
+  const inApp = () => document.documentElement.classList.contains('in-app');
+  const attachments = attachmentView({ document, window, scope, current, errorCopy, failed,
+    networkCopy: auth.NETWORK_COPY, deletionCopy: auth.DELETION_PENDING_COPY,
+    sign: (captured, id, download) =>
+      request(captured, `/attachments/${encodeURIComponent(id)}/preview${download ? '?download=1' : ''}`,
+        { credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' }),
+  });
+
+  function scope() {
+    return { generation: state.generation, token: auth.token(), userId: state.userId,
+      projectId: state.projectId, threadId: state.threadId };
+  }
+
+  function current(captured) {
+    return captured.generation === state.generation && captured.token === auth.token() &&
+      captured.userId === auth.user()?.id && captured.projectId === state.projectId && captured.threadId === state.threadId;
+  }
+
+  function invalidate() {
+    state.generation += 1;
+    refresh.stop();
+    requests.forEach((controller) => controller.abort());
+    requests.clear();
+  }
+
+  async function request(captured, path, options = {}, timeout = READ_TIMEOUT, signal) {
+    const controller = new window.AbortController();
+    requests.add(controller);
+    const cancel = () => controller.abort();
+    if (signal?.aborted) cancel();
+    else signal?.addEventListener('abort', cancel, { once: true });
+    const timer = window.setTimeout(() => controller.abort(), timeout);
+    try {
+      return await auth.api(path, { ...options, signal: controller.signal, cache: 'no-store',
+        headers: { ...options.headers, Authorization: `Bearer ${captured.token}` } });
+    } finally {
+      window.clearTimeout(timer);
+      requests.delete(controller);
+      signal?.removeEventListener('abort', cancel);
+    }
+  }
+
+  function query(captured, extra = {}) {
+    return new URLSearchParams({ user_id: captured.userId, workspace_id: captured.projectId, ...extra });
+  }
+
+  // groups: [{ label, rows }] from pickerGroups; a group without a label adds its options directly.
+  function pickedOptions(select, rows, placeholder, groups = [{ label: '', rows }]) {
+    const option = (id, label) => Object.assign(document.createElement('option'), { value: id, textContent: label });
+    const options = (list) => list.map((row) => option(row.id, row.title || '대화'));
+    select.replaceChildren(option('', placeholder), ...groups.flatMap(({ label, rows: list }) => {
+      if (!label) return options(list);
+      const group = Object.assign(document.createElement('optgroup'), { label });
+      group.append(...options(list));
+      return [group];
+    }));
+    select.disabled = rows.length === 0;
+  }
+
+  function needsApproval() {
+    return state.thread?.needs_owner_reason === 'approval';
+  }
+
+  function updateComposer() {
+    nodes.approval.hidden = !needsApproval();
+    nodes.form.hidden = !state.thread || needsApproval();
+    nodes.draft.readOnly = Boolean(state.pending);
+    nodes.send.disabled = nodes.form.hidden || Boolean(state.pending?.sending) || !nodes.draft.value.trim();
+    nodes.send.textContent = state.pending?.sending ? '보내는 중' : state.pending ? '다시 보내기' : '보내기';
+    nodes.refresh.disabled = Boolean(state.pending?.sending);
+  }
+
+  function drawThread() {
+    attachments.close();
+    nodes.detail.hidden = !state.thread;
+    nodes.heading.textContent = state.thread?.title || '';
+    const messages = state.thread?.messages || [];
+    const filesByMessage = threadAttachmentRows(messages, scope());
+    const rows = [];
+    for (const message of messages) {
+      const view = messageView(message);
+      const files = filesByMessage.get(message);
+      if (!view.text && !view.unsupported && !files?.length) continue;
+      const row = document.createElement('li');
+      row.className = 'work-message';
+      // Only the known user role controls layout. Message text never becomes HTML or a URL.
+      if (message.s === 'user') row.dataset.role = 'user';
+      const author = document.createElement('strong');
+      author.textContent = view.author;
+      row.append(author);
+      if (view.text) {
+        const content = document.createElement('p');
+        content.textContent = view.text;
+        row.append(content);
+      }
+      if (view.unsupported) {
+        const note = document.createElement('small');
+        note.className = 'work-unsupported';
+        note.textContent = `${UNSUPPORTED_COPY} ${view.unsupported}`;
+        row.append(note);
+      }
+      if (files?.length) {
+        const list = document.createElement('ul');
+        list.className = 'work-files';
+        list.setAttribute('aria-label', '결과 첨부 파일');
+        list.append(...files.map(attachments.render));
+        row.append(list);
+      }
+      rows.push(row);
+    }
+    nodes.messages.replaceChildren(...rows);
+    nodes.empty.hidden = rows.length !== 0;
+    updateComposer();
+  }
+
+  function clearTurn() {
+    state.pending = null;
+    nodes.draft.value = '';
+  }
+
+  function eraseThread() {
+    state.threadId = '';
+    state.thread = null;
+    state.etag = null;
+    clearTurn();
+    drawThread();
+  }
+
+  function eraseAccount() {
+    invalidate();
+    state.userId = '';
+    state.projectId = '';
+    state.projects = [];
+    state.threads = [];
+    eraseThread();
+    drawHome(null);
+    pickedOptions(nodes.projects, [], '프로젝트 선택');
+    pickedOptions(nodes.threads, [], '대화 선택');
+    nodes.layout.hidden = true;
+    nodes.signIn.hidden = true;
+  }
+
+  function failed(error, fallback) {
+    if (error?.status === 401 || error?.status === 423) {
+      auth.signOut({ server: false, silent: true });
+      eraseAccount();
+      nodes.signIn.hidden = false;
+      nodes.refresh.hidden = true;
+    }
+    notice(errorCopy(error, fallback));
+  }
+
+  function applyThreadSnapshot(captured, payload, background = false) {
+    const next = reconcileThread(state.thread, payload, captured, mergeVersionedMessageFields, canonicalMessageSequence);
+    // A repeated poll must not replace DOM nodes and close an attachment already open.
+    const changed = !background || JSON.stringify(state.thread) !== JSON.stringify(next);
+    state.thread = next;
+    const confirmed = state.pending && !state.pending.sending && hasConfirmedTurn(next, state.pending.id);
+    if (confirmed) clearTurn();
+    if (changed) drawThread();
+    else if (confirmed) updateComposer();
+    return confirmed;
+  }
+
+  function clearDeniedThread() {
+    invalidate();
+    state.thread = null;
+    state.etag = null;
+    clearTurn();
+    drawThread();
+  }
+
+  function receiveThreadRefresh(captured, update) {
+    if (!current(captured) || !state.thread) return;
+    if (update?.kind === 'denied' && [401, 403, 404, 423].includes(update.status)) {
+      clearDeniedThread();
+      threadFailed({ status: update.status }, '대화를 확인하지 못했어요.');
+    } else if (update?.kind === 'snapshot') {
+      try {
+        const confirmed = applyThreadSnapshot(captured, update.payload, true);
+        if (confirmed) notice('메시지를 보냈어요.');
+      } catch { /* Keep the verified thread if a peer payload has a different scope or shape. */ }
+    }
+  }
+
+  async function readThread({ focus = false, sent = false, signal, publish } = {}) {
+    const captured = scope();
+    const read = ++state.read;
+    const background = Boolean(signal);
+    if (!background) {
+      reading += 1;
+      notice('대화를 불러오고 있어요.');
+    }
+    const validator = background ? state.etag : null;
+    let etag = null;
+    try {
+      const payload = await request(captured, `/threads/${encodeURIComponent(captured.threadId)}?${query(captured)}`, {
+        ...(validator ? { headers: { 'If-None-Match': validator } } : {}),
+        onResponseHeaders: (headers) => { etag = headers.get('etag'); },
+      }, READ_TIMEOUT, signal);
+      if (!current(captured) || signal?.aborted) return;
+      const confirmed = applyThreadSnapshot(captured, payload, background);
+      if (read === state.read) state.etag = etag;
+      if (background) {
+        publish({ kind: 'snapshot', payload: { ...state.thread, revision: state.thread.thread_revision } });
+        if (!etag && read === state.read) refresh.stop();
+        if (confirmed && read === state.read) notice('메시지를 보냈어요.');
+        return;
+      }
+      if (read !== state.read) return;
+      // The backend is rolled out before the site. Older servers still support manual reads.
+      if (state.etag) refresh.follow(captured, { ...state.thread, revision: state.thread.thread_revision });
+      else refresh.stop();
+      notice(sent || confirmed ? '메시지를 보냈어요.' : '');
+      if (focus) nodes.heading.focus();
+    } catch (error) {
+      if (!current(captured) || read !== state.read || signal?.aborted) return;
+      if (validator && error?.status === 304) return;
+      const localDenial = error?.message === 'invalid_thread_scope';
+      const denied = [401, 403, 404, 423].includes(error?.status);
+      if (denied || localDenial) {
+        if (denied) publish?.({ kind: 'denied', status: error.status });
+        clearDeniedThread();
+      }
+      if (!background || denied || localDenial) {
+        threadFailed(localDenial ? { status: 404 } : error, sent ? '메시지는 보냈어요. 새로고침해서 대화를 다시 확인해 주세요.' : '대화를 확인하지 못했어요.');
+      }
+    } finally {
+      if (!background) reading -= 1;
+    }
+  }
+
+  function drawHome(lists) {
+    nodes.home.hidden = !lists;
+    nodes.homeRetry.hidden = true;
+    state.homeThreads = new Set();
+    for (const [name, list] of Object.entries(nodes.lists)) {
+      const rows = (lists?.[name] || []).map((item) => {
+        const row = document.createElement('li');
+        const label = item.stopped ? `${item.title} · 멈췄어요` : item.title;
+        if (item.threadId) {
+          state.homeThreads.add(item.threadId);
+          const open = Object.assign(document.createElement('button'),
+            { type: 'button', className: 'work-home-item', textContent: label });
+          open.addEventListener('click', () => {
+            nodes.threads.value = state.threads.some((thread) => thread.id === item.threadId) ? item.threadId : '';
+            selectThread(item.threadId);
+          });
+          row.append(open);
+        } else {
+          row.textContent = `${label} · 열 수 있는 대화가 없어요`;
+        }
+        return row;
+      });
+      list.replaceChildren(...(rows.length ? rows : [Object.assign(document.createElement('li'),
+        { className: 'work-home-empty', textContent: HOME_EMPTY[name] })]));
+    }
+  }
+
+  // One read of the project's first conversation page and its activity since local midnight, nothing repeating.
+  async function readProject() {
+    const captured = scope();
+    const read = ++state.homeRead;
+    const fresh = () => current(captured) && read === state.homeRead;
+    notice('오늘 할 일을 불러오고 있어요.');
+    try {
+      const threads = await request(captured, `/threads?${query(captured, { limit: String(THREAD_PAGE_SIZE) })}`);
+      if (!fresh()) return;
+      state.threads = listsForProject(threads, captured);
+      pickedOptions(nodes.threads, state.threads, '대화 선택');
+      if (state.threadId) nodes.threads.value = state.threadId;
+      const since = startOfToday(new window.Date());
+      const activity = await request(captured, `/project-activity?${query(captured, { since })}`);
+      if (!fresh()) return;
+      drawHome(homeLists(activity, state.threads, captured.projectId));
+      state.homeReadAt = window.Date.now();
+      notice('');
+    } catch (error) {
+      if (!fresh()) return;
+      drawHome(null);
+      failed(error, '오늘 할 일을 불러오지 못했어요.');
+      nodes.homeRetry.hidden = nodes.layout.hidden;
+    }
+  }
+
+  function threadFailed(error, fallback) {
+    if (error?.status === 403 || error?.status === 404) notice(MISSING_THREAD);
+    else failed(error, fallback);
+  }
+
+  async function selectProject(id) {
+    invalidate();
+    eraseThread();
+    state.projectId = state.projects.find((project) => project.id === id)?.id || '';
+    state.threads = [];
+    drawHome(null);
+    pickedOptions(nodes.threads, [], '대화 선택');
+    // The chosen project stays in the address, so a reload or a shared tab opens the same one.
+    const address = state.projectId ? `?${new URLSearchParams({ project: state.projectId })}` : '';
+    window.history.replaceState(null, '', window.location.pathname + address);
+    if (state.projectId) await readProject();
+    else notice('');
+  }
+
+  async function selectThread(id) {
+    invalidate();
+    eraseThread();
+    state.threadId = state.threads.some((thread) => thread.id === id) || state.homeThreads.has(id) ? id : '';
+    if (state.threadId) await readThread({ focus: true });
+    else notice('');
+  }
+
+  async function boot() {
+    state.booted = true;
+    eraseAccount();
+    const token = auth.token();
+    nodes.refresh.hidden = !token;
+    if (!token) {
+      nodes.signIn.hidden = false;
+      notice('');
+      return;
+    }
+    notice('프로젝트를 불러오고 있어요.');
+    const generation = state.generation;
+    try {
+      const user = auth.user() || await auth.whoami();
+      if (token !== auth.token() || generation !== state.generation) return;
+      if (!user?.id || user.id !== auth.user()?.id) throw new Error('unverified_account');
+      state.userId = user.id;
+      const captured = scope();
+      const payload = await request(captured, '/workspaces/ai-engine-targets');
+      if (!current(captured)) return;
+      state.projects = projectsForAccount(payload);
+      if (!state.projects.length) {
+        notice('이 계정에 기존 프로젝트가 없어요.');
+        return;
+      }
+      pickedOptions(nodes.projects, state.projects, '프로젝트 선택', pickerGroups(state.projects));
+      nodes.layout.hidden = false;
+      const asked = new URLSearchParams(window.location.search).get('project');
+      const project = state.projects.find((item) => item.id === asked) || state.projects.find((item) => item.recent) ||
+        state.projects[0];
+      nodes.projects.value = project.id;
+      await selectProject(project.id);
+    } catch (error) {
+      if (token === auth.token() && generation === state.generation) failed(error, '프로젝트를 불러오지 못했어요.');
+    }
+  }
+
+  async function send(event) {
+    event.preventDefault();
+    const captured = scope();
+    if (!state.thread || needsApproval() || !current(captured) || state.pending?.sending) return;
+    const text = state.pending?.body.message ?? nodes.draft.value.trim();
+    if (!text) return;
+    // Retry the identical message in the identical conversation. The server owns deduplication.
+    const id = state.pending?.id ?? `web:${window.crypto.randomUUID()}`;
+    const pending = state.pending || { id, body: turnBody(captured, state.thread, id, text) };
+    state.pending = pending;
+    pending.sending = true;
+    updateComposer();
+    notice('메시지를 보내고 있어요.');
+    try {
+      const body = JSON.stringify(pending.body);
+      const answer = await request(captured, '/chat-relay', { method: 'POST', body }, TURN_TIMEOUT);
+      if (!current(captured) || state.pending !== pending) return;
+      if (!turnWasAccepted(answer, captured, pending.id)) throw new Error('invalid_turn_receipt');
+      clearTurn();
+      updateComposer();
+      await readThread({ sent: true });
+    } catch (error) {
+      if (!current(captured) || state.pending !== pending) return;
+      pending.sending = false;
+      updateComposer();
+      failed(error, '전송을 확인하지 못했어요. 새로고침하거나 같은 메시지를 다시 보내 주세요.');
+    }
+  }
+
+  nodes.projects.addEventListener('change', () => selectProject(nodes.projects.value));
+  nodes.threads.addEventListener('change', () => selectThread(nodes.threads.value));
+  nodes.draft.addEventListener('input', updateComposer);
+  nodes.form.addEventListener('submit', send);
+  nodes.refresh.addEventListener('click', () => {
+    if (state.threadId) readThread();
+    if (state.projectId) readProject();
+    else boot();
+  });
+  nodes.homeRetry.addEventListener('click', () => readProject());
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && state.projectId && state.homeReadAt &&
+        window.Date.now() - state.homeReadAt >= HOME_STALE_AFTER) readProject();
+  });
+  window.addEventListener('pagehide', eraseAccount);
+  window.addEventListener('pageshow', (event) => { if (event.persisted && !inApp()) boot(); });
+
+  if (inApp()) {
+    notice('브라우저에서 대화를 열어 주세요.');
+    return Promise.resolve();
+  }
+  return auth.init({ onSignedIn: boot, onSignedOut: boot, onNotice: notice }).then(() => {
+    if (!state.booted) return boot();
+  });
+}

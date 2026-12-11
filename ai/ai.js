@@ -114,6 +114,10 @@
   // Every failure is told in Korean the page chose. The server's code only
   // picks which sentence; its own wording is never shown.
   const CODE_COPY = {
+    // 입장 전 계정(#8532): 서버의 입장·동의 428. 한 줄로 이유를 말하고 입장은 내 계정(/account/)에서 마친다.
+    beta_access_required: '먼저 내 계정에서 초대 코드를 넣어 입장해 주세요.',
+    beta_access_suspended: '지금은 이 계정으로 사이드킥을 이용할 수 없어요. 내 계정에서 확인해 주세요.',
+    ai_consent_required: '먼저 내 계정에서 AI 처리에 동의해 주세요.',
     AI_ENGINE_CONNECTION_NOT_READY: '이 AI 연결을 지금 쓸 수 없어요. 다시 연결한 뒤 골라 주세요.',
     AI_ENGINE_CHOICE_UNAVAILABLE: '지금은 AI를 바꿀 수 없어요. 잠시 후 다시 시도해 주세요.',
     AI_ENGINE_PROFILE_NOT_READY: '프로젝트의 AI 직원 공간을 아직 준비하고 있어요. 준비가 끝나면 여기서 연결할 수 있어요.',

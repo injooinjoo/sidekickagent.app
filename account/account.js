@@ -88,6 +88,29 @@
   // 실행 방식: the server's value, whether it can be changed here, and one change at a time.
   const policy = { value: null, status: 'loading', saving: false, ask: 0 };
   const $ = (id) => document.getElementById(id);
+  // 입장 전 계정(#8532): 카드 하나가 입장·동의 428 을 받으면 /account/entry.js 가 카드 대신 입장 안내 하나를 세운다.
+  // 그동안 계정 카드(로그인 방법·로그아웃)와 계정 삭제 안내만 남고, 주기적 새로고침은 멈춘다.
+  // Without /account/entry.js (it failed to load) the page is what it was before: a 428 is a card's own failure.
+  const NO_ENTRY = Object.freeze({ refused: () => false, recheck: () => {}, reset: () => {}, render: () => {}, active: () => false });
+  const entry = !window.SidekickEntry ? NO_ENTRY : window.SidekickEntry.create({
+    api,
+    container: $('entry-card'),
+    inApp: inAppMode(),
+    phoneSignIn: () => Boolean(state.account && state.account.method === 'phone'),
+    onBlocked: () => showEntryOnly(true),
+    onEntered: () => { showEntryOnly(false); state.keepEntry = true; boot(); }
+  });
+
+  // Opened from the app (?in_app=1): the notice is one line, with no link further into the site.
+  function inAppMode() {
+    try { return new URLSearchParams(window.location.search).get('in_app') === '1'; } catch (_) { return false; }
+  }
+
+  // The cards marked data-entry-keep stay (account.css hides the rest under .entry-only); their own hidden state is untouched.
+  function showEntryOnly(on) {
+    if (on) stopUsageRefresh();
+    $('account-view').classList.toggle('entry-only', on);
+  }
 
   function el(tag, props, children) {
     const node = document.createElement(tag);
@@ -161,6 +184,8 @@
 
   function showGate(message, isError) {
     state.seq += 1;
+    entry.reset();
+    showEntryOnly(false);
     renderFreeLlm(null);
     stopUsageRefresh();
     $('account-loading').hidden = true;
@@ -177,6 +202,7 @@
   }
 
   function refused(error) {
+    if (entry.refused(error)) return true;
     if (error.status === 401 || error.status === 403) { sessionEnded(EXPIRED_COPY); return true; }
     if (error.status === 423) { sessionEnded(auth.DELETION_PENDING_COPY); return true; }
     return false;
@@ -304,6 +330,7 @@
     auth.learnAccount(answer);
     renderProfile(account);
     state.account = account;
+    entry.render();
     renderAi();
     if (account.membership) renderMembership(account.membership);
     else setStatus('membership-status', MEMBERSHIP_FAILED_COPY, true);
@@ -313,12 +340,15 @@
   function sanitizeCredits(answer) {
     const credits = answer && typeof answer === 'object' && answer.credits && typeof answer.credits === 'object' ? answer.credits : null;
     if (!credits || count(credits.remaining) === null || count(credits.allowance) === null) return null;
+    const usedPercent = count(credits.used_percent);
+    if (usedPercent === null || usedPercent > 100) return null;
     const runs = answer.daily_work_runs && typeof answer.daily_work_runs === 'object' ? answer.daily_work_runs : null;
     return {
       plan: CREDIT_PLAN_LABELS[cleanText(credits.plan_id, 40)] || '',
       daily: credits.period === 'daily',
       allowance: credits.allowance,
       remaining: credits.remaining,
+      usedPercent,
       nextRefill: whenOf(credits.next_refill_at),
       periodEnd: whenOf(credits.period_end),
       topup: count(credits.topup_remaining),
@@ -358,8 +388,7 @@
     const rows = [];
     if (credits.plan) rows.push(['플랜', credits.plan]);
     const title = credits.daily ? '오늘 사용량' : '이번 달 사용량';
-    const used = Math.max(0, credits.allowance - credits.remaining);
-    rows.push([title, percentOf(used, credits.allowance) || '0%']);
+    rows.push([title, `${credits.usedPercent}%`]);
     if (credits.daily) rows.push(['다음 충전', koreanTime(credits.nextRefill) || '매일 오전 9시']);
     else if (credits.periodEnd || credits.nextRefill) rows.push(['다음 초기화', dateOf((credits.periodEnd || credits.nextRefill) / 1000)]);
     if (credits.topup !== null) rows.push(['충전한 사용량', credits.topup > 0 ? '남아 있어요' : '없어요']);
@@ -367,8 +396,8 @@
     fill($('credits-rows'), rowsOf(rows));
     $('credits-rows').hidden = false;
     const bar = $('credits-gauge');
-    bar.setAttribute('max', String(Math.max(1, credits.allowance)));
-    bar.setAttribute('value', String(Math.min(used, credits.allowance)));
+    bar.setAttribute('max', '100');
+    bar.setAttribute('value', String(credits.usedPercent));
     bar.setAttribute('aria-label', title);
     bar.hidden = false;
     const note = credits.daily
@@ -388,6 +417,7 @@
     if (quiet && state.creditsBusy) return;
     if (!quiet) {
       $('credits-rows').hidden = true;
+      $('credits-gauge').hidden = true;
       $('credits-note').hidden = true;
       $('credits-actions').hidden = true;
       setStatus('credits-status', '사용량을 불러오고 있어요.', false);
@@ -761,7 +791,7 @@
 
   // The plan numbers are read again with 사용량, so the two cards always agree.
   function refreshUsage() {
-    if (!auth.token() || $('account-view').hidden || usage.unavailable || !pageVisible()) { stopUsageRefresh(); return; }
+    if (!auth.token() || $('account-view').hidden || entry.active() || usage.unavailable || !pageVisible()) { stopUsageRefresh(); return; }
     loadUsage(state.seq, true);
     loadCredits(state.seq, true);
   }
@@ -770,6 +800,8 @@
   function onVisibility() {
     if (!pageVisible()) { stopUsageRefresh(); return; }
     if ($('account-view').hidden) return;
+    // 입장 안내가 떠 있는 동안은 입장 상태만 한 번 확인한다(승인되고 돌아왔을 때). 사용량은 읽지 않는다.
+    if (entry.active()) { entry.recheck(); return; }
     refreshUsage();
     startUsageRefresh();
   }
@@ -1067,6 +1099,9 @@
 
   async function boot() {
     const seq = ++state.seq;
+    // state.keepEntry: the account has just entered (/account/entry.js); its '이제 사이드킥을 쓸 수 있어요' stays above the cards.
+    if (!state.keepEntry) { entry.reset(); showEntryOnly(false); }
+    state.keepEntry = false;
     renderFreeLlm(null);
     if (!auth.token()) {
       const notice = state.notice;

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.sidekickagent.app; img-src 'self' https://wdjlokfsehsnvcipkods.supabase.co; media-src https://wdjlokfsehsnvcipkods.supabase.co; style-src 'self'; script-src 'self' 'sha256-a4vfC2qWsvzDMn5xmJgTdy9n77ZoiKOGpv6R5HM0Tuc=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; object-src 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <script>/* Clickjacking guard: a page framed by another page is hidden, stopped and moved to the top. */ (function () { if (window.top === window.self) return; document.documentElement.style.setProperty('display', 'none', 'important'); try { window.stop(); } catch (e) {} try { window.top.location.replace(window.location.href); } catch (e) {} })();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="robots" content="noindex" />
+  <title>내 일 · 사이드킥</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="/assets/favicon-16.png" sizes="16x16" type="image/png" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/work/work.css" />
+  <script src="/app-mode.js"></script>
+  <script src="/maintenance.js" defer></script>
+  <script src="/auth.js" defer></script>
+  <script src="/shared-contracts.js" defer></script>
+  <script type="module" src="/work/bootstrap.js"></script>
+  <script src="/living-light.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/"><img src="/assets/sidekick-wordmark.png" width="457" height="96" alt="사이드킥 홈으로" /></a>
+    <nav class="nav" aria-label="주요 메뉴"><a href="/support/">도움말</a></nav>
+    <div class="account-slot"><button class="account-pill" id="account-pill" type="button">로그인</button></div>
+  </header>
+  <main class="work-shell">
+    <div class="work-heading">
+      <h1>내 일</h1>
+      <button id="work-refresh" class="work-button work-secondary" type="button" hidden>새로고침</button>
+    </div>
+    <p id="work-status" class="work-status" role="status">계정을 확인하고 있어요.</p>
+    <button id="work-home-retry" class="work-button work-secondary" type="button" hidden>다시 시도</button>
+    <section id="work-sign-in" class="work-panel" aria-labelledby="work-sign-in-title" hidden>
+      <h2 id="work-sign-in-title">로그인이 필요해요</h2>
+      <a class="work-button" href="/account/">내 계정에서 로그인</a>
+    </section>
+    <div id="work-layout" class="work-layout" hidden>
+      <section class="work-panel work-picker" aria-labelledby="work-picker-title">
+        <h2 id="work-picker-title">대화 선택</h2>
+        <label for="work-projects">프로젝트</label>
+        <select id="work-projects"></select>
+        <label for="work-threads">대화</label>
+        <select id="work-threads"></select>
+      </section>
+      <section id="work-home" class="work-panel work-home" aria-labelledby="work-home-title" hidden>
+        <h2 id="work-home-title">오늘</h2>
+        <h3 id="work-waiting-title">확인 필요</h3>
+        <ul id="work-list-waiting" class="work-home-list" aria-labelledby="work-waiting-title"></ul>
+        <h3 id="work-running-title">진행 중</h3>
+        <ul id="work-list-running" class="work-home-list" aria-labelledby="work-running-title"></ul>
+        <h3 id="work-finished-title">오늘 결과</h3>
+        <ul id="work-list-finished" class="work-home-list" aria-labelledby="work-finished-title"></ul>
+      </section>
+      <section id="work-thread" class="work-panel" aria-labelledby="work-thread-title" hidden>
+        <h2 id="work-thread-title" tabindex="-1"></h2>
+        <ol id="work-messages" class="work-messages" aria-label="대화 기록"></ol>
+        <p id="work-empty" hidden>아직 대화 내용이 없어요.</p>
+        <p id="work-approval" hidden>이 대화의 확인 요청은 앱에서 처리해 주세요.</p>
+        <form id="work-composer" class="work-composer" hidden>
+          <label for="work-message">메시지</label>
+          <textarea id="work-message" rows="3" autocomplete="off" required></textarea>
+          <button id="work-send" class="work-button" type="submit">보내기</button>
+        </form>
+      </section>
+    </div>
+    <footer class="footer"><a href="/">홈</a><a href="/support/">도움말</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/delete-account/">계정 및 데이터 삭제</a><small>© 2026 Sidekick</small><address class="biz"><span>비욘드</span><span>대표 김인주</span><span>사업자등록번호 552-20-02389</span><span>서울특별시 서초구 효령로23길 54-6</span><span>전화 0507-1334-6843</span><span>이메일 support@sidekickagent.app</span><span>호스팅 서비스 제공자 GitHub, Inc.(웹사이트) · Google LLC(Google Cloud, 앱 서비스)</span></address></footer>
+  </main>
+</body>
+</html>
