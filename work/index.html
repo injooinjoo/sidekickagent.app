@@ -20,6 +20,7 @@
   <script src="/auth.js" defer></script>
   <script src="/shared-contracts.js" defer></script>
   <script type="module" src="/work/bootstrap.js"></script>
+  <script type="module" src="/work/delegate-panel.js"></script>
   <script src="/living-light.js" defer></script>
 </head>
 <body>
@@ -49,6 +50,14 @@
       </section>
       <section id="work-home" class="work-panel work-home" aria-labelledby="work-home-title" hidden>
         <h2 id="work-home-title">오늘</h2>
+        <form id="work-delegate-form" class="work-composer" aria-labelledby="work-delegate-title">
+          <h3 id="work-delegate-title">맡기기</h3>
+          <label for="work-delegate-message">팀장에게 맡길 일</label>
+          <textarea id="work-delegate-message" rows="3" autocomplete="off" required></textarea>
+          <button id="work-delegate-send" class="work-button" type="submit" disabled>맡기기</button>
+        </form>
+        <p id="work-delegate-status" class="work-status" role="status"></p>
+        <ol id="work-delegate-turn" class="work-messages" aria-label="맡긴 일" hidden></ol>
         <h3 id="work-waiting-title">확인 필요</h3>
         <ul id="work-list-waiting" class="work-home-list" aria-labelledby="work-waiting-title"></ul>
         <h3 id="work-running-title">진행 중</h3>

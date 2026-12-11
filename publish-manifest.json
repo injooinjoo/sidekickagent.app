@@ -1158,8 +1158,8 @@
       "sha256": "9099a495401b8535dc9d4aabcb4f9ba90675d12f89f9c6811cc76d068ff21bf4"
     },
     "work/attachments.js": {
-      "bytes": 10347,
-      "sha256": "68eb2088c3365b2682cf7c9a0aba32841f27324c15d0ae933b213359d8c16343"
+      "bytes": 11381,
+      "sha256": "5dbe1b3e0e4c8284b1e346aea87c5ebe7a751f0b064e3a122cff0c598ffe1112"
     },
     "work/bootstrap.js": {
       "bytes": 328,
@@ -1170,8 +1170,8 @@
       "sha256": "51b1447a3596a79b6b7bf87ca66c186c0f46f219861794a8629e5f90e18ea752"
     },
     "work/index.html": {
-      "bytes": 5342,
-      "sha256": "951223758a764995900cd233039a93808e20e9001100d24cb7d847b165bef50a"
+      "bytes": 6023,
+      "sha256": "0f1870b2b057e119d76ae4dfaf93a83adc16e0b5aab0513e5591e7089bd25175"
     },
     "work/message-view.js": {
       "bytes": 1295,
@@ -1190,8 +1190,8 @@
       "sha256": "f59714178ba13c5b8ca4aafdb62d0555976dce244befdcce2210d002a723c81b"
     },
     "work/work.css": {
-      "bytes": 4116,
-      "sha256": "dd6a833caf70cffaf116d2f4b26367799aeb2f8419f08007a8471cb23113065d"
+      "bytes": 4336,
+      "sha256": "5951dd6d20a6531ba1eb037938e5141df8498d47ce721fd6dc4b04f889809e1f"
     },
     "work/work.js": {
       "bytes": 19018,
@@ -1200,5 +1200,5 @@
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "f821b62a35641a6d9cd5d01486f8e5ab423f81a0"
+  "source_sha": "8b358ac62d4a062c54713e1d589bc152ac3868c6"
 }

@@ -13,8 +13,17 @@ const PREVIEW_ELEMENTS = new Map([
   ['video/mp4', 'video'], ['video/webm', 'video'],
 ]);
 
+const KIND_LABELS = { image: '그림', video: '영상', audio: '소리', document: '문서' };
+const DOCUMENT_MIME_TYPES = new Set(['application/pdf', 'text/plain', 'text/markdown']);
+
 function label(value, fallback = '') {
   return (typeof value === 'string' && value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 180)) || fallback;
+}
+
+// The server's artifact mediaType wins; older results carry only the file's MIME type.
+function kindLabel(mediaType, mimeType) {
+  const mime = label(mimeType).toLowerCase();
+  return KIND_LABELS[label(mediaType) || (DOCUMENT_MIME_TYPES.has(mime) ? 'document' : mime.split('/')[0])] || '파일';
 }
 
 function routineOriginals(message, scope) {
@@ -27,11 +36,16 @@ function routineOriginals(message, scope) {
         file.runId !== message.runId || file.eventId !== `${message.runId}:assistant` ||
         file.userId !== scope.userId || file.workspaceId !== scope.projectId || file.threadId !== scope.threadId ||
         typeof file.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(file.sha256)) continue;
-    files.set(id, { id, name: label(file.name, '첨부 파일'), download: true,
+    files.set(id, { id, name: label(file.name, '첨부 파일'), download: true, kind: kindLabel('', file.mimeType),
       tag: PREVIEW_ELEMENTS.get(label(file.mimeType).toLowerCase()) });
   }
   return [...files.values()];
 }
+
+// 앱(data/artifactSet)과 같은 최신 규칙: 서버가 최신이라고 표시한 버전이 먼저, 그다음 번호가 큰 버전. 출력본마다 따로 고른다.
+const newer = (a, b) => (a.version.isLatest === true) !== (b.version.isLatest === true)
+  ? a.version.isLatest === true : a.version.n > b.version.n;
+const latestKey = (artifact) => JSON.stringify([artifact.lineageId, artifact.variant?.key ?? 'default']);
 
 export function threadAttachmentRows(messages, scope) {
   const candidates = [];
@@ -47,16 +61,16 @@ export function threadAttachmentRows(messages, scope) {
     }
     for (const artifact of set.items) {
       const version = artifact?.version;
-      if (artifact?.v !== 1 || version?.isLatest !== true || !Number.isSafeInteger(version.n) || version.n < 1 ||
+      if (artifact?.v !== 1 || !Number.isSafeInteger(version?.n) || version.n < 1 ||
           !label(artifact.lineageId) || !label(artifact.versionId)) continue;
-      const previous = latest.get(artifact.lineageId);
-      if (!previous || version.n > previous.version.n) latest.set(artifact.lineageId, artifact);
+      const previous = latest.get(latestKey(artifact));
+      if (!previous || newer(artifact, previous)) latest.set(latestKey(artifact), artifact);
       candidates.push({ message, artifact });
     }
   }
   const seen = new Set();
   for (const { message, artifact } of candidates) {
-    if (latest.get(artifact.lineageId).versionId !== artifact.versionId ||
+    if (latest.get(latestKey(artifact)).versionId !== artifact.versionId ||
         !['ready', 'stale'].includes(artifact.status) || !Array.isArray(artifact.files)) continue;
     const caps = Array.isArray(artifact.capabilities) ? artifact.capabilities : [];
     const known = new Map((Array.isArray(message.attachments) ? message.attachments : [])
@@ -75,7 +89,7 @@ export function threadAttachmentRows(messages, scope) {
       const name = label(attachment?.name || attachment?.filename, label(file.name));
       const output = label(artifact.title, '첨부 파일');
       const variant = artifact.variant?.key !== 'default' ? label(artifact.variant?.label) : '';
-      files.push({ id, tag, download, versionId: artifact.versionId,
+      files.push({ id, tag, download, versionId: artifact.versionId, kind: kindLabel(artifact.mediaType, file.mimeType),
         name: name || (artifact.files.length === 1 ? output : `${output} ${files.length + 1}`),
         version: [`버전 ${artifact.version.n}`, variant].filter(Boolean).join(' · ') });
       rows.set(message, files);
@@ -134,9 +148,10 @@ export function attachmentView({ document, window, scope, current, sign, errorCo
     const title = document.createElement('strong');
     title.textContent = file.name;
     row.append(title);
-    if (file.version) {
+    const details = [file.kind, file.version].filter(Boolean).join(' · ');
+    if (details) {
       const version = document.createElement('small');
-      version.textContent = file.version;
+      version.textContent = details;
       row.append(version);
     }
     if (!file.tag && file.download) {
