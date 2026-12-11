@@ -1,0 +1,19 @@
+/* The web A2UI renderer's parts (a2ui/render.js). Only the site's existing tokens: no colour of its own. */
+.a2ui-card { display: grid; gap: var(--space-3); min-width: 0; padding: var(--space-4); border-radius: var(--radius-lg); background: var(--card); color: var(--ink); overflow-wrap: anywhere; }
+.a2ui-card p, .a2ui-card figure, .a2ui-card blockquote { margin: 0; }
+.a2ui-heading { margin: 0; font-weight: 700; }
+.a2ui-lead { font-size: var(--text-md); font-weight: 600; }
+.a2ui-text { white-space: pre-wrap; }
+.a2ui-hint, .a2ui-card cite { color: var(--muted); font-size: var(--text-sm); font-style: normal; }
+.a2ui-list { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-1); }
+.a2ui-divider { border: 0; border-top: 1px solid var(--line); width: 100%; }
+.a2ui-quote { padding-left: var(--space-3); border-left: 2px solid var(--line); display: grid; gap: var(--space-1); }
+.a2ui-code { margin: 0; padding: var(--space-3); border-radius: var(--radius-md); background: var(--sunken); overflow-x: auto; white-space: pre; }
+.a2ui-table-wrap { overflow-x: auto; }
+.a2ui-table { border-collapse: collapse; width: 100%; font-size: var(--text-sm); }
+.a2ui-table th, .a2ui-table td { padding: var(--space-2); border-bottom: 1px solid var(--line); text-align: left; }
+.a2ui-media img { display: block; max-width: 100%; border-radius: var(--radius-md); }
+.a2ui-link { color: var(--ink); }
+.a2ui-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.a2ui-fallback { display: grid; gap: var(--space-1); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.a2ui-fallback-title { font-weight: 700; }

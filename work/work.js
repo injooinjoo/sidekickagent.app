@@ -1,6 +1,6 @@
 import {
-  THREAD_PAGE_SIZE, hasConfirmedTurn, listsForProject, pickerGroups, projectsForAccount, reconcileThread, turnBody,
-  turnWasAccepted,
+  THREAD_PAGE_SIZE, accountSidekickStart, hasConfirmedTurn, listsForProject, pickerGroups, projectsForAccount, reconcileThread, turnBody,
+  sidekickFromLaunch, turnWasAccepted,
 } from './thread-model.js';
 import { attachmentView, threadAttachmentRows } from './attachments.js';
 import { threadRefresh } from './thread-refresh.js';
@@ -15,6 +15,9 @@ const HOME_EMPTY = { waiting: '확인할 일이 없어요.', running: '진행 �
 const MISSING_THREAD = '대화를 찾을 수 없어요.';
 const TURN_TIMEOUT = 240_000;
 const DECISION_TIMEOUT = 60_000;
+const START_TIMEOUT = 60_000;
+// Panels beside the page (home-panels.js) follow the open conversation through this event on the document.
+export const THREAD_EVENT = 'work:thread';
 
 export function mountWorkPage({ auth, document, window, mergeVersionedMessageFields, canonicalMessageSequence, errorCopy }) {
   const $ = (name) => document.getElementById(`work-${name}`);
@@ -24,6 +27,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     messages: $('messages'), empty: $('empty'), approval: $('approval'), form: $('composer'),
     draft: $('message'), send: $('send'), home: $('home'), homeRetry: $('home-retry'),
     lists: { waiting: $('list-waiting'), running: $('list-running'), finished: $('list-finished') },
+    start: $('start'), startButton: $('start-sidekick'),
   };
   const state = { generation: 0, read: 0, userId: '', projectId: '', threadId: '', projects: [], threads: [],
     thread: null, etag: null, pending: null, booted: false,
@@ -52,6 +56,9 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     },
   });
   nodes.approval.replaceWith(decision.element);
+  // What a panel needs to read, send and draw files for the open conversation the way this page does.
+  const page = Object.freeze({ scope, current, request, renderFile: (file) => attachments.render(file),
+    failed: (error) => failed(error, '요청을 확인하지 못했어요.'), reread: () => readThread() });
 
   function scope() {
     return { generation: state.generation, token: auth.token(), userId: state.userId,
@@ -158,6 +165,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     nodes.empty.hidden = rows.length !== 0;
     decision.show(state.thread);
     updateComposer();
+    document.dispatchEvent(new window.CustomEvent(THREAD_EVENT, { detail: { thread: state.thread, page } }));
   }
 
   function clearTurn() {
@@ -186,6 +194,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     pickedOptions(nodes.threads, [], '대화 선택');
     nodes.layout.hidden = true;
     nodes.signIn.hidden = true;
+    nodes.start.hidden = true;
   }
 
   function failed(error, fallback) {
@@ -380,18 +389,43 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
       if (!current(captured)) return;
       state.projects = projectsForAccount(payload);
       if (!state.projects.length) {
+        nodes.start.hidden = false;
         notice('이 계정에 기존 프로젝트가 없어요.');
         return;
       }
-      pickedOptions(nodes.projects, state.projects, '프로젝트 선택', pickerGroups(state.projects));
-      nodes.layout.hidden = false;
-      const asked = new URLSearchParams(window.location.search).get('project');
-      const project = state.projects.find((item) => item.id === asked) || state.projects.find((item) => item.recent) ||
-        state.projects[0];
-      nodes.projects.value = project.id;
-      await selectProject(project.id);
+      await openProjects();
     } catch (error) {
       if (token === auth.token() && generation === state.generation) failed(error, '프로젝트를 불러오지 못했어요.');
+    }
+  }
+
+  async function openProjects() {
+    pickedOptions(nodes.projects, state.projects, '프로젝트 선택', pickerGroups(state.projects));
+    nodes.layout.hidden = false;
+    const asked = new URLSearchParams(window.location.search).get('project');
+    const project = state.projects.find((item) => item.id === asked) || state.projects.find((item) => item.recent) ||
+      state.projects[0];
+    nodes.projects.value = project.id;
+    await selectProject(project.id);
+  }
+
+  // An account with no project opens its own Sidekick the app's way (POST /app-bootstrap) and works in it.
+  async function startSidekick() {
+    const captured = scope();
+    if (!captured.userId || nodes.startButton.disabled) return;
+    nodes.startButton.disabled = true;
+    notice('나의 크루즈를 열고 있어요.');
+    try {
+      const answer = await request(captured, '/app-bootstrap',
+        { method: 'POST', body: JSON.stringify(accountSidekickStart(captured.userId)) }, START_TIMEOUT);
+      if (!current(captured)) return;
+      state.projects = [sidekickFromLaunch(answer)];
+      nodes.start.hidden = true;
+      await openProjects();
+    } catch (error) {
+      if (current(captured)) failed(error, '나의 크루즈를 열지 못했어요. 다시 시도해 주세요.');
+    } finally {
+      nodes.startButton.disabled = false;
     }
   }
 
@@ -434,6 +468,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     else boot();
   });
   nodes.homeRetry.addEventListener('click', () => readProject());
+  nodes.startButton.addEventListener('click', startSidekick);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && state.projectId && state.homeReadAt &&
         window.Date.now() - state.homeReadAt >= HOME_STALE_AFTER) readProject();

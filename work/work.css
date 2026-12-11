@@ -51,6 +51,7 @@
 .work-file-preview { display: block; max-width: 100%; max-height: 32rem; margin-top: var(--space-2); }
 .work-home { grid-column: 1; }
 .work-layout > #work-thread { grid-column: 2; grid-row: 1 / span 2; }
+.work-layout > .work-wide { grid-column: 1 / -1; }
 .work-home h3 { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-sm); }
 .work-home h3:first-of-type { margin-top: 0; }
 .work-home-list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
@@ -65,6 +66,6 @@
 @media (max-width: 640px) {
   .work-shell { padding: var(--space-6) var(--space-4) var(--space-10); }
   .work-layout { grid-template-columns: minmax(0, 1fr); }
-  .work-home, .work-layout > #work-thread { grid-column: auto; grid-row: auto; }
+  .work-home, .work-layout > #work-thread, .work-layout > .work-wide { grid-column: auto; grid-row: auto; }
   .work-panel { padding: var(--space-4); }
 }
