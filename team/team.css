@@ -1,0 +1,14 @@
+/* The web team panel (team/team-panel.js): an employee list beside one opened employee. Only the site's tokens. */
+.team { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr); gap: var(--space-4); align-items: start; }
+.team [hidden] { display: none !important; }
+.team-side, .team-main, .team-detail, .team-edit { display: grid; gap: var(--space-3); min-width: 0; }
+.team-list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+.team-item { width: 100%; padding: var(--space-2); border: 0; border-radius: var(--radius-md); background: var(--sunken);
+  color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.team-item[aria-current="true"] { background: var(--glass-strong); font-weight: 700; }
+.team-title { margin: 0; font-size: var(--text-lg); overflow-wrap: anywhere; }
+.team-does, .team-voice { margin: 0; overflow-wrap: anywhere; }
+.team-edit input { width: 100%; padding: var(--space-2); border: 0; border-radius: var(--radius-md); background: var(--sunken);
+  color: var(--ink); font: inherit; }
+.team-status, .team-empty { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+@media (max-width: 760px) { .team { grid-template-columns: minmax(0, 1fr); } }

@@ -1,0 +1,11 @@
+/* The web studio panel (studio/studio-panel.js): a result list beside one wide result. Only the site's tokens. */
+.studio { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr); gap: var(--space-4); align-items: start; }
+.studio [hidden] { display: none !important; }
+.studio-side, .studio-main, .studio-detail { display: grid; gap: var(--space-3); min-width: 0; }
+.studio-list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+.studio-item { width: 100%; padding: var(--space-2); border: 0; border-radius: var(--radius-md); background: var(--sunken);
+  color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.studio-item[aria-current="true"] { background: var(--glass-strong); font-weight: 700; }
+.studio-title { margin: 0; font-size: var(--text-lg); overflow-wrap: anywhere; }
+.studio-status, .studio-empty { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+@media (max-width: 760px) { .studio { grid-template-columns: minmax(0, 1fr); } }

@@ -1,0 +1,21 @@
+/* The goals & routines panel (goals-panel.js). Only the site's own tokens; buttons reuse .work-button. */
+.goals-panel [hidden] { display: none !important; }
+.goals-panel h2 { margin: var(--space-5) 0 var(--space-3); font-size: var(--text-lg); }
+.goals-panel h3 { margin: 0; font-size: var(--text-md); overflow-wrap: anywhere; }
+.goals-status, .goals-empty, .goals-state, .goals-facts, .goals-pause, .goals-notice { color: var(--muted); font-size: var(--text-sm); }
+.goals-prompt { white-space: pre-wrap; overflow-wrap: anywhere; }
+.goals-budget { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); }
+.goals-budget progress { flex: 0 1 12rem; }
+.goals-routine-list, .goals-runs { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.goals-routine { padding: var(--space-3); border-radius: var(--radius-lg); background: var(--sunken); }
+.goals-routine > .work-button { margin-top: var(--space-2); }
+.goals-runs li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); font-size: var(--text-sm); }
+.goals-runs small { flex-basis: 100%; color: var(--muted); }
+.goals-rhythm-form { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+.goals-field label { display: block; margin-bottom: var(--space-1); font-size: var(--text-sm); font-weight: 700; }
+.goals-field :is(select, input) {
+  box-sizing: border-box; width: 100%; min-height: var(--control-h); padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--glass-strong); color: var(--ink); font: inherit;
+}
+.goals-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.goals-panel :is(button, select, input):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

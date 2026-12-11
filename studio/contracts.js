@@ -1,0 +1,4 @@
+// The parts of the shared contracts (packages/shared/contracts/cards.json, approval.json) that a2ui/render.js reads,
+// for the studio's renderer. test_web_studio.mjs keeps them equal to the contract files.
+export const CARDS = Object.freeze({"aliases": {"doc_preview": "document_preview"}, "mobile_presentation": ["paragraph", "lead", "small", "h1", "h2", "h3", "bullet_list", "ordered_list", "checklist", "icon_items", "quote", "divider", "code", "math", "text_chart", "table", "chart", "diagram", "timeline", "gantt", "image", "image_compare", "video", "audio", "map", "file", "document_preview", "sources", "integration_card", "check"], "structural_only": ["summary", "key_value_list", "text", "action_list", "intake_questionnaire", "save_state", "run_plan", "recommendation", "approval", "usage", "failure"]});
+export const APPROVAL = Object.freeze({"decision": ["approved", "rejected", "revision_requested"], "risk_level": ["l0", "l1", "l2", "l3", "l4"]});

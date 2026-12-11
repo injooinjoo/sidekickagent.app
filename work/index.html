@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.sidekickagent.app; img-src 'self' https://wdjlokfsehsnvcipkods.supabase.co; media-src https://wdjlokfsehsnvcipkods.supabase.co; style-src 'self'; script-src 'self' 'sha256-a4vfC2qWsvzDMn5xmJgTdy9n77ZoiKOGpv6R5HM0Tuc=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.sidekickagent.app https://api.crws.ai; img-src 'self' https://wdjlokfsehsnvcipkods.supabase.co; media-src https://wdjlokfsehsnvcipkods.supabase.co; style-src 'self'; script-src 'self' 'sha256-a4vfC2qWsvzDMn5xmJgTdy9n77ZoiKOGpv6R5HM0Tuc=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; object-src 'none'" />
   <meta name="referrer" content="no-referrer" />
   <script>/* Clickjacking guard: a page framed by another page is hidden, stopped and moved to the top. */ (function () { if (window.top === window.self) return; document.documentElement.style.setProperty('display', 'none', 'important'); try { window.stop(); } catch (e) {} try { window.top.location.replace(window.location.href); } catch (e) {} })();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -15,12 +15,19 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/work/work.css" />
+  <link rel="stylesheet" href="/a2ui/a2ui.css" />
+  <link rel="stylesheet" href="/studio/studio.css" />
+  <link rel="stylesheet" href="/team/team.css" />
+  <link rel="stylesheet" href="/goals/goals.css" />
   <script src="/app-mode.js"></script>
   <script src="/maintenance.js" defer></script>
   <script src="/auth.js" defer></script>
   <script src="/shared-contracts.js" defer></script>
+  <script src="/a2ui/render.js" defer></script>
+  <script type="module" src="/work/home-panels.js"></script>
   <script type="module" src="/work/bootstrap.js"></script>
   <script type="module" src="/work/delegate-panel.js"></script>
+  <script type="module" src="/goals/goals-mount.js"></script>
   <script src="/living-light.js" defer></script>
 </head>
 <body>
@@ -39,6 +46,11 @@
     <section id="work-sign-in" class="work-panel" aria-labelledby="work-sign-in-title" hidden>
       <h2 id="work-sign-in-title">로그인이 필요해요</h2>
       <a class="work-button" href="/account/">내 계정에서 로그인</a>
+    </section>
+    <section id="work-start" class="work-panel" aria-labelledby="work-start-title" hidden>
+      <h2 id="work-start-title">처음 시작하기</h2>
+      <p>나의 크루즈와 바로 일을 시작할 수 있어요.</p>
+      <button id="work-start-sidekick" class="work-button" type="button">나의 크루즈와 시작하기</button>
     </section>
     <div id="work-layout" class="work-layout" hidden>
       <section class="work-panel work-picker" aria-labelledby="work-picker-title">
