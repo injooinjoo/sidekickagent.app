@@ -18,8 +18,8 @@
       "sha256": "d6a1de432972156ac54b7ab61d888fcd10d469717b5ef5b5ec238961e39825a4"
     },
     "account/account.js": {
-      "bytes": 57183,
-      "sha256": "3a06823b0d40dfd9d007e1812c94527f2cfae712511c1cf5a370ed71304c2581"
+      "bytes": 57638,
+      "sha256": "a03e573ac25782471e6e1e27f6c8eeba696e11296fd1c66ba308b6a2d9802826"
     },
     "account/ai-disclosure.js": {
       "bytes": 3441,
@@ -1200,5 +1200,5 @@
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "8b358ac62d4a062c54713e1d589bc152ac3868c6"
+  "source_sha": "2be19ade50fbea8381781098c583b575cd843449"
 }

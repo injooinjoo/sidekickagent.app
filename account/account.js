@@ -357,16 +357,20 @@
   }
 
   // Owner 2026-10-27: people never see credit numbers, tokens or $. Usage is a percentage of the period's allowance
-  // (Free: of today's), and each service's share of what was used.
-  function percentOf(part, whole) {
-    if (!(whole > 0) || !(part >= 0)) return null;
-    const value = Math.round((part / whole) * 100);
-    if (part > 0 && value === 0) return '1% 미만';
-    return `${Math.min(100, value)}%`;
+  // (Free: of today's), and each service's share of what was used. #8581: every percentage is the server's
+  // (GET /usage/breakdown), the page computes none; one the server did not give shows as '—'.
+  function percentField(value) {
+    return Number.isInteger(value) && value >= 0 && value <= 100 ? value : null;
   }
 
-  function gauge(used, allowance, label) {
-    return el('progress', { className: 'usage-quota', max: Math.max(1, allowance), value: Math.min(used, allowance), 'aria-label': label });
+  // A share the server gave: '—' without one, '1% 미만' when something was used but it rounds to 0.
+  function shareText(value, used) {
+    if (value === null) return '—';
+    return value === 0 && used > 0 ? '1% 미만' : `${value}%`;
+  }
+
+  function gauge(value, label) {
+    return value === null ? null : el('progress', { className: 'usage-quota', max: 100, value, 'aria-label': label });
   }
 
   // Free with a fifth or less of today's allowance left (not none): the app's sentence, with when it comes back,
@@ -580,12 +584,15 @@
       free: cleanText(plan.plan_id, 40) === 'free',
       starts: whenOf(value.starts_at),
       ends: whenOf(value.ends_at),
-      plan: { allowance: plan.allowance, used: plan.used, remaining: plan.remaining, refill: whenOf(plan.next_refill_at) },
+      plan: { allowance: plan.allowance, used: plan.used, remaining: plan.remaining, refill: whenOf(plan.next_refill_at),
+        percent: percentField(plan.used_percent) },
       topup: topup && count(topup.remaining) !== null ? topup.remaining : null,
       tickets: tickets && ['full', 'half', 'used_full', 'used_half'].every((key) => count(tickets[key]) !== null)
         ? { full: tickets.full, half: tickets.half, usedFull: tickets.used_full, usedHalf: tickets.used_half } : null,
-      server: lines ? lines.map((line) => ({ date: String(line.date), category: String(line.category), credits: line.credits })) : null,
+      server: lines ? lines.map((line) => ({ date: String(line.date), category: String(line.category), credits: line.credits,
+        percent: percentField(line.percent) })) : null,
       spend: { ...Object.fromEntries(SPEND_LABELS.map(([key]) => [key, spend[key]])), total: spend.total },
+      spendPercent: Object.fromEntries(SPEND_LABELS.map(([key]) => [key, percentField(objectOf(value.spend_percent)?.[key])])),
       own: own && count(own.count) !== null && count(own.estimated_credits) !== null
         ? { count: own.count, estimated: own.estimated_credits } : null,
       purchases: bought && ['count', 'credits', 'refunds', 'refunded_credits'].every((key) => count(bought[key]) !== null)
@@ -608,7 +615,7 @@
       const limit = quota && count(quota.limit) ? quota.limit : 0;
       const used = quota ? count(quota.used) : null;
       return [{ provider, capability, route: String(row.route_kind), requests: row.requests, credits: row.credits,
-        quota: limit && used !== null ? { limit, used } : null }];
+        quota: limit && used !== null ? { limit, used, percent: percentField(quota.used_percent) } : null }];
     });
   }
 
@@ -620,9 +627,9 @@
       // Owner 2026-10-27: no credit, request or token counts — only how much of the free quota is used, as a percentage.
       const value = el('dd', { text: ROUTE_LABELS[line.route] });
       if (line.quota) {
-        const copy = ` · 무료 한도 ${Math.min(100, Math.round((line.quota.used / line.quota.limit) * 100))}% 사용`;
-        value.append(el('span', { text: copy }),
-          el('progress', { className: 'usage-quota', max: line.quota.limit, value: Math.min(line.quota.used, line.quota.limit), 'aria-label': copy.slice(3) }));
+        const copy = line.quota.percent === null ? ' · 무료 한도 —' : ` · 무료 한도 ${line.quota.percent}% 사용`;
+        value.append(el('span', { text: copy }));
+        if (line.quota.percent !== null) value.append(gauge(line.quota.percent, copy.slice(3)));
       }
       return el('div', {}, [el('dt', { text: what ? `${name} · ${what}` : name }), value]);
     });
@@ -654,16 +661,13 @@
   }
 
   // The server's daily settlement, newest day first: one row per day with the server's and the storage's share of
-  // what this period used.
+  // what this period used (the server gives one line per day and kind, with its share).
   function serverBlock(lines, total) {
     const days = new Map();
-    lines.forEach((line) => {
-      const day = days.get(line.date) || {};
-      day[line.category] = (day[line.category] || 0) + line.credits;
-      days.set(line.date, day);
-    });
+    lines.forEach((line) => days.set(line.date, { ...days.get(line.date), [line.category]: line }));
     const pairs = total > 0 ? [...days.entries()].reverse().map(([date, day]) => [dayLabel(date),
-      ['compute', 'storage'].filter((key) => Object.hasOwn(day, key)).map((key) => `${SERVER_LABELS[key]} ${percentOf(day[key], total)}`).join(' · ')]) : [];
+      ['compute', 'storage'].filter((key) => Object.hasOwn(day, key))
+        .map((key) => `${SERVER_LABELS[key]} ${shareText(day[key].percent, day[key].credits)}`).join(' · ')]) : [];
     return usageBlock('서버 이용', pairs, pairs.length ? '하루치를 다음 날 정산해 날짜별로 보여 줘요.' : '아직 정산된 서버 이용이 없어요.');
   }
 
@@ -679,10 +683,10 @@
     $('usage-range').hidden = !range;
     const total = data.spend.total;
     const usedTitle = `${word} 사용량`;
-    const usageCard = usageBlock('사용량', [[usedTitle, percentOf(data.plan.used, data.plan.allowance) || '0%']],
+    const usageCard = usageBlock('사용량', [[usedTitle, data.plan.percent === null ? '—' : `${data.plan.percent}%`]],
       [refillNote(data), data.topup > 0 ? '충전한 사용량이 남아 있어요.' : ''].filter(Boolean).join(' '),
-      gauge(data.plan.used, data.plan.allowance, usedTitle));
-    const shares = total > 0 ? SPEND_LABELS.map(([key, label]) => [label, percentOf(data.spend[key], total)]) : [];
+      gauge(data.plan.percent, usedTitle));
+    const shares = total > 0 ? SPEND_LABELS.map(([key, label]) => [label, shareText(data.spendPercent[key], data.spend[key])]) : [];
     const summary = shares.filter((_, index) => data.spend[SPEND_LABELS[index][0]] > 0).map(([label, value]) => `${label} ${value}`).join(' · ');
     const blocks = [
       usageCard,
