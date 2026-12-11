@@ -66,11 +66,6 @@
         <a class="button" href="/account/" data-start="youtube">유튜브 시작하기 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <a class="text-link" href="#story">어떻게 진행되는지 보기</a>
       </div>
-      <div class="start-ready" data-start-ready role="status" hidden>
-        <b>준비됐어요</b>
-        <p>앱에서 같은 계정으로 로그인하고 ‘유튜브’를 고르면 바로 시작해요. iPhone·Android 앱은 출시 준비 중이에요.</p>
-        <a class="text-link" href="/account/">내 계정 보기 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      </div>
     </div>
   </section>
 
@@ -141,11 +136,6 @@
       <a class="button" href="/account/" data-start="youtube">유튜브 시작하기 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       <a class="button secondary" href="/use/">다른 일 보기</a>
     </div>
-    <div class="start-ready" data-start-ready role="status" hidden>
-      <b>준비됐어요</b>
-      <p>앱에서 같은 계정으로 로그인하고 ‘유튜브’를 고르면 바로 시작해요. iPhone·Android 앱은 출시 준비 중이에요.</p>
-      <a class="text-link" href="/account/">내 계정 보기 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-    </div>
   </section>
 
   <!-- On a phone the start button stays in reach once the first one has scrolled away. -->
@@ -185,6 +175,7 @@
   </footer>
 </main>
 <script type="application/json" id="use-scenario">{"slug": "youtube", "goal": "유튜브 시작하기", "short": "유튜브", "featured": true, "lead": {"name": "팀장", "role": "유튜브 팀 이끌기"}, "team": [], "team_note": "팀장과 이야기하며 이 프로젝트의 팀을 꾸려요", "helpers": [], "status": "일하는 중", "connections": ["유튜브 채널"], "messages": [{"type": "team"}, {"type": "ai", "text": "어떤 채널을 만들고 싶으세요? 그것만 알려 주시면 나머지는 팀이 준비할게요."}, {"type": "me", "text": "캠핑 초보를 위한 장비 리뷰요."}, {"type": "progress", "label": "첫 영상 준비", "steps": ["요즘 반응 좋은 주제 조사", "첫 영상 후보 3개", "썸네일 문구"]}, {"type": "approval", "title": "첫 영상 고르기", "text": "후보 3개 중 1번 '캠핑 초보 장비 5가지'로 갈까요? 고르면 대본을 이어서 써요.", "files": ["첫 영상 후보 3개", "썸네일 문구 3가지"], "approve": "1번으로", "hold": "다른 후보"}, {"type": "result", "kicker": "보고 도착", "title": "첫 영상 대본과 썸네일 문구 준비 완료", "rows": [["대본", "6분 분량 · 장면 9개"], ["썸네일 문구", "3가지 안"]]}, {"type": "note", "text": "영상 올리기는 YouTube에서 직접 해요."}]}</script>
+<script src="/project-start.js" defer></script>
 <script src="/landing.js" defer></script>
 <script src="/use.js" defer></script>
 </body>

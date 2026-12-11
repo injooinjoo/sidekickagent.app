@@ -106,7 +106,7 @@ export async function showShared({ doc, hash, fetchImpl }) {
     return 0;
   }
   renderBlocks(doc, article, body.blocks);
-  if (body.title) doc.title = `${body.title} · 사이드킥`;
+  if (body.title) doc.title = `${body.title} · 크루즈`;
   status.textContent = '';
   status.hidden = true;
   article.hidden = false;

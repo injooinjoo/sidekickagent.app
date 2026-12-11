@@ -4,16 +4,21 @@
 //   const team = mountTeam({ document, host, request, current, failed, errorCopy })
 //   team.show(scope)   scope = { generation, token, userId, projectId } of the signed-in page, or null to clear
 //
-// Reading sends GET /workspaces/{project}/employees once per show and GET /agents/{id}/persona when an employee is
-// opened (as the app's editor does). Saving sends exactly one request, the app's own: PUT .../persona with base_sha, or
-// POST /agents/{id} when the criteria's fingerprint is unknown. A save another device beat (409) reloads the criteria.
+// Reading sends GET /workspaces/{project}/employees once per show; opening an employee reads its criteria
+// (GET /agents/{id}/persona, as the app's editor does) and its identity (GET /employees/{id}: the server's state and
+// voice), and the voices the server offers once (GET /employees/voices). Saving a name and role sends exactly one
+// request, the app's own: PUT .../persona with base_sha, or POST /agents/{id} when the criteria's fingerprint is
+// unknown; a save another device beat (409) reloads the criteria. Picking a voice sends POST /employees/{id}/identity.
 import {
-  AVATAR_REASON, PERSONA_CONFLICT_COPY, TEAM_UNSUPPORTED, VOICE_EDIT_UNSUPPORTED, employeeSave, personaFromResponse,
-  personaPath, rosterFromResponse, rosterPath, savedEmployee, savedSoulSha, voiceLine,
+  AVATAR_REASON, PERSONA_CONFLICT_COPY, TEAM_UNSUPPORTED, employeeSave, personaFromResponse, personaPath, rosterFromResponse,
+  rosterPath, savedEmployee, savedSoulSha, voiceLine,
 } from './team-model.js';
+import { VOICES_PATH, identityFromResponse, identityPath, stateLine, voiceSave, voicesFromResponse } from './team-identity.js';
 
 const SAVE_FAILED = '저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
 const NOT_ALLOWED = '이 직원을 고칠 권한이 없어요.';
+const VOICE_SAVED = '목소리를 바꿨어요.';
+const VOICE_REFUSED = '고를 수 없는 목소리예요.';
 
 export function mountTeam({ document, host, request, current, failed = () => {}, errorCopy = (_e, fallback) => fallback }) {
   const el = (tag, props = {}, ...children) => {
@@ -21,7 +26,7 @@ export function mountTeam({ document, host, request, current, failed = () => {},
     node.append(...children.filter(Boolean));
     return node;
   };
-  const state = { scope: null, employees: [], openedId: '', persona: null, saving: false };
+  const state = { scope: null, employees: [], openedId: '', persona: null, identity: null, voices: [], saving: false };
   const status = el('p', { className: 'team-status' });
   status.setAttribute('role', 'status');
   const list = el('ul', { className: 'team-list' });
@@ -63,41 +68,114 @@ export function mountTeam({ document, host, request, current, failed = () => {},
       event.preventDefault();
       saveEmployee(employee, { name: name.value, role: role.value });
     });
-    detail.replaceChildren(
+    // A missing part is left out (the DOM would print a null as the word "null").
+    detail.replaceChildren(...[
       el('h3', { className: 'team-title', textContent: employee.name }),
       employee.does ? el('p', { className: 'team-does', textContent: employee.does }) : null,
-      el('p', { className: 'team-voice', textContent: `목소리: ${voiceLine(employee)}` }),
-      el('small', { className: 'work-unsupported', textContent: VOICE_EDIT_UNSUPPORTED }),
+      state.identity ? el('p', { className: 'team-state', textContent: `지금: ${stateLine(state.identity.state)}` }) : null,
+      voiceField(employee),
       el('small', { className: 'work-unsupported', textContent: `${TEAM_UNSUPPORTED} ${AVATAR_REASON}` }),
-      form);
+      form].filter(Boolean));
+  }
+
+  // The stored voice as a line; with the server's voices, a choice among them that saves on pick.
+  function voiceField(employee) {
+    const line = `목소리: ${voiceLine(employee.voice)}`;
+    if (!state.voices.length) return el('p', { className: 'team-voice', textContent: line });
+    const pick = el('select', { id: 'team-voice', disabled: state.saving });
+    if (!employee.voice) pick.append(el('option', { value: '', textContent: voiceLine(null), selected: true, disabled: true }));
+    pick.append(...state.voices.map((voice) => el('option', { value: voice.id, textContent: voiceLine(voice),
+      selected: voice.id === employee.voice?.id })));
+    pick.value = employee.voice?.id || '';
+    pick.addEventListener('change', () => saveVoice(employee, pick.value));
+    return el('div', { className: 'team-edit' }, el('label', { htmlFor: 'team-voice', textContent: '목소리' }), pick);
   }
 
   function replace(employee) {
     state.employees = state.employees.map((item) => (item.id === employee.id ? employee : item));
   }
 
+  const quietly = (promise) => promise.catch(() => null);
+
+  // The criteria, the identity and (once) the voices are read side by side and drawn together.
+  async function readOpened(captured, id) {
+    const [persona, identity, voices] = await Promise.all([
+      readPersona(captured, id),
+      quietly(request(captured, identityPath(id, captured))).then((body) => identityFromResponse(body, id)),
+      state.voices.length ? state.voices : quietly(request(captured, VOICES_PATH)).then(voicesFromResponse),
+    ]);
+    if (!live(captured) || state.openedId !== id) return;
+    state.voices = voices;
+    takeIdentity(identity);
+    if (persona !== undefined) takePersona(persona);
+    drawList();
+    drawDetail();
+  }
+
+  function takeIdentity(identity) {
+    if (!identity) return;
+    state.identity = identity;
+    replace({ ...opened(), voice: identity.voice });
+  }
+
+  // undefined when the criteria could not be read: the roster row stands and a save takes the row path, as in the app.
   async function readPersona(captured, id) {
     try {
-      const persona = personaFromResponse(await request(captured, personaPath(id, captured)), id);
-      if (!live(captured) || state.openedId !== id) return;
-      state.persona = persona;
-      // The criteria are newer than the roster row (the app's editor swaps them in the same way).
-      if (persona && !state.saving) replace({ ...opened(), name: persona.name || opened().name, role: persona.role,
-        ...(typeof persona.does === 'string' ? { does: persona.does } : {}), prompt: persona.prompt || opened().prompt });
-      drawList();
-      drawDetail();
+      return personaFromResponse(await request(captured, personaPath(id, captured)), id);
     } catch (_error) {
-      // No criteria (old server, busy runtime): the roster row stands and a save takes the row path, as in the app.
+      return undefined;
     }
+  }
+
+  async function reloadPersona(captured, id) {
+    const persona = await readPersona(captured, id);
+    if (!live(captured) || state.openedId !== id || persona === undefined) return;
+    takePersona(persona);
+    drawList();
+    drawDetail();
+  }
+
+  function takePersona(persona) {
+    state.persona = persona;
+    // The criteria are newer than the roster row (the app's editor swaps them in the same way).
+    if (persona && !state.saving) replace({ ...opened(), name: persona.name || opened().name, role: persona.role,
+      ...(typeof persona.does === 'string' ? { does: persona.does } : {}), prompt: persona.prompt || opened().prompt });
   }
 
   function openEmployee(id) {
     if (state.saving) return;
-    Object.assign(state, { openedId: id, persona: null });
+    Object.assign(state, { openedId: id, persona: null, identity: null });
     status.textContent = '';
     drawList();
     drawDetail();
-    readPersona(state.scope, id);
+    readOpened(state.scope, id);
+  }
+
+  async function saveVoice(employee, voiceId) {
+    const captured = state.scope;
+    if (state.saving || !captured || !live(captured) || !voiceId || voiceId === employee.voice?.id) return;
+    const save = voiceSave(employee.id, voiceId, captured);
+    state.saving = true;
+    status.textContent = '저장하고 있어요.';
+    try {
+      const identity = identityFromResponse(await request(captured, save.path, { method: save.method, body: JSON.stringify(save.body) }), employee.id);
+      if (!live(captured)) return;
+      takeIdentity(identity);
+      status.textContent = VOICE_SAVED;
+    } catch (error) {
+      if (!live(captured)) return;
+      if (error?.status === 400) status.textContent = VOICE_REFUSED;
+      else if (error?.status === 403) status.textContent = NOT_ALLOWED;
+      else {
+        failed(error);
+        status.textContent = errorCopy(error, SAVE_FAILED);
+      }
+    } finally {
+      if (live(captured)) {
+        state.saving = false;
+        drawDetail();
+      }
+    }
   }
 
   async function saveEmployee(employee, edits) {
@@ -123,7 +201,7 @@ export function mountTeam({ document, host, request, current, failed = () => {},
       if (!live(captured)) return;
       if (error?.status === 409) {
         status.textContent = PERSONA_CONFLICT_COPY;
-        readPersona(captured, employee.id);
+        reloadPersona(captured, employee.id);
       } else if (error?.status === 403) status.textContent = NOT_ALLOWED;
       else {
         failed(error);
@@ -139,7 +217,7 @@ export function mountTeam({ document, host, request, current, failed = () => {},
   }
 
   async function show(captured) {
-    Object.assign(state, { scope: captured || null, employees: [], openedId: '', persona: null, saving: false });
+    Object.assign(state, { scope: captured || null, employees: [], openedId: '', persona: null, identity: null, saving: false });
     drawList();
     drawDetail();
     status.textContent = captured ? '직원을 불러오고 있어요.' : '';

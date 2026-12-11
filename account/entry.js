@@ -26,7 +26,7 @@
 
   const COPY = Object.freeze({
     title: '시작하려면 초대가 필요해요',
-    body: '사이드킥을 쓰는 친구에게 초대를 받으세요',
+    body: '크루즈를 쓰는 친구에게 초대를 받으세요',
     waiting: '대기 명단에 등록됐어요',
     waitingWeb: '승인되면 이 페이지를 다시 열었을 때 바로 시작할 수 있어요',
     viaSms: '로그인한 휴대폰 번호로 문자도 보내드려요',
@@ -39,10 +39,10 @@
     codePlaceholder: '코드 8자리',
     codeSubmit: '시작하기',
     codeChecking: '확인하는 중…',
-    granted: '이제 사이드킥을 쓸 수 있어요',
+    granted: '이제 크루즈를 쓸 수 있어요',
     goHome: '웹 홈으로 가기',
     suspendedTitle: '지금은 이용할 수 없어요',
-    suspendedBody: '지금은 이 계정으로 사이드킥을 이용할 수 없어요. 문의해 주세요.',
+    suspendedBody: '지금은 이 계정으로 크루즈를 이용할 수 없어요. 문의해 주세요.',
     checking: '입장 상태를 확인하고 있어요.',
     checkFailed: '지금은 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.',
     retry: '다시 확인하기',

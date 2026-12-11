@@ -61,10 +61,10 @@
     ['search', '검색'], ['server', '서버'], ['storage', '저장소']];
   const SERVER_LABELS = { compute: '서버', storage: '저장소' };
   // 서비스별 (FREE-5): which service did the work and along which route; the app's words (data/usageBreakdown.js).
-  const ROUTE_LABELS = { user: '내 계정', user_free: '내 키(무료)', local_free: '기기 안 무료 모델', platform: '사이드킥 AI' };
+  const ROUTE_LABELS = { user: '내 계정', user_free: '내 키(무료)', local_free: '기기 안 무료 모델', platform: '크루즈 AI' };
   const PROVIDER_LABELS = {
     gemini_api: 'Gemini API', groq: 'Groq', cloudflare_ai: 'Cloudflare Workers AI', mistral: 'Mistral',
-    google_cloud_tts: 'Google Cloud 음성 합성', azure_speech: 'Azure 음성', local: '기기 안 모델', sidekick: '사이드킥'
+    google_cloud_tts: 'Google Cloud 음성 합성', azure_speech: 'Azure 음성', local: '기기 안 모델', sidekick: '크루즈'
   };
   const CAPABILITY_LABELS = { ...Object.fromEntries(SPEND_LABELS), stt: '받아쓰기', vision: '이미지 이해', embedding: '검색 준비' };
   const POLICIES = ['free_only', 'free_first', 'quality_first'];
@@ -1103,7 +1103,7 @@
 
   async function boot() {
     const seq = ++state.seq;
-    // state.keepEntry: the account has just entered (/account/entry.js); its '이제 사이드킥을 쓸 수 있어요' stays above the cards.
+    // state.keepEntry: the account has just entered (/account/entry.js); its '이제 크루즈를 쓸 수 있어요' stays above the cards.
     if (!state.keepEntry) { entry.reset(); showEntryOnly(false); }
     state.keepEntry = false;
     renderFreeLlm(null);
