@@ -24,6 +24,7 @@
   <script src="/auth.js" defer></script>
   <script src="/shared-contracts.js" defer></script>
   <script src="/a2ui/render.js" defer></script>
+  <script src="/project-start.js" defer></script>
   <script type="module" src="/work/home-panels.js"></script>
   <script type="module" src="/work/bootstrap.js"></script>
   <script type="module" src="/work/delegate-panel.js"></script>
@@ -49,8 +50,11 @@
     </section>
     <section id="work-start" class="work-panel" aria-labelledby="work-start-title" hidden>
       <h2 id="work-start-title">처음 시작하기</h2>
-      <p>나의 크루즈와 바로 일을 시작할 수 있어요.</p>
-      <button id="work-start-sidekick" class="work-button" type="button">나의 크루즈와 시작하기</button>
+      <p>나의 크루즈와 바로 일을 시작하거나, 하려는 일로 새 프로젝트를 만들 수 있어요.</p>
+      <div class="work-start-actions">
+        <button id="work-start-sidekick" class="work-button" type="button">나의 크루즈와 시작하기</button>
+      </div>
+      <p id="work-start-status" class="work-status" role="status"></p>
     </section>
     <div id="work-layout" class="work-layout" hidden>
       <section class="work-panel work-picker" aria-labelledby="work-picker-title">

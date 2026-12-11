@@ -4,6 +4,8 @@
 //   - the team shows while #work-home is shown (a project is open) and reads again on 새로고침;
 //   - the studio follows the THREAD_EVENT work.js sends each time it draws the open conversation, and shows only when
 //     that conversation has results. It sends with work.js's own request/scope, so it never reaches another account.
+// It also adds the web starts (project-start.js, #8534) to the '처음 시작하기' block work.js shows to an account with no
+// project: the same POST /projects/start as /use/<slug>/, landing on this page with the new project chosen.
 import { THREAD_EVENT } from './work.js';
 import { mountTeam } from '../team/team-panel.js';
 import { mountStudio } from '../studio/studio-panel.js';
@@ -84,8 +86,47 @@ export function mountStudioOnWorkThread({ document, window, errorCopy }) {
   return { section };
 }
 
+// One button per web start beside '나의 크루즈와 시작하기'. While one start is out every button waits; a failure says one
+// line and frees them. A session that ended signs out and shows sign-in the way work.js does.
+export function mountProjectStarts({ document, window, auth, projectStart }) {
+  const actions = document.querySelector('#work-start .work-start-actions');
+  const status = document.getElementById('work-start-status');
+  if (!actions || !status || !auth || !projectStart) return null;
+  const buttons = Object.keys(projectStart.WEB_STARTS).filter((slug) => projectStart.WEB_START_LABELS[slug]).map((slug) => {
+    const button = Object.assign(document.createElement('button'), { type: 'button', className: 'work-button work-secondary',
+      textContent: projectStart.WEB_START_LABELS[slug] });
+    button.dataset.projectStart = slug;
+    actions.append(button);
+    return button;
+  });
+  const start = projectStart.projectStarter({
+    api: auth.api,
+    go: (url) => window.location.assign(url),
+    onState: (state, error) => {
+      const busy = state === 'pending';
+      buttons.forEach((button) => {
+        button.disabled = busy;
+        button.textContent = busy ? projectStart.START_PENDING : projectStart.WEB_START_LABELS[button.dataset.projectStart];
+      });
+      if (busy) { status.textContent = ''; return; }
+      if (error?.status === 401 || error?.status === 423) {
+        auth.signOut({ server: false, silent: true });
+        document.getElementById('work-start').hidden = true;
+        document.getElementById('work-sign-in').hidden = false;
+        status.textContent = '';
+        document.getElementById('work-status').textContent = error.status === 423 ? auth.DELETION_PENDING_COPY : auth.EXPIRED_COPY;
+        return;
+      }
+      status.textContent = projectStart.startFailureCopy(error);
+    },
+  });
+  buttons.forEach((button) => button.addEventListener('click', () => start(projectStart.WEB_STARTS[button.dataset.projectStart])));
+  return { buttons };
+}
+
 if (typeof window !== 'undefined' && window.SidekickAuth && !document.documentElement.classList.contains('in-app')) {
   const errorCopy = window.SidekickClientContracts?.errorCopy || ((_error, fallback) => fallback);
   mountStudioOnWorkThread({ document, window, errorCopy });
   mountTeamOnWorkHome({ document, window, auth: window.SidekickAuth, errorCopy });
+  mountProjectStarts({ document, window, auth: window.SidekickAuth, projectStart: window.SidekickProjectStart });
 }

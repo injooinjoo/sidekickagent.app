@@ -43,10 +43,10 @@
   // reads the result when the person comes back.
   const WEB_OAUTH = ['youtube', 'x', 'naver'];
   const GROUPS = [
-    { id: 'ai', title: 'AI 엔진', line: '내 AI 계정으로 하는 일에는 사이드킥 크레딧이 들지 않아요.' },
-    { id: 'free', title: '무료 API 키', line: '내 무료 API 키로 하는 일에는 사이드킥 크레딧이 들지 않아요. 무료 한도를 다 쓰면 정한 실행 방식대로 해요.' },
-    { id: 'tools', title: '미디어·도구', line: '내 키로 연결한 서비스를 쓰는 일에는 사이드킥 크레딧이 들지 않아요.' },
-    { id: 'accounts', title: '외부 계정', line: '내 계정으로 하는 일에는 사이드킥 크레딧이 들지 않아요.' },
+    { id: 'ai', title: 'AI 엔진', line: '내 AI 계정으로 하는 일에는 크루즈 크레딧이 들지 않아요.' },
+    { id: 'free', title: '무료 API 키', line: '내 무료 API 키로 하는 일에는 크루즈 크레딧이 들지 않아요. 무료 한도를 다 쓰면 정한 실행 방식대로 해요.' },
+    { id: 'tools', title: '미디어·도구', line: '내 키로 연결한 서비스를 쓰는 일에는 크루즈 크레딧이 들지 않아요.' },
+    { id: 'accounts', title: '외부 계정', line: '내 계정으로 하는 일에는 크루즈 크레딧이 들지 않아요.' },
     { id: 'app', title: '앱에서만 연결', line: '휴대폰에서 로그인해야 하는 연결이에요. 연결한 내 계정으로 하는 일에는 크레딧이 들지 않아요.' }
   ];
   // Where a row's buttons would be while there is no project to connect through (#3913), by the server's `scope`.
@@ -156,7 +156,7 @@
     } finally { clearTimeout(timer); state.requests.delete(controller); }
   }
   // 입장 전 계정(#8532): 서버의 입장·동의 428 은 일반 오류 대신 이유 한 줄과 내 계정(/account/)으로 가는 길을 말한다.
-  const ENTRY_COPY = { beta_access_required: '먼저 내 계정에서 초대 코드를 넣어 입장해 주세요.', beta_access_suspended: '지금은 이 계정으로 사이드킥을 이용할 수 없어요. 내 계정에서 확인해 주세요.', ai_consent_required: '먼저 내 계정에서 AI 처리에 동의해 주세요.' };
+  const ENTRY_COPY = { beta_access_required: '먼저 내 계정에서 초대 코드를 넣어 입장해 주세요.', beta_access_suspended: '지금은 이 계정으로 크루즈를 이용할 수 없어요. 내 계정에서 확인해 주세요.', ai_consent_required: '먼저 내 계정에서 AI 처리에 동의해 주세요.' };
   function failure(error, scope, target = 'page-status') {
     if (!current(scope)) return;
     if (error.status === 401 || error.status === 423) {

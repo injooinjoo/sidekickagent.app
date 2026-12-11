@@ -639,13 +639,17 @@
     }, null, 0.5);
   }
 
+  // ---- Web first-project start (#8534): project-start.js, loaded before this script on /use/ pages.
+  var projectStart = window.SidekickProjectStart;
+
   // ---- The start button (/use/ pages) -----------------------------------------
   // [data-start] is a plain link to /account/ without this script. With it:
   // signed out, it opens the shared sign-in sheet in place; signed in (now or
-  // after that sheet), the page says what happens next instead of moving away.
+  // after that sheet), a page in WEB_STARTS makes the project and goes to the
+  // web home; any other page says what happens next instead of moving away.
   var starts = Array.prototype.slice.call(document.querySelectorAll('[data-start]'));
   var auth = window.SidekickAuth;
-  if (starts.length && auth) {
+  if (starts.length && auth && projectStart) {
     var wanted = false;
     var readies = Array.prototype.slice.call(document.querySelectorAll('[data-start-ready]'));
     var bar = document.getElementById('cta-bar');
@@ -657,14 +661,53 @@
       if (panel) { panel.setAttribute('tabindex', '-1'); panel.focus({ preventScroll: false }); }
     };
     var lastStart = null;
-    auth.init({ onSignedIn: function () { if (wanted) showReady(lastStart); } });
+    var useCase = projectStart.WEB_STARTS[starts[0].getAttribute('data-start')] || '';
+    var labels = starts.map(function (link) { return link.firstChild && link.firstChild.nodeType === 3 ? link.firstChild.nodeValue : ''; });
+    var startNote = null;
+    var say = function (near, message) {
+      if (!startNote) {
+        startNote = document.createElement('p');
+        startNote.className = 'start-note';
+        startNote.setAttribute('role', 'status');
+      }
+      startNote.textContent = message;
+      var holder = near && near.parentElement;
+      if (holder && holder.parentElement && startNote.parentElement !== holder.parentElement) holder.insertAdjacentElement('afterend', startNote);
+    };
+    var startProject = projectStart.projectStarter({
+      api: auth.api,
+      go: function (url) { window.location.assign(url); },
+      onState: function (state, error) {
+        var busy = state === 'pending';
+        starts.forEach(function (link, index) {
+          if (labels[index]) link.firstChild.nodeValue = busy ? projectStart.START_PENDING + ' ' : labels[index];
+          if (busy) link.setAttribute('aria-disabled', 'true'); else link.removeAttribute('aria-disabled');
+        });
+        if (busy) { if (startNote) startNote.textContent = ''; return; }
+        var status = error && error.status;
+        if (status === 401 || status === 423) {
+          // The same as every other web page: a session that ended signs out
+          // here; a signed-out start reopens the sign-in sheet and goes on after it.
+          auth.signOut({ server: false, silent: true });
+          say(lastStart, status === 423 ? auth.DELETION_PENDING_COPY : auth.EXPIRED_COPY);
+          if (status === 401) auth.open();
+          return;
+        }
+        say(lastStart, projectStart.startFailureCopy(error));
+      }
+    });
+    var begin = function (link) {
+      if (useCase) startProject(useCase);
+      else showReady(link);
+    };
+    auth.init({ onSignedIn: function () { if (wanted) begin(lastStart); } });
     starts.forEach(function (link) {
       link.addEventListener('click', function (event) {
         event.preventDefault();
         wanted = true;
         lastStart = link;
         trackGoal(link.getAttribute('data-start'), 'use_page_start');
-        if (auth.token()) showReady(link);
+        if (auth.token()) begin(link);
         else auth.open();
       });
     });
@@ -681,6 +724,7 @@
   }
 
   // Shared with /use/<slug>/ (use.js): the same renderer draws the story phone.
+
   window.SidekickDemo = {
     el: el, observe: observe, Timeline: Timeline, playMessages: playMessages, renderFinished: renderFinished,
     bubble: bubble, teamCard: teamCard, progressCard: progressCard, approvalCard: approvalCard, resultCard: resultCard,

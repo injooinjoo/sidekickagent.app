@@ -7,8 +7,8 @@
   color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .team-item[aria-current="true"] { background: var(--glass-strong); font-weight: 700; }
 .team-title { margin: 0; font-size: var(--text-lg); overflow-wrap: anywhere; }
-.team-does, .team-voice { margin: 0; overflow-wrap: anywhere; }
-.team-edit input { width: 100%; padding: var(--space-2); border: 0; border-radius: var(--radius-md); background: var(--sunken);
+.team-does, .team-voice, .team-state { margin: 0; overflow-wrap: anywhere; }
+.team-edit input, .team-edit select { width: 100%; padding: var(--space-2); border: 0; border-radius: var(--radius-md); background: var(--sunken);
   color: var(--ink); font: inherit; }
 .team-status, .team-empty { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 @media (max-width: 760px) { .team { grid-template-columns: minmax(0, 1fr); } }
