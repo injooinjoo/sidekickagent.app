@@ -148,9 +148,9 @@
   const APP_LOGIN_IDENTITY_MS = 10000;
   const APP_LOGIN_QUIET_MS = 700;
   const APP_LOGIN_CHECKING_COPY = '계정 확인 중…';
-  const APP_LOGIN_UNREAD_COPY = '사이드킥에 로그인했어요. 계정 정보는 아직 불러오지 못했어요.';
+  const APP_LOGIN_UNREAD_COPY = '크루즈에 로그인했어요. 계정 정보는 아직 불러오지 못했어요.';
   // An account the server answered for but could not name by an address, a number, a name or a sign-in door it knows.
-  const APP_LOGIN_SIGNED_IN_COPY = '사이드킥에 로그인했어요.';
+  const APP_LOGIN_SIGNED_IN_COPY = '크루즈에 로그인했어요.';
   // A browser signed in to nobody is not signed in by the fragment alone (security review 2026-11-07 #5, #3688): anyone
   // with an app session can mint one and send the link on. The page holds the answer, names its account and adopts it
   // only when the person presses APP_LOGIN_CONTINUE_LABEL. An account it cannot name cannot be continued into.
@@ -1101,9 +1101,9 @@
   function appLoginSentence(info) {
     const account = appLoginAccount(info);
     if (!account) return '';
-    if (account.address) return `사이드킥 로그인 계정: ${account.address}`;
+    if (account.address) return `크루즈 로그인 계정: ${account.address}`;
     if (account.name) return `${account.name} 님의 계정으로 이어졌어요.`;
-    return account.door ? `사이드킥 로그인 계정: ${account.door} 로그인` : APP_LOGIN_SIGNED_IN_COPY;
+    return account.door ? `크루즈 로그인 계정: ${account.door} 로그인` : APP_LOGIN_SIGNED_IN_COPY;
   }
 
   // The question the held login asks (see appLoginHeld), naming the account the same way; '' when there is no answer to
@@ -1112,7 +1112,7 @@
     const account = appLoginAccount(info);
     if (!account) return '';
     const label = account.address || (account.name && `${account.name} 님의 계정`)
-      || (account.door && `${account.door}로 로그인한 계정`) || '앱에서 연 사이드킥 계정';
+      || (account.door && `${account.door}로 로그인한 계정`) || '앱에서 연 크루즈 계정';
     return `이 계정으로 로그인할까요? ${label}`;
   }
 

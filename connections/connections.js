@@ -233,26 +233,29 @@
     return text(value, 80).replace(INTERNAL_WORDS, '서비스') || '서비스';
   }
 
-  // A free key's quota: a whole limit above 0 and a whole amount used, or nothing (no bar is guessed).
+  // A free key's quota: a whole limit above 0 and a whole amount used, or nothing (no bar is guessed). The percentage is
+  // the server's used_percent (GET /integrations, #8581); an older server without it gets no percentage, never one
+  // worked out here.
   function freeQuota(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
     const limit = Number.isSafeInteger(value.limit) && value.limit > 0 ? value.limit : 0;
     const used = Number.isSafeInteger(value.used) && value.used >= 0 ? value.used : -1;
     if (!limit || used < 0) return null;
     const resets = typeof value.resets_at === 'string' && Number.isFinite(Date.parse(value.resets_at)) ? value.resets_at : null;
-    return { limit, used, resetsAt: resets };
+    const usedPercent = Number.isSafeInteger(value.used_percent) && value.used_percent >= 0 && value.used_percent <= 100
+      ? value.used_percent : null;
+    return { limit, used, usedPercent, resetsAt: resets };
   }
   // The same sentence as the app (integrations.freeQuotaPresentation): a percentage only, no request counts (owner 2026-10-27).
   function quotaCopy(quota) {
     const remaining = Math.max(0, quota.limit - quota.used);
-    const percent = Math.min(100, Math.round((quota.used / quota.limit) * 100));
     let reset = '';
     const at = quota.resetsAt ? Date.parse(quota.resetsAt) : NaN;
     if (Number.isFinite(at)) {
       const day = new Date(at + 9 * 3600000);
       reset = `${day.getUTCMonth() + 1}월 ${day.getUTCDate()}일에 다시 채워져요`;
     }
-    return { remaining, reset, label: remaining > 0 ? `무료 한도 ${percent}% 사용`
+    return { remaining, reset, label: remaining > 0 ? (quota.usedPercent === null ? '' : `무료 한도 ${quota.usedPercent}% 사용`)
       : `무료 한도를 다 썼어요${reset ? ` · ${reset}` : ''}` };
   }
   function freeService(id) {
@@ -553,11 +556,14 @@
       if (service) card.append(node('p', service.what, 'service-free-what'));
       if (item.freeQuota) {
         const copy = quotaCopy(item.freeQuota);
-        const bar = node('progress', '', 'service-quota');
-        bar.setAttribute('max', String(item.freeQuota.limit));
-        bar.setAttribute('value', String(Math.min(item.freeQuota.used, item.freeQuota.limit)));
-        bar.setAttribute('aria-label', copy.label);
-        card.append(bar, node('p', copy.label, 'service-quota-line'));
+        if (item.freeQuota.usedPercent !== null) {
+          const bar = node('progress', '', 'service-quota');
+          bar.setAttribute('max', '100');
+          bar.setAttribute('value', String(item.freeQuota.usedPercent));
+          bar.setAttribute('aria-label', copy.label);
+          card.append(bar);
+        }
+        if (copy.label) card.append(node('p', copy.label, 'service-quota-line'));
         if (copy.reset && copy.remaining > 0) card.append(node('p', copy.reset, 'service-quota-line'));
       }
     }

@@ -18,8 +18,8 @@
   // D79 brought back a permanent Free plan. It is drawn on the page as its own
   // card, but it is not in this table: nothing about it is bought here.
   //
-  // Sparrow (owner 2026-10-27) is the paid plan below Birdie. `base` is the plan a card's
-  // "<base> 대비 N배 사용량" line compares with; N is floor(credits / base credits).
+  // Sparrow (owner 2026-10-27) is the paid plan below Birdie. A card's "<base> 대비 N배 사용량" line prints N as
+  // the catalog's `usage_multiple`; the page counts nothing (#8581).
   // `name` is the card's Korean name (owner mockup 2026-11-10, #3910) and its button reads
   // "<name> 선택". Every other line on a card is in the HTML, with the same text the app's
   // membershipPlanCards.js builds — the site test compares the two. `storage` is checked against
@@ -27,10 +27,10 @@
   // what the page shows before the catalog answers; once it has, the catalog's label and storage_mb win (#7456),
   // so a v4 or v5 catalog draws its own storage (v5: billing/catalog_v4.json `v5`).
   const PLANS = {
-    sparrow: { label: 'Sparrow', name: '스페로우', storage: '2GB', sold: true, base: null },
-    birdie: { label: 'Birdie', name: '버디', storage: '5GB', sold: true, base: 'sparrow' },
-    eagle: { label: 'Eagle', name: '이글', storage: '25GB', sold: true, base: 'birdie' },
-    albatross: { label: 'Albatross', name: '알바트로스', storage: '100GB', sold: true, base: 'birdie' }
+    sparrow: { label: 'Sparrow', name: '스페로우', storage: '2GB', sold: true },
+    birdie: { label: 'Birdie', name: '버디', storage: '5GB', sold: true },
+    eagle: { label: 'Eagle', name: '이글', storage: '25GB', sold: true },
+    albatross: { label: 'Albatross', name: '알바트로스', storage: '100GB', sold: true }
   };
   // The preselected paid plan, and the landing place for any plan value this page does
   // not sell — including `free`, which the landing's Free row links with.
@@ -42,7 +42,7 @@
   // A group closes as a whole when its catalog entry or its purchase route is
   // missing, so one unready product never opens a payment window for another.
   // Owner 2026-10-27: four packs, named by size. The page never prints a credit
-  // amount: a pack is a share of one Birdie month, derived from the catalog.
+  // amount: a pack is a share of one Birdie month, the catalog's `base_plan_percent`.
   const ITEMS = {
     credits_500: { group: 'credits', action: '충전하기', size: 'S' },
     credits_1500: { group: 'credits', action: '충전하기', size: 'M' },
@@ -69,9 +69,6 @@
   // on the v3 wire. Nothing else is read as v5, and a v5 answer is never drawn with v3/v4 trial or member copy.
   const CATALOG_V5 = 'v5';
   const CATALOG_V3 = 'v3';
-  // The plan every pack share is measured against ("Birdie 한 달의 N%"). A plan's
-  // multiple is measured against its own `base` in PLANS.
-  const BASE_PLAN = 'birdie';
   // The one thing that has to survive Toss's redirect. It is the same public
   // choice the person already made on this page — never an amount, an account,
   // an order or an entitlement, because none of those would be believed by the
@@ -184,11 +181,16 @@
     if (value.catalog_version === CATALOG_V5) return CATALOG_V5;
     return value.catalog_version === CATALOG_V4 ? CATALOG_V4 : CATALOG_V3;
   }
-  // v5's one free grant: a positive amount with no expiry and no periodic refill, exactly as the canon writes it.
-  // Anything else draws no trial line rather than a promise the server did not make.
-  function v5TrialCredits(trial) {
+  // v5's one free grant: a positive amount with no expiry and no periodic refill, exactly as the canon writes it, and
+  // the server's share of Buddy's month for it. Anything else draws no trial line rather than a promise the server did not make.
+  function v5TrialShare(trial) {
     return trial && typeof trial === 'object' && Number.isInteger(trial.credits) && trial.credits > 0
-      && trial.expires_days === null && trial.periodic_grant === 0 ? trial.credits : null;
+      && trial.expires_days === null && trial.periodic_grant === 0 ? positiveShare(trial.base_plan_percent) : null;
+  }
+  // A ratio the server printed for this page: a plan's whole multiple, a share with at most one decimal.
+  function positiveMultiple(value) { return Number.isInteger(value) && value > 0 ? value : null; }
+  function positiveShare(value) {
+    return typeof value === 'number' && Number.isFinite(value) && value > 0 && Math.round(value * 10) === value * 10 ? value : null;
   }
   function readCatalog(value) {
     if (!value || typeof value !== 'object') return null;
@@ -203,29 +205,30 @@
       }
       if (!row || !Object.prototype.hasOwnProperty.call(PLANS, row.id)) return;
       const price = positiveWon(row.price && row.price.web_krw);
-      const credits = row.credits && Number.isInteger(row.credits.amount) && row.credits.amount > 0 ? row.credits.amount : null;
+      const usageMultiple = positiveMultiple(row.usage_multiple);
       const label = typeof row.label === 'string' && /^[A-Za-z][A-Za-z ]{0,23}$/.test(row.label) ? row.label : null;
       const storageMb = Number.isInteger(row.storage_mb) && row.storage_mb > 0 ? row.storage_mb : null;
       const runLimit = Number.isInteger(row.concurrent_run_limit) && row.concurrent_run_limit > 0 ? row.concurrent_run_limit : null;
-      if (price) plans[row.id] = { price, credits, label, storageMb, runLimit };
+      if (price) plans[row.id] = { price, usageMultiple, label, storageMb, runLimit };
     });
     const items = {};
-    const packCredits = {};
+    const packShares = {};
     (Array.isArray(value.credit_packs) ? value.credit_packs : []).forEach((row) => {
       if (!row || !Object.prototype.hasOwnProperty.call(ITEMS, row.id) || ITEMS[row.id].group !== 'credits') return;
       if ((ITEMS[row.id].catalog === CATALOG_V5) !== v5) return;
       const price = positiveWon(row.price && row.price.web_krw);
       if (price) items[row.id] = price;
-      if (Number.isInteger(row.credits) && row.credits > 0) packCredits[row.id] = row.credits;
+      const share = positiveShare(row.base_plan_percent);
+      if (share) packShares[row.id] = share;
     });
     (Array.isArray(value.reset_tickets) ? value.reset_tickets : []).forEach((row) => {
       const id = row && (row.kind === 'full' || row.kind === 'half') ? `reset_${row.kind}` : '';
       const price = id ? positiveWon(row.price && row.price.web_krw) : null;
       if (price) items[id] = price;
     });
-    const trialCredits = v5 ? v5TrialCredits(value.trial) : null;
+    const trialShare = v5 ? v5TrialShare(value.trial) : null;
     if (v5) trialDays = null;
-    return { version, plans, items, packCredits, trialDays, trialCredits };
+    return { version, plans, items, packShares, trialDays, trialShare };
   }
 
   // The copy of the catalog version the server answered: plan names, storage lines, the Free or
@@ -259,7 +262,7 @@
   // v5 (#7946, #7843) draws each card's runs from the catalog, and its usage the way every catalog does: as a
   // multiple of the base plan's month and a share of Buddy's month, never a credit number (owner 2026-10-27).
   // The one-time trial is a share of Buddy's month too. A trial the catalog did not state as the one-time grant,
-  // or one with no Buddy month to measure against, hides its lines.
+  // or whose share the server did not say, hides its lines.
   function renderV5Amounts(on) {
     if (!on) return;
     Object.keys(PLANS).forEach((id) => {
@@ -267,34 +270,27 @@
       const runs = row && row.runLimit ? row.runLimit : '—';
       document.querySelectorAll(`[data-v5-runs="${id}"]`).forEach((node) => { node.textContent = `동시 진행 업무 ${runs}개`; });
     });
-    const trial = state.catalog.trialCredits;
-    const base = baseCredits();
-    const share = trial && base ? String(roundedRatio((trial * 100) / base)) : null;
+    const share = state.catalog.trialShare ? String(state.catalog.trialShare) : null;
     document.querySelectorAll('[data-trial-share]').forEach((node) => { if (share) node.textContent = share; });
     document.querySelectorAll('[data-needs-trial]').forEach((node) => { if (!share) node.hidden = true; });
   }
 
-  // Usage is shown relative to another plan, never as a credit number: a plan is
-  // "N배" of its base plan's month (floored) and a pack is "N%" of Birdie's.
-  // Both come from the catalog's amounts, so they cannot drift from the contract.
-  function creditsOf(planId) {
-    const plan = planId && state.catalog && state.catalog.plans[planId];
-    return plan && plan.credits ? plan.credits : null;
-  }
-  function baseCredits() { return creditsOf(BASE_PLAN); }
-  function roundedRatio(value) { return Math.round(value * 10) / 10; }
+  // Usage is shown relative to another plan, never as a credit number: a plan is "N배" of its base plan's month and a
+  // pack is "N%" of Birdie's. Both are the numbers the catalog answered (`usage_multiple`, `base_plan_percent`, #8581),
+  // the same server the app reads; this page counts neither. Until a catalog answers the first paint stays; a catalog
+  // that does not say one for a plan or pack it lists leaves '—' in its place rather than a number the page made up.
   function renderUsageRatios() {
+    if (!state.catalog) return;
     document.querySelectorAll('[data-usage-multiple]').forEach((node) => {
-      const id = node.dataset.usageMultiple;
-      const credits = creditsOf(id);
-      const base = creditsOf(PLANS[id] && PLANS[id].base);
-      if (credits && base) node.textContent = String(Math.floor(credits / base));
+      const plan = state.catalog.plans[node.dataset.usageMultiple];
+      node.textContent = plan && plan.usageMultiple ? String(plan.usageMultiple) : '—';
     });
-    const base = baseCredits();
-    if (!base) return;
     document.querySelectorAll('[data-usage-share]').forEach((node) => {
-      const credits = state.catalog.packCredits[node.dataset.usageShare];
-      if (credits) node.textContent = String(roundedRatio((credits * 100) / base));
+      const id = node.dataset.usageShare;
+      // A pack the answer does not list (the signed-out answer lists none) keeps its first paint.
+      if (!Object.prototype.hasOwnProperty.call(state.catalog.items, id)) return;
+      const share = state.catalog.packShares[id];
+      node.textContent = share ? String(share) : '—';
     });
   }
 

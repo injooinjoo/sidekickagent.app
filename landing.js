@@ -530,12 +530,12 @@
     // The first screen: a greeting and one example sentence per goal.
     function home() {
       stop();
-      demoHead.replaceChildren(el('span', 'avatar', '사'));
+      demoHead.replaceChildren(el('span', 'avatar', '크'));
       var who = el('div');
-      who.appendChild(el('b', '', '사이드킥'));
+      who.appendChild(el('b', '', '크루즈'));
       who.appendChild(el('small', '', '새 대화 · 예시'));
       demoHead.appendChild(who);
-      demoScreen.replaceChildren(bubble('ai', '무엇을 시작할까요? 아래 문장 하나를 눌러 보세요. 그 일을 맡을 팀이 바로 꾸려져요.', '사이드킥'));
+      demoScreen.replaceChildren(bubble('ai', '무엇을 시작할까요? 아래 문장 하나를 눌러 보세요. 그 일을 맡을 팀이 바로 꾸려져요.', '크루즈'));
       var list = el('div', 'demo-home');
       list.setAttribute('role', 'group');
       list.setAttribute('aria-label', '예시 문장');

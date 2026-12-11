@@ -296,7 +296,7 @@
         render();
         later(wait, tick, TYPE_MS);
       } else {
-        later(wait, function () { phase = 'guide'; render(); say(panel, '사이드킥: 네, 주제 세 개를 뽑도록 팀에 맡길게요.'); later(wait, done, 900); }, 500);
+        later(wait, function () { phase = 'guide'; render(); say(panel, '크루즈: 네, 주제 세 개를 뽑도록 팀에 맡길게요.'); later(wait, done, 900); }, 500);
       }
     }
     function done() {

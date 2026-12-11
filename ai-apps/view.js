@@ -33,7 +33,7 @@ export function renderCard(root, data, actions = {}) {
   if (data.workflow?.continuation && !['succeeded', 'failed', 'cancelled'].includes(data.status)) root.append(el('p', data.workflow.continuation));
   const required = data.workflow?.required_action || data.required_action;
   if (required?.message) root.append(el('p', required.message));
-  if (required?.url && actions.open) root.append(button(required.type === 'connect_service' ? '필요한 서비스 연결' : 'Sidekick에서 확인', () => actions.open(required.url)));
+  if (required?.url && actions.open) root.append(button(required.type === 'connect_service' ? '필요한 서비스 연결' : '크루즈에서 확인', () => actions.open(required.url)));
   if (data.preparation_id && actions.start) root.append(button('확인한 조건으로 일과 시작', () => actions.start(data)));
   if (actions.refresh) root.append(button('상태 갱신', actions.refresh));
   if (data.job_id && !['succeeded', 'failed', 'cancelled'].includes(data.status) && actions.cancel) root.append(button('중단 요청', () => actions.cancel(data)));
@@ -58,7 +58,7 @@ export function renderCard(root, data, actions = {}) {
       root.append(label, input, button('연결한 AI에게 수정 요청', () => actions.revise(data, input.value)));
     }
   }
-  if (data.links?.web_url && actions.open) root.append(button('Sidekick에서 열기', () => actions.open(data.links.web_url)));
+  if (data.links?.web_url && actions.open) root.append(button('크루즈에서 열기', () => actions.open(data.links.web_url)));
   root.append(notice);
 }
 

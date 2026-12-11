@@ -2,13 +2,13 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a4vfC2qWsvzDMn5xmJgTdy9n77ZoiKOGpv6R5HM0Tuc=' 'sha256-aY++K1et3rzGh6Ck2Edk63bH9cciiFLHrZDPT7Ixuy0=' https://t1.kakaocdn.net; style-src 'sha256-mqdn0+TOmNo17lcfbGW2VcRvJ3+R9+/7Q3f1NWKWMt8='; img-src 'self'; connect-src https://kapi.kakao.com; form-action https://sharer.kakao.com; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a4vfC2qWsvzDMn5xmJgTdy9n77ZoiKOGpv6R5HM0Tuc=' 'sha256-yztn36wng9nj8O9SYkZVWcmdh7JMvvL5KNV08YxZjiA=' https://t1.kakaocdn.net; style-src 'sha256-mqdn0+TOmNo17lcfbGW2VcRvJ3+R9+/7Q3f1NWKWMt8='; img-src 'self'; connect-src https://kapi.kakao.com; form-action https://sharer.kakao.com; base-uri 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin">
   <script>/* Clickjacking guard: a page framed by another page is hidden, stopped and moved to the top. */ (function () { if (window.top === window.self) return; document.documentElement.style.setProperty('display', 'none', 'important'); try { window.stop(); } catch (e) {} try { window.top.location.replace(window.location.href); } catch (e) {} })();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="robots" content="noindex, nofollow">
-  <title>카카오톡으로 초대장 보내기 · Sidekick</title>
+  <title>카카오톡으로 초대장 보내기 · crws</title>
   <!-- Kakao JavaScript key (owner): the PUBLIC, domain-restricted JavaScript key of the Kakao app, from the Kakao
        developer console once https://sidekickagent.app is registered there as a JavaScript SDK domain and as a web
        domain for message links. Never the REST API or Admin key. Empty: the page offers 링크 복사 and the system share
@@ -53,7 +53,7 @@
     <div class="card">
       <img class="hero" src="/assets/invite/kakao-invite.jpg" width="1000" height="1000" alt="">
       <div class="body">
-        <h1 id="send-title">사이드킥 초대장</h1>
+        <h1 id="send-title">크루즈 초대장</h1>
         <p class="status" id="send-status" role="status" aria-live="polite">카카오톡을 여는 중이에요.</p>
         <div id="send-ready">
           <div class="actions">
@@ -77,7 +77,7 @@
   const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const ORIGIN = 'https://sidekickagent.app';
   const IMAGE = { url: ORIGIN + '/assets/invite/kakao-invite.jpg', width: 1000, height: 1000 };
-  const DESCRIPTION = '나만의 AI 직원팀, 사이드킥에 초대해요. 초대 받기를 눌러 함께 시작해요.';
+  const DESCRIPTION = '나만의 AI 직원팀, 크루즈에 초대해요. 초대 받기를 눌러 함께 시작해요.';
   // Kakao's official JavaScript SDK, pinned: the latest version on developers.kakao.com/docs/ko/javascript/download
   // (2.8.3, 2026-09-03) and the SRI value of that exact file (sha384, what the page's 'SRI 해시 복사' gives).
   const KAKAO_SDK = {
@@ -100,7 +100,7 @@
   const name = Array.from(String((params && params.get('n')) || '').replace(/[\u0000-\u001f\u007f]/g, ' ')
     .replace(/\s+/g, ' ').trim()).slice(0, 20).join('').trim();
   const link = ORIGIN + '/i/?c=' + code;
-  const title = name ? name + '님의 사이드킥 초대장' : '사이드킥 초대장';
+  const title = name ? name + '님의 크루즈 초대장' : '크루즈 초대장';
   const template = {
     objectType: 'feed',
     content: {

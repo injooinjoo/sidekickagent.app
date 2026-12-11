@@ -103,7 +103,7 @@ async function loadJob(job) {
         }));
       }
       if (media.ui_type === 'frame_upload') {
-        root.append(element('p', '프로젝트에 저장한 자료를 골라 주세요. 새 자료는 Sidekick 앱에서 올린 뒤 상태를 갱신해 주세요.'));
+        root.append(element('p', '프로젝트에 저장한 자료를 골라 주세요. 새 자료는 크루즈 앱에서 올린 뒤 상태를 갱신해 주세요.'));
         root.append(button('선택한 자료로 견적 확인', async () => {
           await post('/media/jobs/' + media.job_id + '/actions', { workspace_id: data.workspace_id, action: 'frames_done', action_id: 'ma_' + crypto.randomUUID().replaceAll('-', '') }, s);
           await loadJob(job);
@@ -122,7 +122,7 @@ async function boot() {
   generation += 1; activeJob = null;
   for (const key of ['connect', 'card', 'grants']) $(key).hidden = true;
   $('media').replaceChildren(); $('notice').textContent = '';
-  if (!auth.token()) { $('notice').textContent = 'Sidekick 앱과 같은 계정으로 로그인해 주세요.'; return; }
+  if (!auth.token()) { $('notice').textContent = '크루즈 앱과 같은 계정으로 로그인해 주세요.'; return; }
   const s = session();
   try {
     if (id('connect')) {
