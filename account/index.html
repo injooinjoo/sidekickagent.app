@@ -39,6 +39,8 @@
   <link rel="stylesheet" href="/account/account.css" />
   <script src="/maintenance.js" defer></script>
   <script src="/auth.js" defer></script>
+  <script src="/account/ai-disclosure.js" defer></script>
+  <script src="/account/entry.js" defer></script>
   <script src="/account/account.js" defer></script>
   <script src="/living-light.js" defer></script>
 </head>
@@ -70,6 +72,13 @@
     </section>
 
     <div id="account-view" hidden>
+      <section class="account-card" aria-labelledby="existing-work-heading">
+        <h2 id="existing-work-heading">대화</h2>
+        <a class="account-button secondary" href="/work/">기존 대화 이어쓰기</a>
+      </section>
+      <!-- Web entry (issue 8532): an account that has not entered yet sees one entry notice here instead of the cards (/account/entry.js):
+           the invite code, the waiting list, or the AI-processing notice and its consent. -->
+      <section class="account-card" id="entry-card" aria-labelledby="entry-heading" data-entry-keep hidden></section>
       <section class="account-card" aria-labelledby="membership-heading">
         <h2 id="membership-heading">멤버십</h2>
         <dl class="account-rows" id="membership-rows" hidden></dl>
@@ -165,7 +174,7 @@
         <div class="account-next" id="ai-next" hidden></div>
       </section>
 
-      <section class="account-card" aria-labelledby="profile-heading">
+      <section class="account-card" aria-labelledby="profile-heading" data-entry-keep>
         <h2 id="profile-heading">계정</h2>
         <dl class="account-rows" id="profile-rows" hidden></dl>
         <p class="account-status" id="profile-status" aria-live="polite">계정 정보를 불러오고 있어요.</p>
@@ -177,7 +186,7 @@
         </div>
       </section>
 
-      <section class="account-card" aria-labelledby="manage-heading">
+      <section class="account-card" aria-labelledby="manage-heading" data-entry-keep>
         <h2 id="manage-heading">계정 관리</h2>
         <p>계정 삭제는 앱의 내 정보 → 계정에서 요청할 수 있어요.</p>
         <div class="account-actions">

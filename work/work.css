@@ -1,0 +1,68 @@
+.work-shell [hidden] { display: none !important; }
+.work-shell { max-width: 1000px; margin: auto; padding: var(--space-10) var(--space-6) var(--space-12); }
+.work-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.work-heading h1 { font-size: clamp(28px, 4vw, 44px); line-height: 1.2; letter-spacing: -.04em; margin: 0; }
+.work-status { color: var(--muted); margin: var(--space-3) 0 var(--space-5); overflow-wrap: anywhere; }
+.work-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-4); align-items: start; }
+.work-panel { min-width: 0; padding: var(--space-5); border-radius: var(--radius-xl); background: var(--card); }
+.work-panel h2 { margin: 0 0 var(--space-4); font-size: var(--text-lg); overflow-wrap: anywhere; }
+.work-panel label { display: block; margin-bottom: var(--space-2); font-size: var(--text-sm); font-weight: 700; }
+.work-picker select { margin-bottom: var(--space-4); }
+.work-picker select:last-child { margin-bottom: 0; }
+.work-panel select, .work-panel textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--control-h);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--glass-strong);
+  color: var(--ink);
+  font: inherit;
+}
+.work-panel textarea { resize: vertical; }
+.work-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-h);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--ink);
+  color: var(--on-ink);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.work-secondary { background: var(--glass-strong); color: var(--ink); }
+.work-button:disabled, .work-panel select:disabled { opacity: .6; cursor: default; }
+.work-shell :is(a, button, select, textarea):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.work-messages { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-3); }
+.work-message { padding: var(--space-3); border-radius: var(--radius-lg); background: var(--sunken); }
+.work-message[data-role="user"] { background: var(--glass-strong); }
+.work-message strong { display: block; font-size: var(--text-sm); }
+.work-message p { white-space: pre-wrap; overflow-wrap: anywhere; margin: var(--space-1) 0 0; }
+.work-files { display: grid; gap: var(--space-2); list-style: none; padding: 0; margin: var(--space-2) 0 0; }
+.work-file { min-width: 0; overflow-wrap: anywhere; padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.work-file small, .work-file [role="status"] { display: block; color: var(--muted); }
+.work-file-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.work-file-preview { display: block; max-width: 100%; max-height: 32rem; margin-top: var(--space-2); }
+.work-home { grid-column: 1; }
+.work-layout > #work-thread { grid-column: 2; grid-row: 1 / span 2; }
+.work-home h3 { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-sm); }
+.work-home h3:first-of-type { margin-top: 0; }
+.work-home-list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+.work-home-item { width: 100%; padding: var(--space-2); border: 0; border-radius: var(--radius-md); background: var(--sunken);
+  color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.work-home-empty, .work-unsupported { color: var(--muted); font-size: var(--text-sm); }
+.work-unsupported { display: block; margin-top: var(--space-1); }
+.work-composer { margin-top: var(--space-5); }
+.work-composer .work-button { margin-top: var(--space-2); }
+@media (max-width: 640px) {
+  .work-shell { padding: var(--space-6) var(--space-4) var(--space-10); }
+  .work-layout { grid-template-columns: minmax(0, 1fr); }
+  .work-home, .work-layout > #work-thread { grid-column: auto; grid-row: auto; }
+  .work-panel { padding: var(--space-4); }
+}

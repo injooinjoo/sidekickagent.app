@@ -87,3 +87,11 @@ button, input { font: inherit; }
 .policy-free-llm input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ink); }
 .policy-free-llm-text { display: flex; flex-direction: column; gap: 2px; }
 .usage-quota { display: block; width: 100%; height: 6px; margin: 2px 0 8px; accent-color: var(--ink); }
+
+/* Web entry (issue 8532): before the account has entered, only the entry notice, the account card and the deletion notice show. */
+.entry-only > :not([data-entry-keep]) { display: none !important; }
+.entry-disclosure { margin: 12px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.55; }
+.entry-code { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.entry-code label { color: var(--muted); font-size: 14px; }
+.entry-code input { max-width: 240px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+  color: var(--ink); font-size: 17px; letter-spacing: .08em; text-transform: uppercase; }

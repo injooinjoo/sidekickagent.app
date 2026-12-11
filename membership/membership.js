@@ -361,6 +361,7 @@
   // 서버가 거절한 이유를 사람이 할 다음 일로 바꾼다. 상태 숫자나 서버 문구는 화면에
   // 나오지 않는다. "청구되지 않았어요"는 서버가 결제 전에 멈췄다고 알 수 있을 때만
   // 붙인다 — 첫 달 결제(complete)처럼 결과를 모르는 경우(chargeUnknown)에는 쓰지 않는다.
+  const ENTRY_COPY = { beta_access_required: '먼저 내 계정에서 초대 코드를 넣어 입장해 주세요.', beta_access_suspended: '지금은 이 계정으로 사이드킥을 이용할 수 없어요. 내 계정에서 확인해 주세요.', ai_consent_required: '먼저 내 계정에서 AI 처리에 동의해 주세요.' };
   function failureCopy(error, fallback, options) {
     const chargeUnknown = Boolean(options && options.chargeUnknown);
     if (!error) return fallback;
@@ -368,6 +369,8 @@
     if (error.status === 401) return '로그인이 만료됐어요. 다시 로그인한 뒤 이어서 해 주세요.';
     if (error.status === 423) return auth.DELETION_PENDING_COPY;
     const code = String(error.code || error.detail || '');
+    // 입장 전 계정(#8532): 서버의 입장·동의 428 은 이유 한 줄과 내 계정(/account/)으로 가는 길.
+    if (error.status === 428 && ENTRY_COPY[code]) return ENTRY_COPY[code];
     if (code === 'provider_rejected') return '카드사에서 결제를 승인하지 않았어요. 청구되지 않았어요. 다른 카드로 다시 시도해 주세요.';
     if (code === 'billing_key_missing') return '등록된 카드를 찾지 못했어요. 청구되지 않았어요. 카드를 다시 등록해 주세요.';
     if (code === 'test_checkout_not_allowed') return '지금은 테스트 모드라 이 주소에서는 결제할 수 없어요. 청구되지 않았어요.';

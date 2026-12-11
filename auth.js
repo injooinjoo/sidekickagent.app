@@ -71,9 +71,9 @@
   const KOREAN_UNAVAILABLE_COPY = '지금은 준비 중이에요. 다른 방법으로 이어서 해 주세요.';
   // Where a Google/Apple sign-in ends after /login/. A page on this list goes
   // back to its own path; any other page (the landing, a policy page, the 404)
-  // returns to the account page rather than to /membership/: a sign-in started
+  // returns to the web home (/work/) rather than to /membership/: a sign-in started
   // on a page the app opens must not end on the web checkout.
-  const RETURN_PATHS = ['/ai/', '/account/'];
+  const RETURN_PATHS = ['/ai/', '/account/', '/work/'];
   // An external-app login returns to one public request/job identifier, never a token or arbitrary URL.
   function validWebReturnPath(value) {
     if (RETURN_PATHS.includes(value)) return true;
@@ -87,7 +87,8 @@
     } catch (_) { return false; }
   }
 
-  const DEFAULT_RETURN_PATH = '/account/';
+  // The web home is where a website login lands (docs/08 2026-12-10 PENDING 3, owner 2026-12-11).
+  const DEFAULT_RETURN_PATH = '/work/';
   // Where a person lands after pressing 로그아웃 (signOut({ home: true })).
   const HOME_PATH = '/';
   // Per tab (sessionStorage), left by the retired fragment sign-in: where it
@@ -1301,13 +1302,14 @@
   });
 
   async function api(path, options = {}) {
+    const { onResponseHeaders, ...requestOptions } = options;
     const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
     // A call that names its own bearer (the Google/Apple exchange, 로그아웃)
     // keeps it.
     if (session.token && !headers.Authorization) headers.Authorization = `Bearer ${session.token}`;
     let response;
     try {
-      response = await fetch(`${API_ORIGIN}${path}`, { ...options, headers });
+      response = await fetch(`${API_ORIGIN}${path}`, { ...requestOptions, headers });
     } catch (cause) {
       const error = new Error('network_failed');
       error.status = 0;
@@ -1318,6 +1320,7 @@
       error.maintenance = inMaintenance();
       throw error;
     }
+    onResponseHeaders?.(response.headers);
     let data = {};
     try { data = await response.json(); } catch (_) { /* fail with bounded message below */ }
     if (!response.ok) {
@@ -1328,6 +1331,8 @@
       const detail = data ? data.detail : null;
       error.detail = typeof detail === 'string' ? detail : '';
       error.code = detail && typeof detail === 'object' && typeof detail.code === 'string' ? detail.code : error.detail;
+      // The server's own reason (e.g. why entry is held, #8532), passed through as it came.
+      error.reason = detail && typeof detail === 'object' ? detail.reason : undefined;
       error.maintenance = inMaintenance();
       throw error;
     }
@@ -1502,7 +1507,7 @@
     return link;
   }
 
-  // Built on first use: 누가 로그인했는지, 내 계정, AI 연결, 서비스 연결, 로그아웃. It never
+  // Built on first use: 누가 로그인했는지, 내 일(web home), 내 계정, AI 연결, 서비스 연결, 로그아웃. It never
   // links to /membership/ -- the policy pages carry this header too.
   function ensureMenu() {
     let menu = $('account-menu');
@@ -1526,7 +1531,7 @@
     signOutButton.id = 'account-menu-signout';
     signOutButton.textContent = '로그아웃';
     signOutButton.addEventListener('click', () => signOut({ home: true }));
-    menu.append(who, menuLink('/account/', '내 계정'), menuLink('/ai/', 'AI 연결'), menuLink('/connections/', '서비스 연결'), signOutButton);
+    menu.append(who, menuLink('/work/', '내 일'), menuLink('/account/', '내 계정'), menuLink('/ai/', 'AI 연결'), menuLink('/connections/', '서비스 연결'), signOutButton);
     pill.parentElement.append(menu);
     return menu;
   }
@@ -2247,7 +2252,7 @@
   // six doors are the sheet's doors: Kakao and Naver through startKoreanLogin, Google and
   // Apple through startSupabaseLogin (all four come back to this page and finish in
   // receiveWebLogin), the phone code and the email code through the shared door functions.
-  // The end is the website: /account/. (A login the app began never reaches here; it is
+  // The end is the website: the web home, /work/. (A login the app began never reaches here; it is
   // initAppHandoff.)
 
   function setUpLoginPage() {
@@ -2283,7 +2288,7 @@
         webSay('로그인 정보를 확인하고 있어요.');
         await validateSession();
         if (session.token) {
-          webSay('이미 로그인돼 있어요. 계정으로 이동해요.');
+          webSay('이미 로그인돼 있어요. 내 일로 이동해요.');
           window.location.replace(DEFAULT_RETURN_PATH);
           return true;
         }

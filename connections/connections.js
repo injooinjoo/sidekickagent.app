@@ -13,6 +13,7 @@
   // Nothing secret stays here: a key is typed into a password field, taken out of it at submit, and leaves once in a
   // request body. It is never put in an address, in storage, on the screen or in a log.
   const auth = window.SidekickAuth;
+  const { connectionLabels, errorCopy: contractErrorCopy } = window.SidekickClientContracts;
   const $ = (id) => document.getElementById(id);
   const inApp = () => document.documentElement.classList.contains('in-app');
   const ID = /^[A-Za-z0-9._:-]{1,160}$/;
@@ -35,7 +36,6 @@
   ];
   const FREE_API_IDS = FREE_API_SERVICES.map((service) => service.id);
   const METHODS = ['oauth', 'api_key', 'login', 'device_code', 'none'];
-  const STATUSES = ['connected', 'expired', 'error', 'disconnected', 'unavailable'];
   const ACTIONS = ['connect', 'reconnect', 'change_key', 'test', 'disconnect'];
   // Kinds that are always connected on the phone: the person signs in inside the app's own browser.
   const DEVICE_KINDS = ['browser_login'];
@@ -54,7 +54,6 @@
     account: '앱에서 첫 프로젝트를 시작하면 연결할 수 있어요. 한 번 연결하면 모든 프로젝트에서 써요.',
     project: '프로젝트가 생기면 그 프로젝트에 연결할 수 있어요.'
   };
-  const STATUS_COPY = { connected: '연결됨', expired: '만료', error: '오류', disconnected: '연결 안 됨', unavailable: '준비 중' };
   const ACTION_COPY = { connect: '연결', reconnect: '다시 연결', change_key: '키 바꾸기', test: '테스트', disconnect: '해제' };
   const APP_REASON = {
     browser_login: '앱 안의 브라우저에서 직접 로그인해야 해서 앱에서 연결해요.',
@@ -156,15 +155,17 @@
       return await auth.api(path, { ...options, signal: controller.signal, headers: { Authorization: `Bearer ${scope.bearer}` } });
     } finally { clearTimeout(timer); state.requests.delete(controller); }
   }
+  // 입장 전 계정(#8532): 서버의 입장·동의 428 은 일반 오류 대신 이유 한 줄과 내 계정(/account/)으로 가는 길을 말한다.
+  const ENTRY_COPY = { beta_access_required: '먼저 내 계정에서 초대 코드를 넣어 입장해 주세요.', beta_access_suspended: '지금은 이 계정으로 사이드킥을 이용할 수 없어요. 내 계정에서 확인해 주세요.', ai_consent_required: '먼저 내 계정에서 AI 처리에 동의해 주세요.' };
   function failure(error, scope, target = 'page-status') {
     if (!current(scope)) return;
     if (error.status === 401 || error.status === 423) {
       auth.signOut({ server: false, silent: true });
-      boot(); status('signin-status', error.status === 423 ? auth.DELETION_PENDING_COPY : auth.EXPIRED_COPY, true); return;
+      boot(); status('signin-status', error.status === 423 ? auth.DELETION_PENDING_COPY : contractErrorCopy(error), true); return;
     }
     if (error.status === 403) {
       invalidate(); clearCatalog(); state.workspace = '';
-      renderProjects(); status('page-status', '이 프로젝트에 접근할 수 없어요. 다른 프로젝트를 골라 주세요.', true); return;
+      renderProjects(); status('page-status', `${contractErrorCopy(error)} 다른 프로젝트를 골라 주세요.`, true); return;
     }
     // The server's short reason picks the sentence; its own wording never shows.
     const code = String(error.code || error.detail || '');
@@ -174,10 +175,8 @@
           : code === 'AI_ENGINE_CONNECTION_ANSWER_FAILED' ? '연결은 됐지만 AI가 테스트 답변을 하지 못했어요. 계정의 사용 한도를 확인한 뒤 다시 해 주세요.'
             : code === 'MCP_CREDENTIAL_REQUIRED' ? '연결 정보를 입력해 주세요.'
               : ['HERMES_BUSY', 'HERMES_CONNECT_BUSY', 'HERMES_CONNECT_FINISHING'].includes(code) ? '다른 연결을 마무리하는 중이에요. 잠시 뒤 다시 시도해 주세요.'
-                : error.status === 404 ? '찾는 연결이나 프로젝트가 더 이상 없어요. 다시 확인을 눌러 목록을 새로 불러와 주세요.'
-                  : error.status === 409 ? '그사이 연결 상태가 바뀌었어요. 다시 확인해 주세요.'
-                    : error.status === 503 ? '지금은 연결을 준비하고 있어요. 잠시 뒤 다시 시도해 주세요.'
-                      : '연결을 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+                : error.status === 428 && ENTRY_COPY[code] ? ENTRY_COPY[code]
+                : contractErrorCopy(error) || '연결을 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
     status(target, copy, true);
   }
 
@@ -317,7 +316,7 @@
         id, kind, serviceId, source: 'integrations',
         name: kind === 'ai_engine' ? providerName(serviceId, { label: row.name }) : serviceName(row.name),
         method: METHODS.includes(row.method) ? row.method : 'none',
-        status: STATUSES.includes(row.status) ? row.status : 'disconnected',
+        status: Object.hasOwn(connectionLabels, row.status) ? row.status : 'disconnected',
         keyHint: hintOf(row.key_hint), accountLabel: text(row.account_label, 120),
         webManageable, connect: webManageable ? connectPlan(kind, serviceId, row.connect) : null,
         notFree: row.uses_own_account_credits_free === false,
@@ -541,7 +540,7 @@
     const head = node('div', '', 'service-card-head');
     head.append(node('h3', item.name));
     if (item.info) head.append(node('span', '앱에서 연결', 'service-state app-only'));
-    else head.append(node('span', STATUS_COPY[item.status], `service-state${item.status === 'connected' ? ' connected' : ['expired', 'error'].includes(item.status) ? ' attention' : ''}`));
+    else head.append(node('span', connectionLabels[item.status], `service-state${item.status === 'connected' ? ' connected' : ['expired', 'error'].includes(item.status) ? ' attention' : ''}`));
     card.append(head);
     if (item.accountLabel) card.append(node('p', item.accountLabel));
     if (item.keyHint) card.append(node('p', `키 끝자리 ${item.keyHint}`));
