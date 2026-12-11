@@ -186,8 +186,9 @@
     catalog: [],
     connections: [],
     // The engine choice (D79 POLISH): 'sidekick' runs on Sidekick AI while the connection stays saved, from
-    // /workspaces/ai-engine-targets' `ai_engine` and PUT /ai-engine-connections/active. null otherwise: the list then
-    // picks by whether an AI is connected, as before.
+    // /workspaces/ai-engine-targets' `ai_engine` and PUT /ai-engine-connections/active; with `provider`, that one AI
+    // service runs on Sidekick credits (owner 2026-10-27). null otherwise: the list then picks by whether an AI is
+    // connected, as before.
     engineChoice: null,
     // The one connection being made in the panel: its provider, method and,
     // for an account login, the flow the server started.
@@ -408,15 +409,33 @@
       const methods = methodsOf(row);
       if (!methods.length) return;
       seen.add(row.id);
-      providers.push({ id: row.id, name: providerName(row.id, row), featured: row.featured === true, endpointRequired, methods });
+      providers.push({ id: row.id, name: providerName(row.id, row), featured: row.featured === true, endpointRequired, methods,
+        accountLogin: offersAccountLogin(row) });
     });
     return providers;
   }
 
+  // Whether the server's catalog row offers an account login at all, read before the page the app opens drops the logins
+  // it does not run (methodsOf): a connection made by a login the server no longer offers needs reconnecting.
+  function offersAccountLogin(row) {
+    const kinds = Array.isArray(row.methods) ? row.methods.map((method) => method && method.kind) : [];
+    const declared = Array.isArray(row.auth_methods) ? row.auth_methods : [];
+    return kinds.includes('account') || declared.includes('oauth');
+  }
+
   // The account's connections only. An employee's own AI (agent_id) belongs to one project's employee and is managed in
   // the app; the list here is the AI every project runs on.
+  //
+  // A connection saved in a way the server no longer offers (owner 2026-10-14) needs reconnecting even while the server
+  // lists it `connected`: the server runs no new work on it (ai_engine_binding.binding_kind_retired), and the app reads it
+  // the same way (aiEngineConnectionRetired, #8581). That is an account login of a service whose catalog row offers none,
+  // or a Claude setup token, which no catalog offers. A service the catalog does not describe keeps the server's status.
   function sanitizeConnections(value) {
     if (!Array.isArray(value)) return [];
+    const catalog = state.catalog || [];
+    const retired = (row) => row.auth_method === 'setup_token'
+      || (['oauth', 'account', 'redirect_pkce', 'device_code', 'subscription'].includes(row.auth_method)
+        && catalog.some((provider) => provider.id === row.provider && provider.accountLogin === false));
     const seen = new Set();
     const connections = [];
     value.forEach((row) => {
@@ -430,7 +449,7 @@
         provider,
         method: CONNECTION_METHODS[row.auth_method] || '연결',
         kind: row.auth_method === 'oauth' || row.auth_method === 'cloud' ? row.auth_method : 'credential',
-        connected: row.status === 'connected' && row.readiness === 'ready'
+        connected: row.status === 'connected' && row.readiness === 'ready' && !retired(row)
       });
     });
     return connections;
@@ -438,8 +457,11 @@
 
   function sanitizeEngineChoice(value) {
     if (!value || typeof value !== 'object') return null;
-    // A provider's model that was run on Sidekick credits (named by `provider`) is Sidekick running, as plain Sidekick is.
-    if (value.engine === 'sidekick') return { engine: 'sidekick', connectionId: '' };
+    // A provider's model run on Sidekick credits (named by `provider`) is Sidekick running, and that service is in use.
+    if (value.engine === 'sidekick') {
+      const provider = String(value.provider || '');
+      return { engine: 'sidekick', connectionId: '', provider: PROVIDER_ID.test(provider) ? provider : '' };
+    }
     if (value.engine !== 'connected') return null;
     const id = String(value.connection_id || '');
     return { engine: 'connected', connectionId: SAFE_ID.test(id) ? id : '' };
@@ -803,11 +825,19 @@
       .map((entry) => entry.provider);
   }
 
+  // The AI service running on Sidekick credits (owner 2026-10-27), when the server says one and its catalog lists it:
+  // that service's row is the one in use, not Sidekick AI's (the app's aiEngineListSections, #8581). '' otherwise.
+  function creditsProvider() {
+    const choice = state.engineChoice;
+    const id = choice && choice.engine === 'sidekick' ? choice.provider : '';
+    return id && state.catalog.some((provider) => provider.id === id) ? id : '';
+  }
+
   // Sidekick runs while no AI of the person's is connected, or while they chose it (D79 POLISH: the connection stays). A
   // connection that was lost is not Sidekick being chosen: while it stands in for the person's AI (lostConnection), the
-  // Sidekick row is not marked.
+  // Sidekick row is not marked. Nor is it while one service runs on Sidekick credits: that service's row is.
   function sidekickInUse() {
-    if (state.engineChoice && state.engineChoice.engine === 'sidekick') return true;
+    if (state.engineChoice && state.engineChoice.engine === 'sidekick') return !creditsProvider();
     return !state.connections.some((connection) => connection.connected) && !lostConnection();
   }
 
@@ -824,7 +854,7 @@
   // the person's own working connection first -- their most recently made or changed working connection, which is the
   // first connected row (the server lists them newest first, the order it picks by).
   function activeConnection() {
-    if (sidekickInUse()) return null;
+    if ((state.engineChoice && state.engineChoice.engine === 'sidekick') || sidekickInUse()) return null;
     const choice = state.engineChoice;
     const working = state.connections.filter((connection) => connection.connected);
     return (choice && choice.connectionId && working.find((connection) => connection.id === choice.connectionId)) || working[0] || null;
@@ -925,6 +955,33 @@
     ]);
   }
 
+  // What a service's row says while it runs on Sidekick credits; the same words as the app's AI list.
+  const CREDITS_IN_USE = '사이드킥 크레딧 · 사용 중';
+
+  // A connection's row while its service runs on Sidekick credits: it says so and is marked, and pressing its circle
+  // still runs the service on this connection instead (as the app's row stays selectable).
+  function markOnCredits(card, connection) {
+    const label = card.querySelector('.provider-method');
+    label.className = 'provider-method';
+    label.replaceChildren(document.createTextNode(CREDITS_IN_USE));
+    const use = card.querySelector('.provider-use');
+    use.className = 'provider-use is-on';
+    use.setAttribute('aria-pressed', 'true');
+    use.disabled = !connection.connected;
+    return card;
+  }
+
+  // The service running on Sidekick credits when the person has no connection of it: its own row, marked, with nothing
+  // to disconnect.
+  function creditsRow(id) {
+    const name = connectionProviderName(id);
+    return el('li', { className: 'provider-card', 'data-provider': id, 'data-credits': 'true', tabindex: '-1' }, [
+      el('div', { className: 'provider-head' }, [providerLogo(id), el('strong', { text: name })]),
+      el('span', { className: 'provider-method', text: CREDITS_IN_USE }),
+      useButton(name, true, true, () => {})
+    ]);
+  }
+
   function renderSidekickRow() {
     const inUse = sidekickInUse();
     const select = $('sidekick-ai-select');
@@ -941,7 +998,10 @@
   function renderProviders() {
     renderSidekickRow();
     const running = activeConnection();
-    const rows = state.connections.map((connection) => connectionRow(connection, running));
+    const credits = creditsProvider();
+    const rows = state.connections.map((connection) => (connection.provider === credits
+      ? markOnCredits(connectionRow(connection, running), connection) : connectionRow(connection, running)));
+    if (credits && !state.connections.some((connection) => connection.provider === credits)) rows.unshift(creditsRow(credits));
     keepPanelFocus(() => {
       $('provider-list').replaceChildren($('sidekick-ai-card'), ...rows);
       renderPicker();

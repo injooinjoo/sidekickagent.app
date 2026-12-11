@@ -697,7 +697,7 @@
       data.server ? serverBlock(data.server, total) : null,
       data.providers.length ? providersBlock(data.providers, data.policy) : null,
       data.own ? usageBlock('내 계정으로 처리', [['처리한 작업', `${number(data.own.count)}건`]],
-        '내 계정으로 처리한 작업은 사이드킥 사용량이 들지 않아요.') : null,
+        '내 계정으로 처리한 작업은 크루즈 사용량이 들지 않아요.') : null,
       data.purchases ? usageBlock('구매·환불 내역', [['구매', `${number(data.purchases.count)}건`],
         ['환불', `${number(data.purchases.refunds)}건`]]) : null
     ];
@@ -1023,7 +1023,7 @@
     if (connection.model) rows.push(['모델', connection.model]);
     rows.push(['상태', connection.connected ? '연결됨' : '다시 연결 필요']);
     const owner = accountName(state.account);
-    if (owner) rows.push(['사이드킥 계정', owner]);
+    if (owner) rows.push(['크루즈 계정', owner]);
     fill($('ai-rows'), rows.map(([label, value]) => el('div', {}, [el('dt', { text: label }), el('dd', { text: value })])));
     $('ai-rows').hidden = false;
     setStatus('ai-status', connection.connected ? '' : '새 업무만 잠시 멈춰요. AI 연결 관리에서 같은 AI를 다시 연결해 주세요.', false);

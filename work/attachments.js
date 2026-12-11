@@ -1,8 +1,8 @@
 const STORAGE_ORIGIN = 'https://wdjlokfsehsnvcipkods.supabase.co';
 const SIGNED_PATH = '/storage/v1/object/sign/';
 const ATTACHMENT_ID = /^att_(?:[a-f0-9]{32}|[a-f0-9]{64})$/i;
+// 404(지워진 결과물)는 여기 두지 않는다: 앱과 같은 공통 오류 표(errors.json → errorCopy)의 문구를 쓴다(#8573).
 const ATTACHMENT_STATUS_COPY = {
-  404: '이 결과물은 지워졌어요.',
   409: '아직 저장하고 있어요. 잠시 뒤 다시 눌러 주세요.',
   503: '지금은 파일을 열 수 없어요. 잠시 후 다시 시도해 주세요.',
 };
@@ -119,6 +119,11 @@ function signedAttachment(response, download) {
   return { url: url.href, expires };
 }
 
+/** 결과 파일을 열거나 내려받지 못했을 때의 한 줄. 화면 고유 문구 → 연결 끊김 → 공통 오류 표 순서. */
+export function attachmentErrorCopy(error, { fallback, errorCopy, networkCopy = '' }) {
+  return ATTACHMENT_STATUS_COPY[error?.status] || (error?.network && networkCopy) || errorCopy(error, fallback);
+}
+
 export function attachmentView({ document, window, scope, current, sign, errorCopy, failed, networkCopy, deletionCopy }) {
   let active = null;
 
@@ -225,8 +230,7 @@ export function attachmentView({ document, window, scope, current, sign, errorCo
         if (error?.status === 401 || error?.status === 423) {
           failed(error, error.status === 423 ? deletionCopy || fallback : fallback);
         } else {
-          const contextual = ATTACHMENT_STATUS_COPY[error?.status] || (error?.network && networkCopy);
-          status.textContent = contextual || errorCopy(error, fallback);
+          status.textContent = attachmentErrorCopy(error, { fallback, errorCopy, networkCopy });
         }
       }
     }

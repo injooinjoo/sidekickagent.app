@@ -10,7 +10,7 @@ export const THREAD_PAGE_SIZE = 20;
 // The account's own Sidekick is the workspace whose server id starts with acctsk_ (account_sidekick.py). Ordinary
 // projects have kind 'personal' too and a name is the person's own words, so neither of those decides it.
 const ACCOUNT_SIDEKICK_PREFIX = 'acctsk_';
-const SIDEKICK_TITLE = '나의 사이드킥';
+const SIDEKICK_TITLE = '나의 크루즈';
 
 export function projectsForAccount(payload) {
   if (!Array.isArray(payload?.workspaces)) throw new Error('invalid_project_list');

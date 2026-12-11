@@ -35,8 +35,8 @@
       window.gtag('js', new Date());
       window.gtag('config', ads.gaId, { send_page_view: false, client_id: data.client, client_storage: 'none',
         allow_google_signals: false, allow_ad_personalization_signals: false, page_location: pageLocation,
-        page_referrer: pageReferrer, page_title: 'Sidekick' });
-      window.gtag('event', 'page_view', { send_to: ads.gaId, page_location: pageLocation, page_referrer: pageReferrer, page_title: 'Sidekick', ...labels });
+        page_referrer: pageReferrer, page_title: 'crws' });
+      window.gtag('event', 'page_view', { send_to: ads.gaId, page_location: pageLocation, page_referrer: pageReferrer, page_title: 'crws', ...labels });
       vendor('https://www.googletagmanager.com/gtag/js?id=' + ads.gaId);
     }
     if (meta) {

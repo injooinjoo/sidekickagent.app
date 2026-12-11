@@ -17,7 +17,7 @@ export function consentModel(request) {
     title: `${name}에서 시작한 연결 요청`,
     returnLine: request.redirect_host ? `허용하면 ${request.redirect_host}(으)로 돌아가요.` : '',
     warning: `방금 ${name}에서 직접 연결을 누른 경우에만 허용하세요. 다른 사람이 보낸 링크라면 '연결하지 않기'를 눌러 주세요.`,
-    confirmLabel: `내가 방금 ${name}에서 사이드킥 연결을 시작했어요`,
+    confirmLabel: `내가 방금 ${name}에서 크루즈 연결을 시작했어요`,
     scopeLines: Object.freeze(scopes.map((scope) => SCOPE_LABELS[scope] || scope)),
     needsSecondStep: scopes.includes(SECOND_STEP_SCOPE),
     secondStepText: `이 앱은 ${SCOPE_LABELS[SECOND_STEP_SCOPE]} 권한도 요청했어요. 이 권한까지 허용할까요?`,
