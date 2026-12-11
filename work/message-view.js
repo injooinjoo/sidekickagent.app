@@ -1,14 +1,19 @@
 // How one stored conversation message reads on the web: who said it, its words, and -- for what the web cannot draw
-// yet (an app card, a made-space screen, a confirmation request) -- one reason line. Text only; the caller sets it
+// yet (an app card, a made-space screen, a confirmation request the web cannot decide) -- one reason line. Text only; the caller sets it
 // with textContent, so nothing in a message becomes markup or a link.
 const ACTOR_LABELS = { user: '나', system: '안내', result: '결과' };
 const APP_CARDS = ['a2ui', 'spaceOpen', 'meetingOpen', 'connectOffer', 'routineEdit', 'routineStepStopped'];
 export const UNSUPPORTED_COPY = '웹에서는 아직 볼 수 없어요.';
 
 const text = (value) => (typeof value === 'string' && value.trim()) || '';
+// A pending result the web decides itself (approval-decision.js): it has an approval id and is not a memory card.
+const WEB_DECIDES = (message) => typeof message.approvalId === 'string' && /^approval_[a-z0-9_-]{1,120}$/i.test(message.approvalId) &&
+  message.memoryHoldApproval !== true;
 
 function unsupportedReason(message) {
-  if (message.s === 'result' && message.status === 'pending') return '확인 요청은 아직 앱에서만 답할 수 있어요.';
+  if (message.s === 'result' && message.status === 'pending' && !WEB_DECIDES(message)) {
+    return '확인 요청은 아직 앱에서만 답할 수 있어요.';
+  }
   if (APP_CARDS.some((field) => message[field])) return '앱 화면으로 만든 카드예요.';
   return '';
 }

@@ -8,8 +8,10 @@
   // amount GET /membership/toss/config → plans charges (monthly won incl. VAT) —
   // so the two pages cannot disagree. Without an answer a row keeps its "멤버십에서
   // 확인" slot. A row's plan is the one its link hands /membership/ (?plan=…).
-  const CATALOG_URL = 'https://api.sidekickagent.app/membership/catalog/public';
-  const CONFIG_URL = 'https://api.sidekickagent.app/membership/toss/config';
+  // The API host is /auth.js's API_ORIGIN, the site's one setting (#8699); the home page loads it first.
+  const API_ORIGIN = (globalThis.SidekickAuth && globalThis.SidekickAuth.API_ORIGIN) || 'https://api.sidekickagent.app';
+  const CATALOG_URL = API_ORIGIN + '/membership/catalog/public';
+  const CONFIG_URL = API_ORIGIN + '/membership/toss/config';
   const PRICE_NOTE = '월 · 부가세 포함';
 
   function positiveWon(value) {

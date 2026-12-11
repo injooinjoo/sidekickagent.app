@@ -41,6 +41,9 @@
   // handed over in the URL fragment (#access_token=, Supabase's implicit flow)
   // is never taken: anyone can put their own session in a link (login CSRF), so
   // a page only takes it out of the address bar (discardSessionFragment).
+  // The site's one API setting (#8699): every page calls the API here, and /landing-prices.js reads it from
+  // SidekickAuth. Both api.sidekickagent.app and api.crws.ai serve the same API; switching to api.crws.ai is this
+  // line plus each page's CSP connect-src, after api.crws.ai's DNS and certificate are active.
   const API_ORIGIN = 'https://api.sidekickagent.app';
   // Every fetch below goes out through /maintenance.js when the page loads it:
   // a read that meets a release's maintenance window waits and is sent again, a
