@@ -1,0 +1,85 @@
+// The cards a conversation message carries besides its words (#8786), drawn the app's way on the web:
+//
+//   toolCards(flow)                    a turn's tool calls (message s='progress', flow progress_flow.v1) as
+//                                      [{ key, service, state, label }] — apps/mobile/app/data/toolActivityCards.js
+//   messageCards({ document, window, onReply })
+//                                      → (message) => { nodes: Element[], drawn } (drawn: a card stands for the message)
+//       progress  one ToolActivityCard pill per tool call: the service's mark, its name, what it did, ✓ when done
+//       a2ui      the A2UI card itself (a2ui/render.js, the app's shared contract). A choice is answered the way the
+//                 app answers it — as the person's own reply — by onReply(label), which puts it in the composer.
+//
+// Every string from the payload stays text (textContent or render.js, which never makes markup from a payload).
+import { APPROVAL, CARDS } from '../studio/contracts.js';
+
+const SERVICE_ID = /^[a-z][a-z0-9_]{1,39}$/;
+const STATES = new Set(['pending', 'running', 'completed', 'failed']);
+const STATE_WORDS = { pending: '대기', running: '진행 중', completed: '완료', failed: '실패' };
+// The app's built-in tools (toolActivityCards.js BUILTIN_GROUPS): a step with a call but no service of its own.
+const BUILTIN = {
+  searching: '웹 검색', web_browse: '웹 검색', file_reading: '파일', writing: '파일', coding: '명령 실행',
+  image_generation: '만들기 도구', video_generation: '만들기 도구', audio_processing: '만들기 도구',
+};
+const text = (value, max = 80) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : '');
+
+function serviceName(step, tool) {
+  const id = text(tool?.service?.id, 40);
+  if (SERVICE_ID.test(id)) {
+    return text(tool.service.name, 40) || id.split('_').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+  }
+  return text(tool?.call) ? BUILTIN[step?.activity] || '' : '';
+}
+
+export function toolCards(flow) {
+  const steps = Array.isArray(flow?.steps) ? flow.steps : [];
+  const cards = [];
+  steps.forEach((step, index) => {
+    const tool = step?.tool_card;
+    const service = serviceName(step, tool);
+    const raw = text(step?.state, 20);
+    const state = raw === 'queued' ? 'pending' : raw;
+    if (!service || !STATES.has(state)) return;
+    cards.push({ key: text(tool.call) || `${service}-${index}`, service, state, label: text(step?.user_label) || STATE_WORDS[state] });
+  });
+  return cards;
+}
+
+export function messageCards({ document, window, onReply }) {
+  const createRenderer = window.SidekickA2ui?.createRenderer;
+  let renderer = null;
+
+  function tools(message) {
+    const cards = toolCards(message.flow);
+    if (!cards.length) return [];
+    const list = Object.assign(document.createElement('ul'), { className: 'work-tools' });
+    list.setAttribute('aria-label', '도구 사용');
+    for (const card of cards) {
+      const item = Object.assign(document.createElement('li'), { className: 'work-tool' });
+      item.dataset.state = card.state;
+      const mark = Object.assign(document.createElement('span'), { className: 'work-tool-mark', textContent: card.service.charAt(0) });
+      mark.setAttribute('aria-hidden', 'true');
+      const words = card.state === 'completed' || card.label === STATE_WORDS[card.state]
+        ? `${card.service} ${card.label}` : `${card.service} ${card.label} · ${STATE_WORDS[card.state]}`;
+      item.append(mark, Object.assign(document.createElement('span'), { textContent: words }));
+      list.append(item);
+    }
+    return [list];
+  }
+
+  function a2ui(message) {
+    // Only a surface of the catalogs the web renderer reads; anything else keeps the "open it in the app" line.
+    const surface = message.a2ui?.createSurface;
+    const catalogs = [window.SidekickA2ui?.RESULTS_CATALOG_ID, window.SidekickA2ui?.SERVER_CATALOG_ID];
+    if (!createRenderer || !surface || typeof surface !== 'object' || !catalogs.includes(surface.catalogId)) return [];
+    renderer ||= createRenderer({ cards: CARDS, approval: APPROVAL });
+    return [renderer.render(message, {
+      document,
+      onAction: (intent) => { if (intent?.kind === 'reply' && text(intent.label)) onReply(text(intent.label, 200)); },
+    })];
+  }
+
+  // The cards of one message, and whether one was drawn (so the "the web cannot draw this" line is not needed).
+  return (message) => {
+    const nodes = message.s === 'progress' ? tools(message) : a2ui(message);
+    return { nodes, drawn: nodes.length > 0 };
+  };
+}

@@ -1,0 +1,263 @@
+// The signed-in web as one shell (#8786, stage 1, as the owner approved the mockup 12-12): a left list like the app's
+// left project menu and the conversation in the middle. work.js still owns sign-in, the projects, the conversations and
+// the open thread; its two pickers (#work-projects, #work-threads) stay the one source of what is chosen. This module
+// only follows them:
+//   - the site header gives way: the wordmark and the search (SearchField) stand at the top of the list, and the head
+//     of the middle is the app's — the title pill (the employee's face, name · role) with ↻ and ⋯ (내 계정 · 도움말);
+//   - it draws the list from the pickers' options (projects as the app's menu orders them, then the project's 팀 and
+//     작업과 대화 — shell-model.js) and chooses by setting a picker and sending 'change', so every check work.js makes
+//     on a choice still runs;
+//   - the team rows carry what the app's rows carry: the character (GET /employees/states, the app's one read of every
+//     employee's state and chosen look; else the app's roster assignment), the status line (the app's rule, from that
+//     state and the conversation's activity_summary / needs_owner in GET /threads) and a dot when it waits for the owner;
+//   - names come from the team panel's roster read (GET /workspaces/{project}/employees), told by home-panels.js;
+//   - in the conversation, an employee's first card of a run shows the face and name, the rest only their words;
+//   - on a narrow window the list is a menu that slides in from the left, the way the app's menu does.
+// Faces and sizes are the design system's (docs/design-system) — shell.css.
+import { THREAD_EVENT } from './work.js';
+import {
+  ROSTER_EVENT, THREADS_LABEL, characterImage, charactersFor, conversationSections, employeeLine, leadOf, rosterFrom,
+  statesFrom, statesPath, threadLine,
+} from './shell-model.js';
+import { brand, face, icon, listRow, moreMenu, sectionGroup } from './shell-parts.js';
+import { mountSky } from './sky-backdrop.js';
+
+const NARROW = '(max-width: 860px)';
+
+export function mountShell({ document, window, auth }) {
+  const main = document.querySelector('main.work-shell');
+  const layout = document.getElementById('work-layout');
+  const picker = document.querySelector('#work-layout > .work-picker');
+  const projects = document.getElementById('work-projects');
+  const threads = document.getElementById('work-threads');
+  const heading = document.querySelector('.work-heading');
+  const messages = document.getElementById('work-messages');
+  if (!main || !layout || !picker || !projects || !threads || !heading || !messages || !auth) return null;
+
+  const list = Object.assign(document.createElement('nav'), { id: 'work-sidebar', className: 'work-sidebar' });
+  list.setAttribute('aria-label', '목록');
+  // The list is the way to choose; the pickers stay out of the tab order.
+  projects.tabIndex = -1;
+  threads.tabIndex = -1;
+  const search = Object.assign(document.createElement('label'), { className: 'work-sidebar-search' });
+  const field = Object.assign(document.createElement('input'), { type: 'search', placeholder: '대화 검색', autocomplete: 'off' });
+  field.setAttribute('aria-label', '대화 검색');
+  search.append(icon(document, 'search'), field);
+  picker.append(brand(document), search, list);
+  // The app's composer asks the same question (Composer: '무슨 일을 맡길까요?').
+  const message = document.getElementById('work-message');
+  if (message && !message.placeholder) message.placeholder = '무슨 일을 맡길까요?';
+  const delegate = document.getElementById('work-delegate-message');
+  if (delegate && !delegate.placeholder) delegate.placeholder = '팀장에게 맡길 일을 적어 주세요';
+  // The send button keeps its words (work.js rewrites them: 보내기 · 보내는 중 · 다시 보내기) for a screen reader;
+  // the app's arrow stands over it, beside it in the composer, so a rewrite never drops it.
+  const send = document.getElementById('work-send');
+  if (send) {
+    const arrow = icon(document, 'send');
+    arrow.classList.add('work-send-icon');
+    send.after(arrow);
+  }
+  // The list leaves the conversation's column and stands beside everything else on the page.
+  main.prepend(picker);
+
+  // The head of the middle: ☰ (narrow) · title pill · ↻ · ⋯. The page's own h1 stays for a screen reader.
+  const toggle = Object.assign(document.createElement('button'), { type: 'button', id: 'work-menu', className: 'work-menu-button work-circle' });
+  toggle.setAttribute('aria-label', '목록');
+  toggle.setAttribute('aria-controls', list.id);
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.append(icon(document, 'menu'));
+  const title = Object.assign(document.createElement('p'), { className: 'work-title-pill' });
+  const refresh = document.getElementById('work-refresh');
+  refresh?.classList.add('work-circle');
+  refresh?.append(icon(document, 'refresh'));
+  heading.prepend(toggle, title);
+  heading.append(moreMenu(document));
+  const scrim = Object.assign(document.createElement('button'), { type: 'button', className: 'work-scrim', tabIndex: -1 });
+  scrim.setAttribute('aria-label', '목록 닫기');
+  main.append(scrim);
+  main.dataset.shell = '';
+  document.body.dataset.shell = '';
+  // The app's window sky behind the shell (decision 35), with its weather from our /sky/now.
+  const sky = mountSky({ document, window, api: (path) => auth.api(path, { cache: 'no-store' }) });
+
+  const state = { openThread: '', roster: { key: '', employees: [] }, states: { key: '', map: new Map() }, faces: new Map() };
+  const narrow = () => window.matchMedia(NARROW).matches;
+
+  function setMenu(open) {
+    main.toggleAttribute('data-menu-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) (list.querySelector('[aria-current="true"]') || list.querySelector('button'))?.focus();
+  }
+
+  function choose(select, value) {
+    if (narrow()) {
+      setMenu(false);
+      toggle.focus();
+    }
+    if (select.value === value && (select !== threads || value === state.openThread)) return;
+    select.value = value;
+    select.dispatchEvent(new window.Event('change'));
+  }
+
+  const optionRows = (parent) => [...parent.children].filter((node) => node.tagName === 'OPTION' && node.value)
+    .map((node) => ({ id: node.value, title: node.textContent, agent: node.dataset.agent || '',
+      needsOwner: node.dataset.needsOwner === 'true', activityKind: node.dataset.activityKind || '', activity: node.dataset.activity || '' }));
+
+  const roster = () => (state.roster.key === rosterKey() ? state.roster.employees : []);
+  const states = () => (state.states.key === rosterKey() ? state.states.map : new Map());
+
+  // A redrawn list has new words on the sky: colour them for the sky behind them now.
+  function draw() {
+    drawList();
+    sky.redraw();
+  }
+  function drawList() {
+    picker.hidden = layout.hidden;
+    main.toggleAttribute('data-shell-list', !layout.hidden);
+    const projectGroups = [{ label: '', rows: optionRows(projects) },
+      ...[...projects.querySelectorAll('optgroup')].map((node) => {
+        const rows = optionRows(node);
+        // 나의 크루즈 needs no heading: the row's own name says it (the app's menu does the same).
+        return { rows, label: rows.every((project) => project.id.startsWith('acctsk_')) ? '' : node.label };
+      })]
+      .filter((entry) => entry.rows.length);
+    const sections = projectGroups.map(({ label, rows }) => sectionGroup(document, label, rows.map((project) =>
+      listRow(document, { id: project.id, title: project.title, current: project.id === projects.value }, () => choose(projects, project.id)))));
+    const staff = roster();
+    state.faces = charactersFor(staff, states());
+    if (projects.value) {
+      const threadRows = optionRows(threads);
+      const byId = new Map(threadRows.map((row) => [row.id, row]));
+      const lead = leadOf(staff);
+      const pick = (row) => () => choose(threads, row.id);
+      const sectionsOf = conversationSections(threadRows, staff);
+      const team = sectionsOf.find((section) => section.key === 'team');
+      const others = sectionsOf.find((section) => section.key === 'threads');
+      if (team) {
+        sections.push(sectionGroup(document, team.label, team.rows.map((row) => {
+          const employee = staff.find((person) => person.id === row.agent);
+          const thread = byId.get(row.id);
+          const line = employee ? employeeLine(employee, { state: states().get(employee.id)?.state, thread, lead: employee === lead })
+            : { text: row.detail || '' };
+          return listRow(document, { id: row.id, title: row.title, detail: line.text, tone: line.tone, dot: thread?.needsOwner,
+            face: characterImage(state.faces.get(row.agent)), current: row.id === state.openThread }, pick(row));
+        })));
+      }
+      // 오늘 (the project's home) leads the work and conversations, so the home is always one row away.
+      const home = listRow(document, { id: '', title: '오늘', current: !state.openThread }, () => choose(threads, ''));
+      sections.push(sectionGroup(document, THREADS_LABEL, [home, ...(others?.rows || []).map((row) => {
+        const line = threadLine(byId.get(row.id));
+        return listRow(document, { id: row.id, title: row.title, detail: line?.text, tone: line?.tone,
+          current: row.id === state.openThread }, pick(row));
+      })]));
+    }
+    list.replaceChildren(...sections);
+    filterRows();
+    drawTitle();
+    dressMessages();
+  }
+
+  // The head's title pill: the open conversation's employee (face, name · role), else its title; 오늘 on the home.
+  function drawTitle() {
+    const open = optionRows(threads).find((row) => row.id === state.openThread);
+    const staff = roster();
+    const employee = open?.agent ? staff.find((person) => person.id === open.agent) : null;
+    const parts = [];
+    if (employee) parts.push(face(document, characterImage(state.faces.get(employee.id)), 28));
+    parts.push(Object.assign(document.createElement('span'), { className: 'work-title-name',
+      textContent: employee?.name || (state.openThread ? open?.title || '대화' : '오늘') }));
+    if (employee) {
+      parts.push(Object.assign(document.createElement('span'), { className: 'work-title-role',
+        textContent: `· ${employee === leadOf(staff) ? '팀장' : employee.role || '직원'}` }));
+    }
+    title.replaceChildren(...parts);
+  }
+
+  // An employee's run of cards shows the face and name once, on the first (README decision 34), as the app does.
+  function dressMessages() {
+    const staff = roster();
+    let previous = '';
+    for (const row of messages.children) {
+      const author = row.querySelector(':scope > strong');
+      const plain = row.classList.contains('work-message') && !row.dataset.role && !row.dataset.kind && author;
+      const name = plain ? author.textContent : '';
+      // The turn's tool and result cards stand inside the employee's run; my words or a note end it.
+      if (row.dataset.kind === 'progress' || row.dataset.kind === 'result') continue;
+      const follow = Boolean(name) && name === previous;
+      row.toggleAttribute('data-follow', follow);
+      if (follow) author.querySelector('.work-face')?.remove();
+      else if (plain && !author.querySelector('.work-face')) {
+        const employee = staff.find((person) => person.name === name);
+        if (employee) author.prepend(face(document, characterImage(state.faces.get(employee.id)), 24));
+      }
+      previous = name;
+    }
+  }
+
+  // The search narrows rows by name; a group with no row left hides its heading too.
+  function filterRows() {
+    const words = field.value.trim().toLowerCase();
+    for (const section of list.querySelectorAll('section')) {
+      let shown = 0;
+      for (const item of section.querySelectorAll('li')) {
+        const hit = !words || item.textContent.toLowerCase().includes(words);
+        item.hidden = !hit;
+        shown += hit ? 1 : 0;
+      }
+      section.hidden = !shown;
+    }
+  }
+  field.addEventListener('input', filterRows);
+
+  function rosterKey() {
+    return `${auth.user()?.id || ''}\n${projects.value || ''}\n${auth.token() || ''}`;
+  }
+
+  // Every employee's state and chosen look, once per project (the app's office reads the same).
+  async function readStates(scope) {
+    const key = `${scope.userId}\n${scope.projectId}\n${scope.token}`;
+    if (state.states.key === key) return;
+    try {
+      const body = await auth.api(statesPath(scope), { cache: 'no-store',
+        headers: { Authorization: `Bearer ${scope.token}` } });
+      if (key !== rosterKey()) return;
+      state.states = { key, map: statesFrom(body) };
+      draw();
+    } catch {
+      // Without states the list still names everyone; faces fall back to the roster assignment.
+    }
+  }
+
+  document.addEventListener(THREAD_EVENT, ({ detail }) => {
+    state.openThread = detail.thread?.id || '';
+    layout.dataset.view = state.openThread ? 'thread' : 'home';
+    draw();
+  });
+  document.addEventListener(ROSTER_EVENT, ({ detail }) => {
+    const { scope, body } = detail || {};
+    if (!scope || `${scope.userId}\n${scope.projectId}\n${scope.token}` !== rosterKey()) return;
+    state.roster = { key: rosterKey(), employees: rosterFrom(body, scope.projectId) };
+    draw();
+    readStates(scope);
+  });
+  const watch = new window.MutationObserver(draw);
+  watch.observe(projects, { childList: true, subtree: true });
+  watch.observe(threads, { childList: true, subtree: true });
+  watch.observe(layout, { attributes: true, attributeFilter: ['hidden'] });
+  new window.MutationObserver(dressMessages).observe(messages, { childList: true });
+  toggle.addEventListener('click', () => setMenu(!main.hasAttribute('data-menu-open')));
+  scrim.addEventListener('click', () => { setMenu(false); toggle.focus(); });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && main.hasAttribute('data-menu-open')) {
+      setMenu(false);
+      toggle.focus();
+    }
+  });
+  layout.dataset.view = 'home';
+  draw();
+  return { list, toggle, draw, sky };
+}
+
+if (typeof window !== 'undefined' && window.SidekickAuth && !document.documentElement.classList.contains('in-app')) {
+  mountShell({ document, window, auth: window.SidekickAuth });
+}

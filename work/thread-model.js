@@ -55,8 +55,16 @@ export function listsForProject(payload, scope) {
   const threads = new Map();
   for (const row of payload) {
     if (!belongsToProject(row, scope) || !validId(row.id) || threads.has(row.id)) continue;
-    // An untitled conversation keeps an empty title so the home can name it by its routine (home-lists.js).
-    threads.set(row.id, { id: row.id, title: titleOf(row.title, '') });
+    // An untitled conversation keeps an empty title so the home can name it by its routine (home-lists.js). An employee's
+    // own conversation (DM) keeps that employee's id, so the shell's list (shell.js) can stand it beside the team lead.
+    // It also keeps what the app's list says about the conversation now: whether it waits for the owner (needs_owner)
+    // and what is being done (activity_kind, activity_summary) — the shell's status lines.
+    const kind = typeof row.activity_kind === 'string' ? row.activity_kind.trim().slice(0, 40) : '';
+    const activity = typeof row.activity_summary === 'string' ? row.activity_summary.trim().slice(0, 120) : '';
+    threads.set(row.id, { id: row.id, title: titleOf(row.title, ''),
+      ...(validId(row.direct_agent_id) ? { agent: row.direct_agent_id } : {}),
+      ...(row.needs_owner === true ? { needsOwner: true } : {}),
+      ...(kind ? { activityKind: kind } : {}), ...(activity ? { activity } : {}) });
   }
   return [...threads.values()];
 }

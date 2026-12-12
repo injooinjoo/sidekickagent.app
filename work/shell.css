@@ -1,0 +1,274 @@
+/* The signed-in web shell (shell.js, #8786): the app's left menu beside the app's conversation, as the owner approved
+ * the mockup (12-12). Faces, sizes and radii are the design system's (docs/design-system tokens.json + components.css):
+ *   search          SearchField  .sk-search   glass pill, 52 high
+ *   list group      ListRow      .sk-list     glass panel (radius-panel), rows 56 high, radius-xl; current row = ink face
+ *   group title     SectionHeader .sk-section 18/25 semibold
+ *   employee words  StreamingAnswerBubble agent: the app's white chat card, tail top-left, the name ink-soft inside
+ *   my words        StreamingAnswerBubble user: the app's chat value (#ECEEF1, cleanChatSurfacePolicy.js — the design
+ *                   system's bubble-user #1B1F24 differs; the app's value is kept, owner 12-12)
+ *   chat cards      size to their words up to a sensible width; they never stretch across the column (owner 12-12)
+ *   composer        Composer     .sk-composer glass-strong pill, 56 high, fixed at the bottom of the conversation
+ *   narrow window   the app's ProjectMenu: a full-height opaque menu (app-bg) from the left over the scrim, 20px left showing
+ * The background stays the site's one living light (living-light.js, the app's stage). No borders, no shadows. */
+.work-shell[data-shell] {
+  --shell-glass: rgba(255, 255, 255, 0.46);
+  --shell-glass-strong: rgba(255, 255, 255, 0.62);
+  --shell-ink-soft: #55606D;
+  --shell-agent: #FFFFFF;
+  --shell-agent-name: #3F454D;
+  --shell-agent-ink: #1A1D21;
+  --shell-user: #ECEEF1;
+  --shell-user-ink: #1A1D21;
+  --shell-app-bg: #ECEFF2;
+  --shell-scrim: rgba(27, 30, 35, 0.34);
+  --shell-accent: #FF330D;
+  --shell-surface-content: rgba(255, 255, 255, 0.92);
+  --shell-on-accent: #1A1D21;
+  --shell-blur: blur(22px) saturate(1.4);
+  --shell-card-max: 560px;
+  max-width: none; margin: 0; padding: 0;
+}
+@media (prefers-color-scheme: dark) {
+  .work-shell[data-shell] {
+    --shell-glass: rgba(18, 24, 32, 0.5);
+    --shell-glass-strong: rgba(18, 24, 32, 0.64);
+    --shell-ink-soft: #A9B4C0;
+    --shell-agent: rgba(18, 24, 32, 0.5);
+    --shell-agent-name: #C8C8C8;
+    --shell-agent-ink: #E0E0E0;
+    --shell-user: #2E3033;
+    --shell-user-ink: #E0E0E0;
+    --shell-app-bg: #121212;
+    --shell-scrim: rgba(0, 0, 0, 0.56);
+    --shell-surface-content: rgba(30, 34, 40, 0.92);
+  }
+}
+.work-shell[data-shell] .work-sr, .work-shell[data-shell] .work-heading h1,
+.work-shell[data-shell] #work-composer label, .work-shell[data-shell] .work-message[data-role="user"] > strong,
+.work-shell[data-shell] #work-delegate-form > :is(h3, label) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.work-shell[data-shell][data-shell-list] { display: grid; grid-template-columns: 320px minmax(0, 1fr); }
+.work-shell[data-shell] > :not(.work-picker):not(.work-scrim) {
+  grid-column: -2; box-sizing: border-box; width: 100%; max-width: 800px; justify-self: center;
+  padding-left: 20px; padding-right: 20px;
+}
+/* Inside the signed-in shell the site's header gives way: the wordmark heads the list, ⋯ holds 내 계정 · 도움말. */
+body[data-shell] > .site-header, .work-shell[data-shell] > .footer { display: none; }
+body[data-shell] { --header-h: 0px; }
+.work-shell[data-shell] .work-circle {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; min-width: 44px; height: 44px;
+  min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--shell-glass);
+  color: var(--ink); font-size: 0; cursor: pointer; -webkit-backdrop-filter: var(--shell-blur); backdrop-filter: var(--shell-blur);
+}
+.work-shell[data-shell] .work-circle .work-icon { width: 20px; height: 20px; }
+.work-shell[data-shell] .work-icon--more { stroke-width: 3.2; }
+/* The head (ScreenHeader): ☰ on a narrow window · the title pill · ↻ · ⋯, over the conversation as it scrolls. */
+.work-shell[data-shell] > .work-heading {
+  position: sticky; top: 0; z-index: 4; flex-wrap: nowrap; justify-content: flex-start; gap: 8px; padding-top: 16px; padding-bottom: 8px;
+}
+.work-shell[data-shell] #work-refresh { margin-left: auto; }
+.work-shell[data-shell] .work-heading > .work-more { margin-left: auto; }
+.work-shell[data-shell] #work-refresh:not([hidden]) ~ .work-more { margin-left: 0; }
+.work-title-pill {
+  display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 40px; margin: 0; padding: 0 16px;
+  border-radius: var(--radius-pill); background: var(--shell-glass); font-size: 15px; font-weight: 600;
+  -webkit-backdrop-filter: var(--shell-blur); backdrop-filter: var(--shell-blur);
+}
+.work-title-pill:has(.work-face) { padding-left: 6px; }
+.work-title-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.work-title-role { flex: none; font-size: 13px; font-weight: 400; color: var(--shell-ink-soft); }
+.work-more { position: relative; }
+.work-more-menu {
+  position: absolute; right: 0; top: 52px; z-index: 5; display: grid; min-width: 160px; padding: 8px; border-radius: 18px;
+  background: var(--shell-glass-strong); -webkit-backdrop-filter: var(--shell-blur); backdrop-filter: var(--shell-blur);
+}
+.work-more-menu[hidden] { display: none; }
+.work-more-menu a { padding: 10px 12px; border-radius: 12px; color: var(--ink); font-size: 15px; text-decoration: none; }
+.work-more-menu a:hover { background: var(--sunken); }
+/* EmployeeAvatar: the character's still on a glass circle. */
+.work-face {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--face, 28px); height: var(--face, 28px);
+  border-radius: 50%; background: var(--shell-glass-strong); overflow: hidden;
+}
+.work-face img { width: 88%; height: 88%; object-fit: contain; }
+.work-shell[data-shell] > .work-status { margin: 8px 0; font-size: 13px; color: var(--shell-ink-soft); }
+
+/* The list column: no panel of its own, the groups are the glass faces. The pickers stay in the page as work.js's state. */
+.work-shell[data-shell] > .work-picker {
+  grid-column: 1; grid-row: 1 / span 20; position: sticky; top: 0; align-self: start;
+  box-sizing: border-box; height: 100vh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 16px; padding: 20px 16px 34px; border-radius: 0; background: transparent;
+}
+.work-sidebar-brand { display: flex; align-items: center; min-height: 28px; padding: 0 4px; flex: none; }
+.work-sidebar-brand img { display: block; width: auto; height: 22px; }
+/* Clipped, not removed: the pickers still answer a keyboard's or a script's choice the way they always did. */
+.work-shell[data-shell] > .work-picker > :not(.work-sidebar):not(.work-sidebar-search):not(.work-sidebar-brand) {
+  position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.work-shell[data-shell] .work-icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round; }
+.work-shell[data-shell] .work-sidebar-search {
+  display: flex; margin: 0; font-size: 16px; font-weight: 400; align-items: center; gap: 12px; min-height: 52px; padding: 0 20px; flex: none;
+  border-radius: var(--radius-pill); background: var(--shell-glass); color: var(--ink);
+  -webkit-backdrop-filter: var(--shell-blur); backdrop-filter: var(--shell-blur);
+}
+.work-shell[data-shell] .work-sidebar-search input {
+  flex: 1; min-width: 0; min-height: 0; padding: 0; border: 0; background: transparent; color: var(--ink);
+  font: inherit; font-size: 16px; outline: none; -webkit-appearance: none; appearance: none;
+}
+.work-shell[data-shell] .work-sidebar-search input::placeholder { color: var(--shell-ink-soft); }
+.work-sidebar-search:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.work-sidebar { display: flex; flex-direction: column; gap: 16px; }
+.work-sidebar section[hidden] { display: none; }
+.work-sidebar-label { margin: 0 0 8px; padding: 0 4px; font-size: 18px; line-height: 25px; font-weight: 600; letter-spacing: -0.2px; color: var(--ink); }
+.work-sidebar-list {
+  display: grid; gap: 0; margin: 0; padding: 4px 8px; list-style: none;
+  border-radius: 24px; background: var(--shell-glass); -webkit-backdrop-filter: var(--shell-blur); backdrop-filter: var(--shell-blur);
+}
+.work-sidebar-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 4px 8px;
+  border: 0; border-radius: 18px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.work-sidebar-row:hover { background: var(--sunken); }
+.work-sidebar-row[aria-current="true"] { background: var(--ink); color: var(--on-ink); }
+.work-sidebar-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.work-sidebar-name { font-size: 16px; line-height: 24px; font-weight: 500; overflow-wrap: anywhere; }
+.work-sidebar-detail { font-size: 13px; line-height: 19.5px; color: var(--shell-ink-soft); overflow-wrap: anywhere; }
+.work-sidebar-row[aria-current="true"] .work-sidebar-detail { color: var(--on-ink); opacity: .8; }
+/* StatusPill line: a dot in the state's colour before the words (working = accent, waiting for the owner = ink). */
+.work-sidebar-detail[data-tone] { display: flex; align-items: center; gap: 6px; }
+.work-sidebar-detail[data-tone]::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--shell-accent); }
+.work-sidebar-detail[data-tone="attention"]::before { background: currentColor; }
+/* UnreadDot: the conversation waits for the owner (needs_owner, the server's own red-dot rule). */
+.work-unread { flex: none; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--ink); }
+.work-sidebar-row[aria-current="true"] .work-unread { background: var(--on-ink); }
+
+/* The middle: one conversation, or the home when none is open. No panels: the stage shows through. */
+.work-shell[data-shell] #work-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.work-shell[data-shell] #work-layout > * { grid-column: auto; grid-row: auto; }
+.work-shell[data-shell] #work-layout[data-view="thread"] > :is(#work-home, #goals-panel, #work-team) { display: none; }
+.work-shell[data-shell] :is(#work-thread, #work-home) { background: transparent; padding: 0; border-radius: 0; }
+.work-shell[data-shell] #work-thread:not([hidden]) { display: flex; flex-direction: column; min-height: calc(100vh - 76px); }
+/* The conversation's name lives in the head's title pill; the section keeps its own heading for a screen reader. */
+.work-shell[data-shell] #work-thread-title {
+  position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.work-shell[data-shell] #work-messages { padding-top: 16px; }
+
+/* Messages: the app's chat cards. Each sizes to its words, up to a sensible width — never across the column. */
+.work-shell[data-shell] .work-messages { display: flex; flex-direction: column; gap: 12px; }
+.work-shell[data-shell] .work-message {
+  align-self: flex-start; box-sizing: border-box; width: fit-content; max-width: min(var(--shell-card-max), 84%);
+  padding: 12px 16px; border-radius: 4px 22px 22px 22px; background: var(--shell-agent); color: var(--shell-agent-ink);
+}
+.work-shell[data-shell] .work-message > strong { margin-bottom: 4px; font-size: 13px; line-height: 19.5px; font-weight: 400; color: var(--shell-agent-name); }
+.work-shell[data-shell] .work-message p { margin: 0; font-size: 16px; line-height: 24px; }
+.work-shell[data-shell] .work-message .work-unsupported { color: var(--shell-agent-name); }
+.work-shell[data-shell] .work-message[data-role="user"] {
+  align-self: flex-end; border-radius: 22px 22px 4px 22px; background: var(--shell-user); color: var(--shell-user-ink);
+}
+/* The face and name stand on the first card of an employee's run only (README decision 34). */
+.work-shell[data-shell] .work-message > strong { display: flex; align-items: center; gap: 8px; }
+.work-shell[data-shell] .work-message[data-follow] > strong,
+.work-shell[data-shell] .work-message:is([data-kind="result"], [data-kind="progress"]) > strong {
+  position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.work-shell[data-shell] .work-message[data-follow] { margin-top: -6px; }
+/* A result (WorkCard / the app's result card): the content surface, its title bold. */
+.work-shell[data-shell] .work-message[data-kind="result"] { padding: 16px; border-radius: 22px; background: var(--shell-surface-content); }
+.work-shell[data-shell] .work-message[data-kind="result"] > p { font-weight: 600; }
+/* Tool calls (ToolActivityCard): ink pills with the service's mark; no card behind them. */
+.work-shell[data-shell] .work-message[data-kind="progress"] { padding: 0; background: transparent; }
+.work-tools { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.work-shell[data-shell] .work-tools > li + li { margin-top: 0; }
+.work-tool {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 8px; border-radius: var(--radius-pill);
+  background: var(--ink); color: var(--on-ink); font-size: 15px; font-weight: 600;
+}
+.work-tool-mark {
+  display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--on-ink); color: var(--ink); font-size: 13px; font-weight: 700; flex: none;
+}
+.work-tool[data-state="completed"]::after { content: "✓"; font-weight: 700; }
+.work-tool[data-state="failed"] { background: var(--shell-glass-strong); color: var(--ink); }
+/* An A2UI card inside the employee's card: no second face; its choices are the design system's chips. */
+.work-shell[data-shell] .work-message .a2ui-card { margin-top: 8px; padding: 0; background: transparent; gap: 12px; }
+.work-shell[data-shell] .work-message .a2ui-heading { font-size: 15px; font-weight: 600; }
+.work-shell[data-shell] .work-message .a2ui-button {
+  min-height: 38px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--shell-glass-strong);
+  color: var(--ink); font-size: 15px; font-weight: 600;
+}
+.work-shell[data-shell] .work-message .a2ui-button:hover:not(:disabled) { background: var(--ink); color: var(--on-ink); }
+
+/* The home's 맡기기 field reads as the same Composer pill (one composer look), its button inside it. */
+.work-shell[data-shell] #work-delegate-form {
+  display: flex; align-items: flex-end; gap: 8px; margin-top: 0; min-height: 56px; padding: 8px; box-sizing: border-box;
+  border-radius: 28px; background: var(--shell-glass-strong); -webkit-backdrop-filter: var(--shell-blur); backdrop-filter: var(--shell-blur);
+}
+.work-shell[data-shell] #work-delegate-form textarea {
+  flex: 1; align-self: center; min-height: 24px; max-height: 40vh; padding: 8px 12px; border: 0; border-radius: 0;
+  background: transparent; color: var(--ink); font-size: 16px; line-height: 24px; resize: none; field-sizing: content; outline: none;
+}
+.work-shell[data-shell] #work-delegate-form:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.work-shell[data-shell] #work-delegate-form .work-button { margin: 0; min-height: 40px; border: 0; border-radius: var(--radius-pill); }
+
+/* The composer (Composer): one glass pill fixed at the bottom of the conversation, the send button inside it. */
+.work-shell[data-shell] #work-composer:not([hidden]) {
+  position: sticky; bottom: 20px; z-index: 2; display: flex; align-items: flex-end; gap: 8px; margin-top: auto;
+  min-height: 56px; padding: 8px; box-sizing: border-box; border-radius: 28px; background: var(--shell-glass-strong);
+  -webkit-backdrop-filter: var(--shell-blur); backdrop-filter: var(--shell-blur);
+}
+.work-shell[data-shell] #work-messages { padding-bottom: 20px; }
+.work-shell[data-shell] #work-composer textarea {
+  flex: 1; align-self: center; min-height: 24px; max-height: 40vh; padding: 8px 12px; border: 0; border-radius: 0;
+  background: transparent; color: var(--ink); font-size: 16px; line-height: 24px; resize: none; field-sizing: content; outline: none;
+}
+.work-shell[data-shell] #work-composer textarea::placeholder { color: var(--shell-ink-soft); }
+.work-shell[data-shell] #work-composer:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.work-shell[data-shell] #work-composer .work-button {
+  width: 40px; min-width: 40px; height: 40px; min-height: 40px; margin: 0; padding: 0; border: 0; border-radius: 50%;
+  background: var(--shell-accent); color: var(--shell-on-accent); font-size: 0; flex: none;
+}
+.work-shell[data-shell] #work-composer .work-send-icon {
+  position: absolute; right: 18px; bottom: 18px; width: 20px; height: 20px; stroke-width: 2.2; color: var(--shell-on-accent); pointer-events: none;
+}
+/* The site's list rhythm (styles.css li + li) gives way to the design system's own gaps. */
+.work-shell[data-shell] :is(.work-sidebar-list, .work-messages) > li + li { margin-top: 0; }
+
+.work-shell[data-shell] .work-menu-button { display: none; }
+.work-scrim { display: none; }
+
+@media (max-width: 860px) {
+  .work-shell[data-shell][data-shell-list] { display: block; }
+  .work-shell[data-shell] > :not(.work-picker):not(.work-scrim) { padding-left: 16px; padding-right: 16px; }
+  .work-shell[data-shell][data-shell-list] .work-menu-button { display: inline-flex; align-items: center; }
+  .work-shell[data-shell] > .work-picker {
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 41; width: calc(100vw - 20px); max-width: 380px; height: auto;
+    align-self: stretch; padding-top: 24px; background: var(--shell-app-bg);
+    transform: translateX(-100%); visibility: hidden;
+    transition: transform var(--dur-slow) var(--ease-out), visibility 0s linear var(--dur-slow);
+  }
+  .work-shell[data-shell][data-menu-open] > .work-picker { transform: none; visibility: visible; transition: transform var(--dur-slow) var(--ease-out); }
+  .work-shell[data-shell][data-menu-open] > .work-scrim {
+    display: block; position: fixed; inset: 0; z-index: 40; border: 0; padding: 0; background: var(--shell-scrim);
+  }
+  .work-shell[data-shell] .work-message { max-width: 88%; }
+  .work-shell[data-shell] #work-thread:not([hidden]) { min-height: calc(100vh - 72px); }
+  .work-shell[data-shell] .work-title-role { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-shell[data-shell] > .work-picker { transition: none; }
+}
+
+/* The app's window sky behind the shell (sky-backdrop.js, design system decision 35): two fixed canvases, the shader sky and
+   its stars / rain / snow, never in the way. Words on the sky with no card take the ink the sky allows ([data-on-sky]). */
+.work-sky { position: fixed; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; pointer-events: none; }
+.work-sky[hidden] { display: none; }
+[data-on-sky] { color: var(--on-sky-ink, var(--ink)); }
+.work-shell[data-shell] .work-sidebar-label[data-on-sky] { color: var(--on-sky-ink, var(--ink)); background: var(--on-sky-scrim, transparent);
+  border-radius: 8px; }
+/* On a phone the list is the app's opaque menu (app-bg), not the sky: its headings keep the page ink. */
+@media (max-width: 860px) {
+  .work-shell[data-shell] .work-sidebar-label[data-on-sky] { color: var(--ink); background: none; }
+}

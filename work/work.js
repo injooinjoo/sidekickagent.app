@@ -6,6 +6,7 @@ import { attachmentView, threadAttachmentRows } from './attachments.js';
 import { threadRefresh } from './thread-refresh.js';
 import { homeLists, startOfToday } from './home-lists.js';
 import { UNSUPPORTED_COPY, messageView } from './message-view.js';
+import { messageCards } from './message-cards.js';
 import { decisionPanel } from './approval-decision.js';
 import { callFoldPlan, callFoldRow } from './call-fold.js';
 
@@ -35,6 +36,12 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     homeRead: 0, homeReadAt: 0, homeThreads: new Set() };
   const requests = new Set();
   let reading = 0;
+  // A card's choice is answered as the person's own reply, through the same composer (message-cards.js).
+  const cardsOf = messageCards({ document, window, onReply: (label) => {
+    if (nodes.form.hidden || state.pending?.sending) return;
+    nodes.draft.value = label;
+    nodes.form.requestSubmit();
+  } });
   const refresh = threadRefresh({ window, document,
     poll: (captured, signal, publish) => state.pending?.sending || reading || !current(captured)
       ? undefined : readThread({ signal, publish }),
@@ -102,7 +109,10 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
   // groups: [{ label, rows }] from pickerGroups; a group without a label adds its options directly.
   function pickedOptions(select, rows, placeholder, groups = [{ label: '', rows }]) {
     const option = (id, label) => Object.assign(document.createElement('option'), { value: id, textContent: label });
-    const options = (list) => list.map((row) => option(row.id, row.title || '대화'));
+    // A DM keeps its employee, and every conversation its state now, on the option for the shell's list (shell.js).
+    const options = (list) => list.map((row) => { const node = option(row.id, row.title || '대화');
+      for (const key of ['agent', 'activityKind', 'activity']) if (row[key]) node.dataset[key] = row[key];
+      if (row.needsOwner) node.dataset.needsOwner = 'true'; return node; });
     select.replaceChildren(option('', placeholder), ...groups.flatMap(({ label, rows: list }) => {
       if (!label) return options(list);
       const group = Object.assign(document.createElement('optgroup'), { label });
@@ -140,11 +150,13 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
       }
       const view = messageView(message);
       const files = filesByMessage.get(message);
-      if (!view.text && !view.unsupported && !files?.length) continue;
+      const cards = cardsOf(message);
+      if (!view.text && !view.unsupported && !files?.length && !cards.drawn) continue;
       const row = document.createElement('li');
       row.className = 'work-message';
-      // Only the known user role controls layout. Message text never becomes HTML or a URL.
+      // Only the known roles control layout. Message text never becomes HTML or a URL.
       if (message.s === 'user') row.dataset.role = 'user';
+      if (['result', 'system', 'progress'].includes(message.s)) row.dataset.kind = message.s;
       const author = document.createElement('strong');
       author.textContent = view.author;
       row.append(author);
@@ -153,7 +165,8 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
         content.textContent = view.text;
         row.append(content);
       }
-      if (view.unsupported) {
+      row.append(...cards.nodes);
+      if (view.unsupported && !cards.drawn) {
         const note = document.createElement('small');
         note.className = 'work-unsupported';
         note.textContent = `${UNSUPPORTED_COPY} ${view.unsupported}`;
