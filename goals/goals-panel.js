@@ -1,8 +1,11 @@
-// The web goals & routines panel: this project's goal, its routines with the next run and recent runs, and a rhythm
-// change for one routine. It draws into the `root` element it is given and reads/writes only through `request`, the
+// The web goals & routines panel: this project's goal tree (goals, sub-goals, progress, linked routines; a goal's title
+// and rhythm edit through PATCH /goals/{id}, goal-tree-section.js), its routines with the next run and recent runs, and
+// a rhythm change for one routine. It draws into the `root` element it is given and reads/writes only through `request`, the
 // page's signed-in API call (`request(path, options) -> parsed JSON`, throws `{status, detail}`), so the page that
 // hosts it owns sign-in, the project picker and the clock. Every value comes from the server's own answers
 // (goals-model.js); a rhythm change is the app's preview -> PUT save, and the panel redraws from the saved row.
+import { goalTreeView, withBudget } from './goal-tree-model.js';
+import { mountGoalTree } from './goal-tree-section.js';
 import {
   KIND_LABELS, RECURRENCE_KINDS, WEEKDAY_LABELS, goalView, rhythmOf, rhythmPreviewBody, rhythmSaveBody, routineViews,
 } from './goals-model.js';
@@ -10,12 +13,13 @@ import {
 const COPY = Object.freeze({
   loading: '목표와 루틴을 불러오고 있어요.',
   failed: '목표와 루틴을 불러오지 못했어요.',
-  noGoal: '이 프로젝트에 걸어 둔 목표가 없어요.',
   noRoutines: '이 프로젝트에 루틴이 없어요.',
   noRuns: '아직 실행한 적이 없어요.',
   saveFailed: '리듬을 바꾸지 못했어요.',
   saved: '리듬을 바꿨어요.',
   conflict: '다른 곳에서 먼저 바뀌었어요. 새로 불러왔으니 다시 바꿔 주세요.',
+  goalSaved: '목표를 바꿨어요.',
+  goalSaveFailed: '목표를 바꾸지 못했어요.',
 });
 
 function formatter(locale, timeZone) {
@@ -32,7 +36,7 @@ export function mountGoalsPanel({ root, document, request, errorCopy = () => '',
   locale = 'ko-KR', timeZone, browserTimeZone }) {
   const formatTime = formatter(locale, timeZone);
   const zone = browserTimeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const state = { generation: 0, scope: null, rows: [], goal: null, editing: '', saving: false, notice: '' };
+  const state = { generation: 0, scope: null, rows: [], tree: null, current: null, editing: '', saving: false, notice: '' };
   const make = (tag, props = {}, ...children) => {
     const node = Object.assign(document.createElement(tag), props);
     node.append(...children.filter((child) => child !== null && child !== undefined && child !== ''));
@@ -53,26 +57,11 @@ export function mountGoalsPanel({ root, document, request, errorCopy = () => '',
     status.textContent = errorCopy(error, fallback) || fallback;
   }
 
-  function drawGoal() {
-    const goal = state.goal;
-    const heading = make('h2', { textContent: '목표' });
-    if (!goal) {
-      goalSection.replaceChildren(heading, make('p', { className: 'goals-empty', textContent: COPY.noGoal }));
-      return;
-    }
-    const budget = goal.budget
-      ? make('p', { className: 'goals-budget', textContent: `남은 예산 ${goal.budget.remaining} / ${goal.budget.total}회` })
-      : null;
-    if (budget && goal.budget) {
-      budget.prepend(make('progress', { max: goal.budget.total, value: goal.budget.total - goal.budget.remaining,
-        title: `${goal.budget.total}회 중 ${goal.budget.total - goal.budget.remaining}회 사용` }));
-    }
-    goalSection.replaceChildren(heading,
-      make('h3', { className: 'goals-goal-title', textContent: goal.title }),
-      goal.stateLabel ? make('p', { className: 'goals-state', textContent: goal.stateLabel }) : null,
-      goal.prompt && goal.prompt !== goal.title ? make('p', { className: 'goals-prompt', textContent: goal.prompt }) : null,
-      budget);
-  }
+  const routineNames = () => new Map(routineViews(state.rows, state.scope, formatTime).map((view) => [view.id, view.name]));
+  // The budget line keeps coming from GET /goals/current, the read the panel always used; the tree has no budget.
+  const treeRoots = (tree) => withBudget(goalTreeView(tree, routineNames()), state.current);
+  const drawGoals = (notice = '') => goalTree.show(treeRoots(state.tree), state.scope, notice);
+  const goalTree = mountGoalTree({ section: goalSection, document, save: saveGoal });
 
   function rhythmForm(row) {
     const rhythm = rhythmOf(row);
@@ -131,10 +120,11 @@ export function mountGoalsPanel({ root, document, request, errorCopy = () => '',
       }
       return item;
     });
-    routineSection.replaceChildren(make('h2', { textContent: '루틴' }),
+    // replaceChildren prints a null as the word "null", so a part with nothing to say is left out here.
+    routineSection.replaceChildren(...[make('h2', { textContent: '루틴' }),
       state.notice ? make('p', { className: 'goals-notice', role: 'status', textContent: state.notice }) : null,
       items.length ? make('ul', { className: 'goals-routine-list' }, ...items)
-        : make('p', { className: 'goals-empty', textContent: COPY.noRoutines }));
+        : make('p', { className: 'goals-empty', textContent: COPY.noRoutines })].filter(Boolean));
   }
 
   function query(scope) {
@@ -150,19 +140,21 @@ export function mountGoalsPanel({ root, document, request, errorCopy = () => '',
     status.hidden = false;
     status.textContent = COPY.loading;
     try {
-      const [goalAnswer, rows] = await Promise.all([
+      const [tree, currentGoal, rows] = await Promise.all([
+        request(`/goals/tree?${query(scope)}`),
         request(`/goals/current?${query(scope)}`),
         request(`/scheduled-tasks?${query(scope)}`),
       ]);
       if (!current(generation, scope)) return;
-      const goal = goalView(goalAnswer);
-      routineViews(rows, scope, formatTime); // shape check before anything is drawn
-      state.goal = goal;
+      routineViews(rows, scope, formatTime); // shape checks before anything is drawn
+      goalTreeView(tree);
+      state.current = goalView(currentGoal);
+      state.tree = tree;
       state.rows = rows;
       status.hidden = true;
       goalSection.hidden = false;
       routineSection.hidden = false;
-      drawGoal();
+      drawGoals();
       drawRoutines();
     } catch (error) {
       if (!current(generation, scope)) return;
@@ -212,13 +204,36 @@ export function mountGoalsPanel({ root, document, request, errorCopy = () => '',
     }
   }
 
+  // PATCH /goals/{id}, the app's own goal edit; the server answers the whole tree, which is drawn as it came back.
+  async function saveGoal(node, body) {
+    const generation = state.generation;
+    const scope = state.scope;
+    try {
+      const tree = await request(`/goals/${encodeURIComponent(node.id)}`, { method: 'PATCH', body: JSON.stringify(body) });
+      if (!current(generation, scope)) return null;
+      const roots = treeRoots(tree);
+      state.tree = tree;
+      return { roots, notice: COPY.goalSaved };
+    } catch (error) {
+      if (!current(generation, scope)) return null;
+      if (error?.status === 404 || error?.status === 409) {
+        await show(scope);
+        if (current(state.generation, scope)) goalTree.notify(COPY.conflict);
+        return null;
+      }
+      if (error?.status === 401 || error?.status === 423) onAuthLost(error);
+      return { notice: errorCopy(error, COPY.goalSaveFailed) || COPY.goalSaveFailed };
+    }
+  }
+
   return {
     show,
     clear() {
       state.generation += 1;
       state.scope = null;
       state.rows = [];
-      state.goal = null;
+      state.tree = null;
+      state.current = null;
       status.hidden = true;
       retry.hidden = true;
       goalSection.hidden = true;

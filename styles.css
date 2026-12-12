@@ -137,7 +137,7 @@
     --day-bg: rgba(18, 24, 32, 0.5);
   }
   /* The dark-ink logo files read as light ink; the brand orange keeps its hue. */
-  body img[src$="/sidekick-wordmark.png"], body img[src$="/sidekick-mark.svg"] { filter: invert(1) hue-rotate(180deg); }
+  body img[src$="/sidekick-wordmark.png"], body img[src$="/crws-wordmark.svg"], body img[src$="/sidekick-mark.svg"] { filter: invert(1) hue-rotate(180deg); }
   /* Character art is drawn on white and was blended into a light page. */
   .product-story .character-media { mix-blend-mode: normal; }
 }
