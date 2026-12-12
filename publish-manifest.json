@@ -1,5 +1,5 @@
 {
-  "export_rules_sha256": "24215cd42ab819a64bce4e1abb08dbeb621a0665e5cb9a5bd48b2dd54077e2b5",
+  "export_rules_sha256": "9aa661d85d7559e16e047bd6124262374aa1225b49685e9e9ea424c7ff9affde",
   "files": {
     ".nojekyll": {
       "bytes": 0,
@@ -1241,6 +1241,10 @@
       "bytes": 328,
       "sha256": "e822481a59b6c230d0e08d086c4a05a4722858a4987910de828995aa72b14432"
     },
+    "work/call-fold.js": {
+      "bytes": 6081,
+      "sha256": "59c7b22d92fc9efd2ed05080e9d47ff5b1c0963dde6cc181a69ed31ce1c9c7a7"
+    },
     "work/delegate-panel.js": {
       "bytes": 6233,
       "sha256": "04b9d7733066f3f5e27ed7b082995b9609fe727331450a81cb47d9058cf3c09e"
@@ -1286,11 +1290,11 @@
       "sha256": "d834466ada50a3254c0f8af9381de58fe17a8fc9cc066340ccc199d41bfce811"
     },
     "work/work.js": {
-      "bytes": 21346,
-      "sha256": "426b3bfe526b2a549b2280d4c12398cb772c105db2cb3343c715232be65f3ca6"
+      "bytes": 21599,
+      "sha256": "89be2c4cae0001dd695f63c1ec794d6f40661887df665c2d7a2298f545c5033a"
     }
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "a7a15eaebd793e07f8e17979a6be074bea13ee68"
+  "source_sha": "8467d4540b2b033f7ca4215dd7284e5ed56fb61d"
 }

@@ -7,6 +7,7 @@ import { threadRefresh } from './thread-refresh.js';
 import { homeLists, startOfToday } from './home-lists.js';
 import { UNSUPPORTED_COPY, messageView } from './message-view.js';
 import { decisionPanel } from './approval-decision.js';
+import { callFoldPlan, callFoldRow } from './call-fold.js';
 
 const READ_TIMEOUT = 15_000;
 // The home lists are read on open, on 새로고침, and when the tab comes back a minute or more after the last read.
@@ -130,7 +131,13 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     const messages = state.thread?.messages || [];
     const filesByMessage = threadAttachmentRows(messages, scope());
     const rows = [];
+    const calls = callFoldPlan(messages);
     for (const message of messages) {
+      const call = calls.get(message);
+      if (call) {
+        if (call.fold) rows.push(callFoldRow(document, call.fold));
+        continue;
+      }
       const view = messageView(message);
       const files = filesByMessage.get(message);
       if (!view.text && !view.unsupported && !files?.length) continue;
