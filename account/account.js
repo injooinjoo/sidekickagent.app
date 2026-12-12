@@ -1,5 +1,7 @@
 (() => {
   'use strict';
+  // On its way into the signed-in shell (/shell-embed.js, #8786): the page opened there does the work, once.
+  if (document.documentElement.hasAttribute('data-shell-leaving')) return;
 
   // The account page: who is signed in, the membership state the server holds
   // for this account, its credits, reset tickets and invites (D79), the account's

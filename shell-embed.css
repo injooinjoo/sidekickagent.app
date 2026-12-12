@@ -1,0 +1,22 @@
+@import url("/design/tokens.css");
+/* A page held by the signed-in shell as one of its views (/shell-embed.js puts .in-shell on <html>, #8786 stage 2).
+ * The shell already has the site's chrome where the app has it (its list, its head with ⋯), so the page keeps only
+ * its own content: no site header, no footer, no ground of its own — the shell's sky shows through the frame, and
+ * the page's panels stay the design system's glass. Nothing new: the page's own faces, the shared --ds-* tokens. */
+html.in-shell { background: transparent; scroll-behavior: auto; }
+html.in-shell body { background: transparent; --header-h: 0px; }
+html.in-shell .site-header,
+html.in-shell .account-menu,
+html.in-shell .footer,
+html.in-shell canvas.stage-light { display: none !important; }
+/* The page stands on one sheet over the sky, as the app opens these over its screen (BottomSheet: the content
+   surface, radius-sheet), so its words never stand on the sky itself. The shell's head is already above it. */
+html.in-shell main {
+  box-sizing: border-box; margin: 8px auto 20px; padding: 24px; border-radius: var(--ds-radius-sheet);
+  background: var(--ds-color-surface-content); color: var(--ink);
+}
+@media (max-width: 600px) { html.in-shell main { margin: 4px 0 16px; padding: 20px 16px; } }
+/* The intro's page title is the shell's title pill now; the words under it stay. */
+html.in-shell main > section:first-child > h1:first-child {
+  position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}

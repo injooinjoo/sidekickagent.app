@@ -1,5 +1,7 @@
 (() => {
   'use strict';
+  // On its way into the signed-in shell (/shell-embed.js, #8786): the page opened there does the work, once.
+  if (document.documentElement.hasAttribute('data-shell-leaving')) return;
 
   // Sign-in lives in /auth.js, shared with every page: the same doors the app
   // offers (Google, Apple, ChatGPT, email and phone code), the same 30-day
@@ -141,7 +143,10 @@
   function catalogPrice(plan) {
     return state.catalog && state.catalog.plans[plan] ? state.catalog.plans[plan].price : null;
   }
+  // Only once both sources have answered: a catalog that answers first would otherwise flash its own number before
+  // Toss's (Birdie ₩24,900 → ₩25,900), so until then the card keeps '—'.
   function priceOf(plan) {
+    if (!state.billingChecked || !state.catalogChecked) return null;
     return positiveWon(state.billing.plans[plan]) || catalogPrice(plan);
   }
   // The catalog and Toss disagree on a plan: its checkout stays closed and the page says why.

@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.sidekickagent.app https://api.crws.ai https://us.i.posthog.com https://us-assets.i.posthog.com; img-src 'self'; style-src 'self'; script-src 'self' 'sha256-a4vfC2qWsvzDMn5xmJgTdy9n77ZoiKOGpv6R5HM0Tuc=' https://us-assets.i.posthog.com https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.sidekickagent.app https://api.crws.ai https://us.i.posthog.com https://us-assets.i.posthog.com; img-src 'self'; style-src 'self'; script-src 'self' 'sha256-gX3vWJUe8206jI5axPVLCmFle4ljMtakq2rbmTdS/jE=' https://us-assets.i.posthog.com https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <script>/* Clickjacking guard: a page framed by another page is hidden, stopped and moved to the top. */ (function () { if (window.top === window.self) return; document.documentElement.style.setProperty('display', 'none', 'important'); try { window.stop(); } catch (e) {} try { window.top.location.replace(window.location.href); } catch (e) {} })();</script>
+  <script>/* Clickjacking guard: a page framed by another page is hidden, stopped and moved to the top; only this site's own shell (/work/) may hold it. */ (function () { if (window.top === window.self) return; try { if (window.parent === window.top && window.top.location.origin === window.location.origin && window.top.location.pathname === '/work/') return; } catch (e) {} document.documentElement.style.setProperty('display', 'none', 'important'); try { window.stop(); } catch (e) {} try { window.top.location.replace(window.location.href); } catch (e) {} })();</script>
   <script src="/analytics.js"></script>
   <script src="/analytics-config.js"></script>
   <script defer src="/analytics-runtime.js"></script>
@@ -37,6 +37,8 @@
   <meta name="twitter:image:alt" content="crws 로고와 문구: AI 직원 팀에게 일을 맡겨요" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/account/account.css" />
+  <link rel="stylesheet" href="/shell-embed.css" />
+  <script src="/shell-embed.js"></script>
   <script src="/maintenance.js" defer></script>
   <script src="/auth.js" defer></script>
   <script src="/account/ai-disclosure.js" defer></script>

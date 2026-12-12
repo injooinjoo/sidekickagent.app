@@ -1,5 +1,7 @@
 (() => {
   'use strict';
+  // On its way into the signed-in shell (/shell-embed.js, #8786): the page opened there does the work, once.
+  if (document.documentElement.hasAttribute('data-shell-leaving')) return;
 
   // Connect an AI account or key for the person, on the web.
   //
@@ -1633,7 +1635,10 @@
       saved_at: Date.now()
     }));
     $('connect-body').replaceChildren(el('p', { className: 'ai-note', text: `${flow.provider.name} 로그인 페이지로 이동해요. 로그인을 마치면 이 페이지로 돌아와 연결을 확인해요.` }));
-    window.location.assign(flow.authorizationUrl);
+    // Held by the shell (/shell-embed.js), the whole window goes: the provider's page will not open inside a frame.
+    // It comes back to /ai/?code=, which leads into the shell's AI view again.
+    const away = document.documentElement.classList.contains('in-shell') ? window.top : window;
+    away.location.assign(flow.authorizationUrl);
   }
 
   function readPendingFlow() {
