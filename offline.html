@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.sidekickagent.app https://api.crws.ai https://us.i.posthog.com https://us-assets.i.posthog.com; img-src 'self'; style-src 'self'; script-src 'self' 'sha256-a4vfC2qWsvzDMn5xmJgTdy9n77ZoiKOGpv6R5HM0Tuc=' https://us-assets.i.posthog.com https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; object-src 'none'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <script>/* Clickjacking guard: a page framed by another page is hidden, stopped and moved to the top. */ (function () { if (window.top === window.self) return; document.documentElement.style.setProperty('display', 'none', 'important'); try { window.stop(); } catch (e) {} try { window.top.location.replace(window.location.href); } catch (e) {} })();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <!-- The service worker (/sw.js) shows this page when a page is opened without a connection.
+       It is kept in the worker's cache, so it loads only files that are kept there too. -->
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>연결이 끊겼어요 · 크루즈</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/"><img src="/assets/crws-wordmark.svg" width="457" height="96" alt="크루즈 홈으로" /></a>
+</header>
+<main class="policy" id="offline">
+  <section lang="ko">
+    <h1>인터넷에 연결되어 있지 않아요</h1>
+    <p>지금은 오프라인이에요. 하던 일과 대화는 서버에 그대로 남아 있어 잃어버린 것은 없어요. 연결되면 다시 열어 주세요.</p>
+  </section>
+  <section lang="en">
+    <h2>You're offline</h2>
+    <p>Nothing was lost: your work and conversations are kept on the server. Open the app again once you're connected.</p>
+  </section>
+  <section lang="ja">
+    <h2>オフラインです</h2>
+    <p>作業や会話はサーバーにそのまま残っているので、失われたものはありません。接続してからもう一度開いてください。</p>
+  </section>
+  <p><a href="/work/">다시 열기</a></p>
+</main>
+</body>
+</html>
