@@ -1,5 +1,5 @@
 {
-  "export_rules_sha256": "21a78828f4fc58177b39ea444baaec1d3e090bc97339b1f3f8811d85bdf0ddeb",
+  "export_rules_sha256": "0a5e1cc7ddb6c5681c6a72a6fb0ff069efdb3e0eaef558ec09976fd5d9f9aa16",
   "files": {
     ".nojekyll": {
       "bytes": 0,
@@ -70,16 +70,16 @@
       "sha256": "d2993201ffaf7ba0dcbf11822f2a04dae78b0e349cfbf66e14447cbf839533a7"
     },
     "ai/ai.js": {
-      "bytes": 95196,
-      "sha256": "32e42188bb6b1078d3a7ae10692e8126e6f5a6ae8475c5e8b3e8cdec17f460a6"
+      "bytes": 95672,
+      "sha256": "5c9239eb69f0b42298ccf695215a4bb9d3b905640a86a5829df8c5d3b1e3f6d9"
     },
     "ai/connect-check.js": {
       "bytes": 3010,
       "sha256": "faf9d6784d3a958257019494fa2b1e7e194e9b72355b4222cf1a89b66b1482e3"
     },
     "ai/index.html": {
-      "bytes": 18866,
-      "sha256": "04438ccf64069045105e10cf28c89e1eaeae00d222802980800d9cb80462039f"
+      "bytes": 19174,
+      "sha256": "0d0368a95032e992cb81474bc85001b5f46b5c77003c886f59873d25ea0e8af8"
     },
     "ai/provider-logos.js": {
       "bytes": 3663,
@@ -954,8 +954,8 @@
       "sha256": "8439c2eb5f2107a87e350f04618613ac542dd289389168f7a99c111f5108869f"
     },
     "connections/index.html": {
-      "bytes": 7474,
-      "sha256": "b06335acb92c851b0f90d6333b0511a67f95b530e182dd63ec9706abe1029c6b"
+      "bytes": 7782,
+      "sha256": "143cc639b9662bf347c64e26bbb583b5194d8ebd0993a13cd9f5606d7ef7ee22"
     },
     "day.json": {
       "bytes": 6586,
@@ -1161,6 +1161,14 @@
       "bytes": 4840,
       "sha256": "49504e8410eaa7813783e72ed4c6c35632a925bbba1a1bcee04708be4e65eaaf"
     },
+    "shell-embed.css": {
+      "bytes": 1551,
+      "sha256": "ff343edd411561d96665d235072da44af332cf2319bed59be597baf9633eda95"
+    },
+    "shell-embed.js": {
+      "bytes": 3491,
+      "sha256": "032b2ca6062d7744f13c75c9d309f41b35dad20744041c952c3366104118e955"
+    },
     "sitemap.xml": {
       "bytes": 1442,
       "sha256": "4a1b27fd64b8410d4cbd32c1a795f8dff81121cd3cf7cdb52e61645fe5688e7e"
@@ -1326,8 +1334,8 @@
       "sha256": "a229ed194226fe40ec8743628b05693326ce128e61aa241de1c7be29d4d6a063"
     },
     "work/index.html": {
-      "bytes": 7039,
-      "sha256": "5083e451b6a5473661fb9002561dcf9ec0aeb0b1f9d1066fb20c6beb72dd4602"
+      "bytes": 7046,
+      "sha256": "1d5fb53e67a38866ebb49525441b4bbb94d0f8f164dcfdcdbf92621167d421e3"
     },
     "work/live-state.js": {
       "bytes": 6598,
@@ -1349,13 +1357,17 @@
       "bytes": 5563,
       "sha256": "b389ab46770643585a8b4e765d002fcf6cb3dd501996284ba05af5710a28f04e"
     },
+    "work/shell-views.js": {
+      "bytes": 6157,
+      "sha256": "034a21d9603efe1023f19c698971c68c3b6336146383f5d489e0c2b9918ac09b"
+    },
     "work/shell.css": {
-      "bytes": 19782,
-      "sha256": "e80561ac25ec5d28aa9954e58876d1c6cdeb457453ad7ce75ce2cbaa4ad16b44"
+      "bytes": 20403,
+      "sha256": "caa4a2de57780f42d4f0acc44a31eeee1310b61b43a43ddd216f808c9fa0902f"
     },
     "work/shell.js": {
-      "bytes": 14344,
-      "sha256": "d6b5ddb8aa3d53c3914ab43c92640a2f97fcf2033376d8ccc9ac56f1fb89c5e3"
+      "bytes": 15630,
+      "sha256": "80680c5f40b912a190c38bdae497205ffae998528f8d550d5d5940c07f38c3b7"
     },
     "work/sky-backdrop.js": {
       "bytes": 15311,
@@ -1416,5 +1428,5 @@
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "a16cc1333b7756c07c9c5295a24a9ccf8470398e"
+  "source_sha": "0061b8692363bbafb0151d15a430a8114c912e47"
 }
