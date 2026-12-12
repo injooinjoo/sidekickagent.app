@@ -56,7 +56,17 @@
   // A failed call made while the notice is up (a write, or a held read aborted):
   // error.maintenance lets a page word its own line for it.
   const inMaintenance = () => Boolean(window.SidekickMaintenance && window.SidekickMaintenance.active());
-  const SUPABASE_ORIGIN = 'https://wdjlokfsehsnvcipkods.supabase.co';
+  // The site's one Supabase setting: every authorize and token call of this file starts here. auth.crws.ai is the
+  // project's custom domain (owner 2026-12-12; Google's redirect is https://auth.crws.ai/auth/v1/callback); /login/'s
+  // CSP still allows the project's own host (wdjlokfsehsnvcipkods.supabase.co) for pages opened before the switch.
+  // The app reads its own copy from EXPO_PUBLIC_SUPABASE_URL (apps/mobile/eas.json, apps/mobile/app/data/supabaseAuth.js).
+  const SUPABASE_ORIGIN = 'https://auth.crws.ai';
+  // The origins the site is served on (#8699: crws.ai, its www, and sidekickagent.app while it moves). A login runs on
+  // the one it began on, start to return: its attempt, state and PKCE verifier live in that origin's storage, so every
+  // provider return and every address check below uses LOGIN_ORIGIN. Each of these must be in Supabase's Redirect URLs
+  // (https://<origin>/**) and in the Turnstile widget's hostnames. A page anywhere else (a preview host) uses crws.ai.
+  const SITE_ORIGINS = ['https://crws.ai', 'https://www.crws.ai', 'https://sidekickagent.app'];
+  const LOGIN_ORIGIN = SITE_ORIGINS.includes(window.location.origin) ? window.location.origin : SITE_ORIGINS[0];
   const SUPABASE_PROVIDERS = { google: 'Google', apple: 'Apple' };
   // Kakao and Naver: Sidekick's own loop (POST /auth/oauth/{provider}/web/start, the provider, the backend's callback,
   // then /login/ with a one-time code, traded at POST /auth/oauth/exchange). Never Supabase's Kakao provider: that
@@ -65,7 +75,7 @@
   // The only places a start may send the browser: the provider's own authorize page, or -- with the backend's test
   // providers on -- straight back to /login/ with the code.
   const KOREAN_AUTHORIZE = { kakao: 'https://kauth.kakao.com/oauth/authorize', naver: 'https://nid.naver.com/oauth2.0/authorize' };
-  const KOREAN_TEST_RETURN = 'https://sidekickagent.app/login/';
+  const KOREAN_TEST_RETURN = LOGIN_ORIGIN + '/login/';
   // The public half of the backend's challenge id, as it comes back in the address (korean_oauth.WEB_LOGIN_RETURNS).
   const KOREAN_WEB_STATE = /^oauthweb_[0-9a-f]{32}$/;
   const KOREAN_HANDOFF_STATE = /^oauthhandoff_[0-9a-f]{32}$/;
@@ -82,8 +92,8 @@
     if (RETURN_PATHS.includes(value)) return true;
     if (typeof value !== 'string' || !['/ai-apps/', '/mcp/'].some((path) => value.startsWith(path)) || value.startsWith('//')) return false;
     try {
-      const target = new URL(value, 'https://sidekickagent.app');
-      if (target.origin !== 'https://sidekickagent.app' || !['/ai-apps/', '/mcp/'].includes(target.pathname) || target.hash) return false;
+      const target = new URL(value, LOGIN_ORIGIN);
+      if (target.origin !== LOGIN_ORIGIN || !['/ai-apps/', '/mcp/'].includes(target.pathname) || target.hash) return false;
       const fields = [...target.searchParams];
       return fields.length === 0 || (fields.length === 1 && ['connect', 'prepare', 'job'].includes(fields[0][0])
         && /^[A-Za-z0-9_-]{1,160}$/.test(fields[0][1]));
@@ -431,8 +441,8 @@
   //
   // Cloudflare Turnstile (owner 2026-10-04): a bot check before 인증번호 sends a
   // mail or a text. On: the value below is the public Site Key of the widget
-  // `sidekick-web-signin` (allowed hostnames sidekickagent.app and
-  // www.sidekickagent.app). A Site Key is public -- it is meant to ship in the
+  // `sidekick-web-signin` (its hostnames must hold every SITE_ORIGINS host:
+  // crws.ai, www.crws.ai, sidekickagent.app). A Site Key is public -- it is meant to ship in the
   // page -- and it is the only Turnstile key that may ever be written here: the
   // Secret Key (the longer one, about 35 characters) stays in Secret Manager,
   // where only the backend reads it to verify `turnstile_token` (siteverify) on
@@ -460,7 +470,7 @@
     const ACTIVE = 'sidekick_web_app_handoff_active';
     const PREFIX = 'sidekick_web_app_handoff:';
     const FINISHED = 'sidekick_web_app_handoff_finished:';
-    const LOGIN_URL = 'https://sidekickagent.app/login/';
+    const LOGIN_URL = LOGIN_ORIGIN + '/login/';
     // Existing project's public client key; never an account credential.
     const PUBLIC_KEY = 'sb_publishable_nzZjUATdZBWRKZfNLUuCUg_q7TmhhPh';
     const PROOF = /^[A-Za-z0-9_-]{32,128}$/;
@@ -2168,7 +2178,7 @@
         return_path: validWebReturnPath(here) ? here : DEFAULT_RETURN_PATH };
       persistWebAttempt(true);
       await checkWebSource();
-      const redirect = new URL('https://sidekickagent.app/login/');
+      const redirect = new URL(LOGIN_ORIGIN + '/login/');
       redirect.searchParams.set('web_login_attempt', webAttempt.id);
       redirect.searchParams.set('web_login_state', webAttempt.state);
       const url = new URL(SUPABASE_ORIGIN + '/auth/v1/authorize');
@@ -2374,7 +2384,7 @@
     let inApp = false;
     try { inApp = new URLSearchParams(window.location.search).get('in_app') === '1'; } catch (_) { inApp = false; }
     return Boolean(bridge && typeof bridge.postMessage === 'function' && inApp
-      && window.location.origin === 'https://sidekickagent.app' && window.location.pathname === '/connections/'
+      && SITE_ORIGINS.includes(window.location.origin) && window.location.pathname === '/connections/'
       && window.crypto && window.crypto.subtle);
   }
 

@@ -2,14 +2,16 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-a4vfC2qWsvzDMn5xmJgTdy9n77ZoiKOGpv6R5HM0Tuc=' 'sha256-iApW1RWVQ/8WD4mPiDd0F2oMZWEl7R4fdOHc7sPEqDg=' https://challenges.cloudflare.com; style-src 'sha256-Rml21dlvtPbauC2bEn1mG6ZXxoevt/ve1v4iqUtBPgk='; img-src 'self'; connect-src https://api.sidekickagent.app https://api.crws.ai https://wdjlokfsehsnvcipkods.supabase.co; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-a4vfC2qWsvzDMn5xmJgTdy9n77ZoiKOGpv6R5HM0Tuc=' 'sha256-nK0fGVX09yr7xC3gaN0kC4F7uJ9YDnNCprpJJE8Bh4Y=' https://challenges.cloudflare.com; style-src 'sha256-Rml21dlvtPbauC2bEn1mG6ZXxoevt/ve1v4iqUtBPgk='; img-src 'self'; connect-src https://api.sidekickagent.app https://api.crws.ai https://wdjlokfsehsnvcipkods.supabase.co https://auth.crws.ai; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <script>/* Clickjacking guard: a page framed by another page is hidden, stopped and moved to the top. */ (function () { if (window.top === window.self) return; document.documentElement.style.setProperty('display', 'none', 'important'); try { window.stop(); } catch (e) {} try { window.top.location.replace(window.location.href); } catch (e) {} })();</script>
   <script>(() => {
   'use strict';
   const query = new URLSearchParams(window.location.search);
   const fragment = new URLSearchParams(window.location.hash.slice(1));
-  const atLogin = window.location.origin === 'https://sidekickagent.app' && window.location.pathname === '/login/';
+  // The site's origins (auth.js SITE_ORIGINS): a login runs on the one it began on and returns there.
+  const atLogin = ['https://crws.ai', 'https://www.crws.ai', 'https://sidekickagent.app'].includes(window.location.origin)
+    && window.location.pathname === '/login/';
   let cleared = false;
   // Capture first, then scrub before any external script, request or render.
   try { history.replaceState(null, '', '/login/'); cleared = true; } catch (_) {}
