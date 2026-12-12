@@ -1,3 +1,4 @@
+@import url("/design/tokens.css");
 /* The signed-in web shell (shell.js, #8786): the app's left menu beside the app's conversation, as the owner approved
  * the mockup (12-12). Faces, sizes and radii are the design system's (docs/design-system tokens.json + components.css):
  *   search          SearchField  .sk-search   glass pill, 52 high
@@ -9,20 +10,23 @@
  *   chat cards      size to their words up to a sensible width; they never stretch across the column (owner 12-12)
  *   composer        Composer     .sk-composer glass-strong pill, 56 high, fixed at the bottom of the conversation
  *   narrow window   the app's ProjectMenu: a full-height opaque menu (app-bg) from the left over the scrim, 20px left showing
- * The background stays the site's one living light (living-light.js, the app's stage). No borders, no shadows. */
+ * The background stays the site's one living light (living-light.js, the app's stage). No borders, no shadows.
+ * Ink, ink-soft, glass, the user bubble, the content surface, the accent and the panel/bubble radii are the app's own values,
+ * read from the shared tokens (packages/shared/contracts/design_tokens.json -> /design/tokens.css --ds-*, #8810); their dark
+ * values flip there. */
 .work-shell[data-shell] {
-  --shell-glass: rgba(255, 255, 255, 0.46);
+  --shell-glass: var(--ds-color-glass);
   --shell-glass-strong: rgba(255, 255, 255, 0.62);
   --shell-ink-soft: #55606D;
   --shell-agent: #FFFFFF;
-  --shell-agent-name: #3F454D;
-  --shell-agent-ink: #1A1D21;
-  --shell-user: #ECEEF1;
-  --shell-user-ink: #1A1D21;
+  --shell-agent-name: var(--ds-color-ink-soft);
+  --shell-agent-ink: var(--ds-color-ink);
+  --shell-user: var(--ds-color-bubble-user);
+  --shell-user-ink: var(--ds-color-ink);
   --shell-app-bg: #ECEFF2;
   --shell-scrim: rgba(27, 30, 35, 0.34);
-  --shell-accent: #FF330D;
-  --shell-surface-content: rgba(255, 255, 255, 0.92);
+  --shell-accent: var(--ds-color-accent);
+  --shell-surface-content: var(--ds-color-surface-content);
   --shell-on-accent: #1A1D21;
   --shell-blur: blur(22px) saturate(1.4);
   --shell-card-max: 560px;
@@ -30,17 +34,11 @@
 }
 @media (prefers-color-scheme: dark) {
   .work-shell[data-shell] {
-    --shell-glass: rgba(18, 24, 32, 0.5);
     --shell-glass-strong: rgba(18, 24, 32, 0.64);
     --shell-ink-soft: #A9B4C0;
     --shell-agent: rgba(18, 24, 32, 0.5);
-    --shell-agent-name: #C8C8C8;
-    --shell-agent-ink: #E0E0E0;
-    --shell-user: #2E3033;
-    --shell-user-ink: #E0E0E0;
     --shell-app-bg: #121212;
     --shell-scrim: rgba(0, 0, 0, 0.56);
-    --shell-surface-content: rgba(30, 34, 40, 0.92);
   }
 }
 .work-shell[data-shell] .work-sr, .work-shell[data-shell] .work-heading h1,
@@ -124,7 +122,7 @@ body[data-shell] { --header-h: 0px; }
 .work-sidebar-label { margin: 0 0 8px; padding: 0 4px; font-size: 18px; line-height: 25px; font-weight: 600; letter-spacing: -0.2px; color: var(--ink); }
 .work-sidebar-list {
   display: grid; gap: 0; margin: 0; padding: 4px 8px; list-style: none;
-  border-radius: 24px; background: var(--shell-glass); -webkit-backdrop-filter: var(--shell-blur); backdrop-filter: var(--shell-blur);
+  border-radius: var(--ds-radius-panel); background: var(--shell-glass); -webkit-backdrop-filter: var(--shell-blur); backdrop-filter: var(--shell-blur);
 }
 .work-sidebar-row {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 4px 8px;
@@ -160,13 +158,13 @@ body[data-shell] { --header-h: 0px; }
 .work-shell[data-shell] .work-messages { display: flex; flex-direction: column; gap: 12px; }
 .work-shell[data-shell] .work-message {
   align-self: flex-start; box-sizing: border-box; width: fit-content; max-width: min(var(--shell-card-max), 84%);
-  padding: 12px 16px; border-radius: 4px 22px 22px 22px; background: var(--shell-agent); color: var(--shell-agent-ink);
+  padding: 12px 16px; border-radius: 4px var(--ds-radius-bubble) var(--ds-radius-bubble) var(--ds-radius-bubble); background: var(--shell-agent); color: var(--shell-agent-ink);
 }
 .work-shell[data-shell] .work-message > strong { margin-bottom: 4px; font-size: 13px; line-height: 19.5px; font-weight: 400; color: var(--shell-agent-name); }
 .work-shell[data-shell] .work-message p { margin: 0; font-size: 16px; line-height: 24px; }
 .work-shell[data-shell] .work-message .work-unsupported { color: var(--shell-agent-name); }
 .work-shell[data-shell] .work-message[data-role="user"] {
-  align-self: flex-end; border-radius: 22px 22px 4px 22px; background: var(--shell-user); color: var(--shell-user-ink);
+  align-self: flex-end; border-radius: var(--ds-radius-bubble) var(--ds-radius-bubble) 4px var(--ds-radius-bubble); background: var(--shell-user); color: var(--shell-user-ink);
 }
 /* The face and name stand on the first card of an employee's run only (README decision 34). */
 .work-shell[data-shell] .work-message > strong { display: flex; align-items: center; gap: 8px; }
@@ -176,7 +174,7 @@ body[data-shell] { --header-h: 0px; }
 }
 .work-shell[data-shell] .work-message[data-follow] { margin-top: -6px; }
 /* A result (WorkCard / the app's result card): the content surface, its title bold. */
-.work-shell[data-shell] .work-message[data-kind="result"] { padding: 16px; border-radius: 22px; background: var(--shell-surface-content); }
+.work-shell[data-shell] .work-message[data-kind="result"] { padding: 16px; border-radius: var(--ds-radius-bubble); background: var(--shell-surface-content); }
 .work-shell[data-shell] .work-message[data-kind="result"] > p { font-weight: 600; }
 /* Tool calls (ToolActivityCard): ink pills with the service's mark; no card behind them. */
 .work-shell[data-shell] .work-message[data-kind="progress"] { padding: 0; background: transparent; }
