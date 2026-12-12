@@ -1,5 +1,5 @@
 {
-  "export_rules_sha256": "21a78828f4fc58177b39ea444baaec1d3e090bc97339b1f3f8811d85bdf0ddeb",
+  "export_rules_sha256": "0a5e1cc7ddb6c5681c6a72a6fb0ff069efdb3e0eaef558ec09976fd5d9f9aa16",
   "files": {
     ".nojekyll": {
       "bytes": 0,
@@ -26,8 +26,8 @@
       "sha256": "d6a1de432972156ac54b7ab61d888fcd10d469717b5ef5b5ec238961e39825a4"
     },
     "account/account.js": {
-      "bytes": 57623,
-      "sha256": "2265b069cc84428eb73c09336161c4e50dd7665cd661bb937b1ca399435a25f1"
+      "bytes": 57808,
+      "sha256": "da26dbb1f94487e38ce959d260e68d95a211e8f391121ac2d1ecf18961723398"
     },
     "account/ai-disclosure.js": {
       "bytes": 3597,
@@ -38,8 +38,8 @@
       "sha256": "b5d71b0a5e69c3a1d190109b038af32149fc56f7b054dade02dbfdb60bdb0c5d"
     },
     "account/index.html": {
-      "bytes": 14995,
-      "sha256": "65edcea71df83ac665905150cfe4173adede27e9bf02a82881a03c0800f80e14"
+      "bytes": 15303,
+      "sha256": "92dd12b885c0d4b568f990930b0ad3f22343e0737a11a08a114d6f97a70645e1"
     },
     "ai-apps/ai-apps.css": {
       "bytes": 5464,
@@ -70,16 +70,16 @@
       "sha256": "d2993201ffaf7ba0dcbf11822f2a04dae78b0e349cfbf66e14447cbf839533a7"
     },
     "ai/ai.js": {
-      "bytes": 95196,
-      "sha256": "32e42188bb6b1078d3a7ae10692e8126e6f5a6ae8475c5e8b3e8cdec17f460a6"
+      "bytes": 95672,
+      "sha256": "5c9239eb69f0b42298ccf695215a4bb9d3b905640a86a5829df8c5d3b1e3f6d9"
     },
     "ai/connect-check.js": {
       "bytes": 3010,
       "sha256": "faf9d6784d3a958257019494fa2b1e7e194e9b72355b4222cf1a89b66b1482e3"
     },
     "ai/index.html": {
-      "bytes": 18866,
-      "sha256": "04438ccf64069045105e10cf28c89e1eaeae00d222802980800d9cb80462039f"
+      "bytes": 19174,
+      "sha256": "0d0368a95032e992cb81474bc85001b5f46b5c77003c886f59873d25ea0e8af8"
     },
     "ai/provider-logos.js": {
       "bytes": 3663,
@@ -954,8 +954,8 @@
       "sha256": "8439c2eb5f2107a87e350f04618613ac542dd289389168f7a99c111f5108869f"
     },
     "connections/index.html": {
-      "bytes": 7474,
-      "sha256": "b06335acb92c851b0f90d6333b0511a67f95b530e182dd63ec9706abe1029c6b"
+      "bytes": 7782,
+      "sha256": "143cc639b9662bf347c64e26bbb583b5194d8ebd0993a13cd9f5606d7ef7ee22"
     },
     "day.json": {
       "bytes": 6586,
@@ -1110,16 +1110,16 @@
       "sha256": "6b4f1f7557424f75a3cb6aebe41e00de741b73eb3a44160ca2bb8c5e6f7e76b0"
     },
     "membership/index.html": {
-      "bytes": 34156,
-      "sha256": "207e021d2b465e37d635bb3a05789bc5266e213f1c124a7d2d7e9e25896afbef"
+      "bytes": 34464,
+      "sha256": "4927907665a616038cc2896834e5d88a50d5f7c1f2ebd7de32b0a8358043e0ad"
     },
     "membership/membership.css": {
       "bytes": 17387,
       "sha256": "7ba008526a8012b76b78e4a8d751c5497eb23f5075f1e13c656aed6a51fe5d29"
     },
     "membership/membership.js": {
-      "bytes": 58367,
-      "sha256": "442b7555aa6f122576aa4e22c4fccbaffab5b7f5b93414c2316114641cc4f597"
+      "bytes": 58819,
+      "sha256": "9cbc12b64ca9b169dbc72695decf14bd677e866e712ac42c89c7d45fd489fe2e"
     },
     "motion.css": {
       "bytes": 8872,
@@ -1160,6 +1160,14 @@
     "shared/shared.js": {
       "bytes": 4840,
       "sha256": "49504e8410eaa7813783e72ed4c6c35632a925bbba1a1bcee04708be4e65eaaf"
+    },
+    "shell-embed.css": {
+      "bytes": 1551,
+      "sha256": "ff343edd411561d96665d235072da44af332cf2319bed59be597baf9633eda95"
+    },
+    "shell-embed.js": {
+      "bytes": 5628,
+      "sha256": "3f7985baaeb4972a6d75674d9a4a7e17555b33f953ba6a418fc6394e69485aa6"
     },
     "sitemap.xml": {
       "bytes": 1442,
@@ -1326,8 +1334,8 @@
       "sha256": "a229ed194226fe40ec8743628b05693326ce128e61aa241de1c7be29d4d6a063"
     },
     "work/index.html": {
-      "bytes": 7039,
-      "sha256": "5083e451b6a5473661fb9002561dcf9ec0aeb0b1f9d1066fb20c6beb72dd4602"
+      "bytes": 7046,
+      "sha256": "1d5fb53e67a38866ebb49525441b4bbb94d0f8f164dcfdcdbf92621167d421e3"
     },
     "work/live-state.js": {
       "bytes": 6598,
@@ -1349,13 +1357,17 @@
       "bytes": 5563,
       "sha256": "b389ab46770643585a8b4e765d002fcf6cb3dd501996284ba05af5710a28f04e"
     },
+    "work/shell-views.js": {
+      "bytes": 6405,
+      "sha256": "e67aa49667a1cb70859a5ad3e2170c68aafc311acf94b92c42f19e9958496e9d"
+    },
     "work/shell.css": {
-      "bytes": 19782,
-      "sha256": "e80561ac25ec5d28aa9954e58876d1c6cdeb457453ad7ce75ce2cbaa4ad16b44"
+      "bytes": 20403,
+      "sha256": "caa4a2de57780f42d4f0acc44a31eeee1310b61b43a43ddd216f808c9fa0902f"
     },
     "work/shell.js": {
-      "bytes": 14344,
-      "sha256": "d6b5ddb8aa3d53c3914ab43c92640a2f97fcf2033376d8ccc9ac56f1fb89c5e3"
+      "bytes": 15908,
+      "sha256": "e8208cb4a67135321d95db48949d03035468c0c39864124654409110e41fc5a4"
     },
     "work/sky-backdrop.js": {
       "bytes": 15311,
@@ -1416,5 +1428,5 @@
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "a16cc1333b7756c07c9c5295a24a9ccf8470398e"
+  "source_sha": "2849f1f5b6434b2d2dd28584d5b09a3850709685"
 }

@@ -12,7 +12,10 @@
 //     state and the conversation's activity_summary / needs_owner in GET /threads) and a dot when it waits for the owner;
 //   - names come from the team panel's roster read (GET /workspaces/{project}/employees), told by home-panels.js;
 //   - in the conversation, an employee's first card of a run shows the face and name, the rest only their words;
-//   - on a narrow window the list is a menu that slides in from the left, the way the app's menu does.
+//   - on a narrow window the list is a menu that slides in from the left, the way the app's menu does;
+//   - the signed-in pages the app opens over its screen (서비스 연결 · AI 연결 · 내 계정 · 멤버십) open in the middle as views
+//     (shell-views.js, stage 2): their rows close the list, the title pill names the open one, and choosing a
+//     conversation closes it.
 // Faces and sizes are the design system's (docs/design-system) — shell.css.
 import { THREAD_EVENT } from './work.js';
 import {
@@ -21,6 +24,7 @@ import {
 } from './shell-model.js';
 import { brand, face, icon, listRow, moreMenu, sectionGroup } from './shell-parts.js';
 import { mountSky } from './sky-backdrop.js';
+import { VIEWS, mountViews } from './shell-views.js';
 
 const NARROW = '(max-width: 860px)';
 
@@ -71,7 +75,10 @@ export function mountShell({ document, window, auth }) {
   refresh?.classList.add('work-circle');
   refresh?.append(icon(document, 'refresh'));
   heading.prepend(toggle, title);
-  heading.append(moreMenu(document));
+  const more = moreMenu(document);
+  heading.append(more);
+  // Its 내 계정 opens as a view of the shell (shell-views.js): the menu closes behind it.
+  more.querySelector('[role="menu"]').addEventListener('click', () => more.querySelector('button').click());
   const scrim = Object.assign(document.createElement('button'), { type: 'button', className: 'work-scrim', tabIndex: -1 });
   scrim.setAttribute('aria-label', '목록 닫기');
   main.append(scrim);
@@ -80,6 +87,10 @@ export function mountShell({ document, window, auth }) {
   // The app's window sky behind the shell (decision 35), with its weather from our /sky/now.
   const sky = mountSky({ document, window, api: (path) => auth.api(path, { cache: 'no-store' }) });
 
+  const views = mountViews({ document, window, layout, onChange: () => {
+    layout.dataset.view = views?.current() ? 'page' : state.openThread ? 'thread' : 'home';
+    draw();
+  } });
   const state = { openThread: '', roster: { key: '', employees: [] }, states: { key: '', map: new Map() }, faces: new Map() };
   const narrow = () => window.matchMedia(NARROW).matches;
 
@@ -89,11 +100,15 @@ export function mountShell({ document, window, auth }) {
     if (open) (list.querySelector('[aria-current="true"]') || list.querySelector('button'))?.focus();
   }
 
+  function closeMenu() {
+    if (!narrow()) return;
+    setMenu(false);
+    toggle.focus();
+  }
+
   function choose(select, value) {
-    if (narrow()) {
-      setMenu(false);
-      toggle.focus();
-    }
+    closeMenu();
+    views.close();
     if (select.value === value && (select !== threads || value === state.openThread)) return;
     select.value = value;
     select.dispatchEvent(new window.Event('change'));
@@ -108,6 +123,8 @@ export function mountShell({ document, window, auth }) {
 
   // A redrawn list has new words on the sky: colour them for the sky behind them now.
   function draw() {
+    views.settle();
+    views.keepAddress();
     drawList();
     sky.redraw();
   }
@@ -140,17 +157,23 @@ export function mountShell({ document, window, auth }) {
           const line = employee ? employeeLine(employee, { state: states().get(employee.id)?.state, thread, lead: employee === lead })
             : { text: row.detail || '' };
           return listRow(document, { id: row.id, title: row.title, detail: line.text, tone: line.tone, dot: thread?.needsOwner,
-            face: characterImage(state.faces.get(row.agent)), current: row.id === state.openThread }, pick(row));
+            face: characterImage(state.faces.get(row.agent)), current: row.id === state.openThread && !views.current() }, pick(row));
         })));
       }
       // 오늘 (the project's home) leads the work and conversations, so the home is always one row away.
-      const home = listRow(document, { id: '', title: '오늘', current: !state.openThread }, () => choose(threads, ''));
+      const home = listRow(document, { id: '', title: '오늘', current: !state.openThread && !views.current() }, () => choose(threads, ''));
       sections.push(sectionGroup(document, THREADS_LABEL, [home, ...(others?.rows || []).map((row) => {
         const line = threadLine(byId.get(row.id));
         return listRow(document, { id: row.id, title: row.title, detail: line?.text, tone: line?.tone,
-          current: row.id === state.openThread }, pick(row));
+          current: row.id === state.openThread && !views.current() }, pick(row));
       })]));
     }
+    // 서비스 연결 · AI 연결 · 내 계정 · 멤버십: the app's own rows for them (내 정보), opened here as views of the shell.
+    sections.push(sectionGroup(document, '', Object.entries(VIEWS).map(([name, view]) =>
+      listRow(document, { id: `view:${name}`, title: view.title, current: views.current() === name }, () => {
+        closeMenu();
+        views.show(name);
+      }))));
     list.replaceChildren(...sections);
     filterRows();
     drawTitle();
@@ -159,6 +182,11 @@ export function mountShell({ document, window, auth }) {
 
   // The head's title pill: the open conversation's employee (face, name · role), else its title; 오늘 on the home.
   function drawTitle() {
+    const page = views.current();
+    if (page) {
+      title.replaceChildren(Object.assign(document.createElement('span'), { className: 'work-title-name', textContent: VIEWS[page].title }));
+      return;
+    }
     const open = optionRows(threads).find((row) => row.id === state.openThread);
     const staff = roster();
     const employee = open?.agent ? staff.find((person) => person.id === open.agent) : null;
@@ -230,7 +258,7 @@ export function mountShell({ document, window, auth }) {
 
   document.addEventListener(THREAD_EVENT, ({ detail }) => {
     state.openThread = detail.thread?.id || '';
-    layout.dataset.view = state.openThread ? 'thread' : 'home';
+    layout.dataset.view = views.current() ? 'page' : state.openThread ? 'thread' : 'home';
     draw();
   });
   document.addEventListener(ROSTER_EVENT, ({ detail }) => {
@@ -255,7 +283,7 @@ export function mountShell({ document, window, auth }) {
   });
   layout.dataset.view = 'home';
   draw();
-  return { list, toggle, draw, sky };
+  return { list, toggle, draw, sky, views };
 }
 
 if (typeof window !== 'undefined' && window.SidekickAuth && !document.documentElement.classList.contains('in-app')) {
