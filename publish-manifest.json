@@ -106,8 +106,8 @@
       "sha256": "152eeaedd91da15d65700cc67faa7079a27651ae2a01d799203c1ff5695e8a74"
     },
     "app-mode.js": {
-      "bytes": 5568,
-      "sha256": "8e7d915b8ee26d26447ff47c1bd80e50d7ca868af4c6487bdf4be88b140520b2"
+      "bytes": 5565,
+      "sha256": "ddd00af9318e99826e73db4e7ecc739c17343c34214010df2dce9c76618ae08b"
     },
     "assets/ai/9router.png": {
       "bytes": 11228,
@@ -1090,8 +1090,8 @@
       "sha256": "8d54806c32800e744452c593fa1dd685db3b3aea1304e0607ba7a253ad200d85"
     },
     "manifest.json": {
-      "bytes": 591,
-      "sha256": "f00ceac48003dafd1ae005ce4e4218ad5b0e1a269d6315481590c1a235034535"
+      "bytes": 585,
+      "sha256": "9460be5194b7510c210995bc53e3104f40b35e384587304919c850bf4752e45e"
     },
     "mcp/index.html": {
       "bytes": 30332,
@@ -1106,8 +1106,8 @@
       "sha256": "6b4f1f7557424f75a3cb6aebe41e00de741b73eb3a44160ca2bb8c5e6f7e76b0"
     },
     "membership/index.html": {
-      "bytes": 34171,
-      "sha256": "e9ecf1d7944b26a6ffa5eee37535d96f532da063fa89cd1b046ad5071250a900"
+      "bytes": 34165,
+      "sha256": "820e8bd20d03d7d17db48dd1517b46e4d93744ab74edfd21d2321a61af5139fe"
     },
     "membership/membership.css": {
       "bytes": 17387,
@@ -1146,8 +1146,8 @@
       "sha256": "6f2abdd0a11b5ebf1fd3adaba29a0b442ebf4913f77f36da4933795699546e9d"
     },
     "shared/index.html": {
-      "bytes": 2068,
-      "sha256": "a1daef66ad2f9b45484b1e03e87544ed8eb32532806676899ef6eb5ae3ca2321"
+      "bytes": 2065,
+      "sha256": "18c4c0ddd56f812c046a28c2c38c65f3b9d05c35f3f2466e13ad19945e33b775"
     },
     "shared/shared.css": {
       "bytes": 1691,
@@ -1312,5 +1312,5 @@
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "8e06ca1454b7e1bcfe8f26de9428948a7bfe06cd"
+  "source_sha": "9d67c13f5cdd32eabe175d379373c82a41337ae3"
 }
