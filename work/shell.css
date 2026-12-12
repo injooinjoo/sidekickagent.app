@@ -147,6 +147,15 @@ body[data-shell] { --header-h: 0px; }
 .work-shell[data-shell] #work-layout > * { grid-column: auto; grid-row: auto; }
 .work-shell[data-shell] #work-layout[data-view="thread"] > :is(#work-home, #goals-panel, #work-team) { display: none; }
 .work-shell[data-shell] :is(#work-thread, #work-home) { background: transparent; padding: 0; border-radius: 0; }
+/* A view (shell-views.js, stage 2): the site's own page in the middle, in place of the conversation; the shell's sky
+   shows through it (/shell-embed.css). Nothing else of the middle stands beside it. */
+.work-shell[data-shell] #work-layout[data-view="page"] > :not(#work-view) { display: none !important; }
+.work-shell[data-shell] #work-view[hidden] { display: none; }
+.work-shell[data-shell] #work-view { padding: 0; background: transparent; }
+.work-view-frame {
+  display: block; width: 100%; height: calc(100vh - 76px); height: calc(100dvh - 76px); border: 0; background: transparent;
+  color-scheme: light dark;
+}
 .work-shell[data-shell] #work-thread:not([hidden]) { display: flex; flex-direction: column; min-height: calc(100vh - 76px); }
 /* The conversation's name lives in the head's title pill; the section keeps its own heading for a screen reader. */
 .work-shell[data-shell] #work-thread-title {

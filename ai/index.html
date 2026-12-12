@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.sidekickagent.app https://api.crws.ai; img-src 'self'; style-src 'self'; script-src 'self' 'sha256-a4vfC2qWsvzDMn5xmJgTdy9n77ZoiKOGpv6R5HM0Tuc=' 'sha256-3uZXpFn4Usr5EAfduptbriE79XX8MFfXHtp4CLdM+hk=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.sidekickagent.app https://api.crws.ai; img-src 'self'; style-src 'self'; script-src 'self' 'sha256-gX3vWJUe8206jI5axPVLCmFle4ljMtakq2rbmTdS/jE=' 'sha256-3uZXpFn4Usr5EAfduptbriE79XX8MFfXHtp4CLdM+hk=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; object-src 'none'" />
   <meta name="referrer" content="no-referrer" />
   <script>(() => {
   'use strict';
@@ -29,7 +29,7 @@
   root.classList.add('ai-receiving');
   setTimeout(() => root.classList.remove('ai-receiving'), 5000);
 })();</script>
-  <script>/* Clickjacking guard: a page framed by another page is hidden, stopped and moved to the top. */ (function () { if (window.top === window.self) return; document.documentElement.style.setProperty('display', 'none', 'important'); try { window.stop(); } catch (e) {} try { window.top.location.replace(window.location.href); } catch (e) {} })();</script>
+  <script>/* Clickjacking guard: a page framed by another page is hidden, stopped and moved to the top; only this site's own shell (/work/) may hold it. */ (function () { if (window.top === window.self) return; try { if (window.parent === window.top && window.top.location.origin === window.location.origin && window.top.location.pathname === '/work/') return; } catch (e) {} document.documentElement.style.setProperty('display', 'none', 'important'); try { window.stop(); } catch (e) {} try { window.top.location.replace(window.location.href); } catch (e) {} })();</script>
   <!-- 위 CSP: 이 페이지가 부르는 곳은 사이드킥 API뿐이다. 키를 넣는 페이지라 사용 분석이나 다른 사이트의 스크립트를 싣지 않는다.
        Google·Apple 로그인은 Supabase로 "이동"할 뿐 이 페이지가 Supabase를 부르지 않고,
        AI 서비스의 로그인 페이지는 새 탭이나 이동으로 열리므로 connect-src에 들이지 않는다.
@@ -40,6 +40,7 @@
        further into the site before anything is drawn; sign-in, the connections
        and the settings below stay. Without it the page is as before. -->
   <script src="/app-mode.js"></script>
+  <script src="/shell-embed.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
@@ -65,6 +66,7 @@
   <meta name="twitter:image:alt" content="crws 로고와 문구: AI 직원 팀에게 일을 맡겨요" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/ai/ai.css" />
+  <link rel="stylesheet" href="/shell-embed.css" />
   <script src="/auth.js" defer></script>
   <script src="/ai/provider-logos.js" defer></script>
   <script src="/ai/connect-check.js" defer></script>
