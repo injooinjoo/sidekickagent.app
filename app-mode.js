@@ -95,7 +95,7 @@
       if (link.closest('.footer')) { link.remove(); return; }
       if (link.classList.contains('brand')) {
         var mark = link.querySelector('img');
-        if (mark) mark.setAttribute('alt', '사이드킥');
+        if (mark) mark.setAttribute('alt', '크루즈');
       }
       unlink(link);
     });
