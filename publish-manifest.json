@@ -1,5 +1,5 @@
 {
-  "export_rules_sha256": "6852a665a1bacf35469d9993ae302e96656b88c324b21a377401f18b8e88dbcf",
+  "export_rules_sha256": "52f20a61a22614ebfeb85a3b8859276a807e17864215322fe5dbbec6e1cdcc97",
   "files": {
     ".nojekyll": {
       "bytes": 0,
@@ -938,8 +938,8 @@
       "sha256": "28d46b56191c625ccd9278f76caae86a2a02104b2d173f84317c340b058ba928"
     },
     "auth.js": {
-      "bytes": 163422,
-      "sha256": "0ea3fd9790f497013818a30041cc7eb6e27b92ed2dd4d9d809e175e697cbce2d"
+      "bytes": 163419,
+      "sha256": "d74bce9212b1a91eb88a1bd9ca2d9e064310c5489d0f1964c4ab106a8c22eb2c"
     },
     "connections/connections.css": {
       "bytes": 5581,
@@ -1274,28 +1274,128 @@
       "sha256": "51b1447a3596a79b6b7bf87ca66c186c0f46f219861794a8629e5f90e18ea752"
     },
     "work/home-panels.js": {
-      "bytes": 7013,
-      "sha256": "acdd1bfdc803dbdc638728e0ae604193f0744a2105ddcd8f80a4b3c652cab6cf"
+      "bytes": 7549,
+      "sha256": "8e6c769ff771ec9246fd6e5b6bb241eaf3f176f5ac4a09ddd27c3c294bb46dd5"
+    },
+    "work/img/characters/01-idea.png": {
+      "bytes": 47323,
+      "sha256": "a0e0dd992fb89a958064594d5bb8ab1bb36a81db5c33c29512b6815600ec39d4"
+    },
+    "work/img/characters/02-plan.png": {
+      "bytes": 43980,
+      "sha256": "ae986c0f669d1227988427f25d2d467579bf7d18e995d97576aa808c3f5a8a5d"
+    },
+    "work/img/characters/03-record.png": {
+      "bytes": 51427,
+      "sha256": "1800b569c6d49474bebe773904ba1c164109f9bd76dc36b4d626219a8a29bd0f"
+    },
+    "work/img/characters/04-organize.png": {
+      "bytes": 42471,
+      "sha256": "83ea15dca387a04a44dc54ccfaacd21d1d82409b0647ce7b63634037921e8431"
+    },
+    "work/img/characters/05-cheer.png": {
+      "bytes": 49909,
+      "sha256": "70e81a73a345e53ac4aea6c7eea7a28d634a318e07f177bbc4dce2a66787363e"
+    },
+    "work/img/characters/06-inspire.png": {
+      "bytes": 48618,
+      "sha256": "0dd5d58ba07f8ab2f03250096fb53decdb9c8ee864c80cbee28e3496cedd14be"
+    },
+    "work/img/characters/07-focus.png": {
+      "bytes": 44568,
+      "sha256": "f798c301cf450e7b8c7350eb2ae18572f1ed174e0c7c9d0a18e58e769916561b"
+    },
+    "work/img/characters/08-explore.png": {
+      "bytes": 44763,
+      "sha256": "e12f5e9042f6df26eb915ed44be1a31931d3795e918b115f7e4f7a05f2e6fb3b"
+    },
+    "work/img/characters/09-remind.png": {
+      "bytes": 50333,
+      "sha256": "0439b7edf615052bab4b485ca7812728dc1b20ae6843c8f4a3ff945fae20d804"
+    },
+    "work/img/sky/sky-cloud-back.png": {
+      "bytes": 213872,
+      "sha256": "63185cef57446ef437383b59cbd4445098732c9f500f565219f0ceb782b76cd6"
+    },
+    "work/img/sky/sky-cloud-front.png": {
+      "bytes": 199709,
+      "sha256": "a229ed194226fe40ec8743628b05693326ce128e61aa241de1c7be29d4d6a063"
     },
     "work/index.html": {
-      "bytes": 6982,
-      "sha256": "74406c80eefdcb49424989b19d5b6fae1ff6b85dd3d151c8702ea585a3c42e88"
+      "bytes": 7039,
+      "sha256": "5083e451b6a5473661fb9002561dcf9ec0aeb0b1f9d1066fb20c6beb72dd4602"
     },
     "work/live-state.js": {
       "bytes": 6598,
       "sha256": "5039cdb34f38b545d7defc6d96947b87c9696cbe48fbd7dc1aa8e572831fccd3"
     },
+    "work/message-cards.js": {
+      "bytes": 4614,
+      "sha256": "f584bc4e09a618117338f892ed8548bab76d34b71062e7e1eca2e7fa16e0ebfd"
+    },
     "work/message-view.js": {
       "bytes": 1641,
       "sha256": "fe1c975c2c676f8096897979476dead4494d88acd1302d0d21824d2e1dee5deb"
+    },
+    "work/shell-model.js": {
+      "bytes": 8429,
+      "sha256": "0b74a46054ecea50bbe8a09ca425e4014f1b4b93173cf8b9d2ca620b849eb85d"
+    },
+    "work/shell-parts.js": {
+      "bytes": 5563,
+      "sha256": "b389ab46770643585a8b4e765d002fcf6cb3dd501996284ba05af5710a28f04e"
+    },
+    "work/shell.css": {
+      "bytes": 19461,
+      "sha256": "9d69d66aaf73763c0348109653e982db40adef53efc2f33f0efd1218aae4a63d"
+    },
+    "work/shell.js": {
+      "bytes": 14344,
+      "sha256": "d6b5ddb8aa3d53c3914ab43c92640a2f97fcf2033376d8ccc9ac56f1fb89c5e3"
+    },
+    "work/sky-backdrop.js": {
+      "bytes": 15311,
+      "sha256": "de5f15ce10308a8c9b4e3d4f698c40b12746fa655fc2c2bb7d8a767f55574e55"
+    },
+    "work/sky/on-sky-text.js": {
+      "bytes": 9808,
+      "sha256": "055952a5f677d09483346ebcac7dea9e9e01f0933c58ac088e469ec5779fae23"
+    },
+    "work/sky/sky-shader.js": {
+      "bytes": 6344,
+      "sha256": "4cbe9f5e32c81d9e8c00b9d3319658ac4679f922f4a7b4b720054abf03634e92"
+    },
+    "work/sky/sky-values.js": {
+      "bytes": 4930,
+      "sha256": "48789c5fe3f36766644f89451f68d1e3ae4a999ca70a00f38bbd008e6c7528ac"
+    },
+    "work/sky/stage-color.js": {
+      "bytes": 3869,
+      "sha256": "c1174965a61645a640f8921899cec7d425bc4212e411194fcd915eb547b64845"
+    },
+    "work/sky/stage-sky.js": {
+      "bytes": 14801,
+      "sha256": "aa7e1db82ec11daec29a9c6cecd31fceedb5d420ddf9257fbf21c206fd1467a0"
+    },
+    "work/sky/stage-star-catalog.js": {
+      "bytes": 23775,
+      "sha256": "61ae64b88ef7c87ef88cdae7aa75ba744b973affb25586210bd048687e97037b"
+    },
+    "work/sky/stage-weather-store.js": {
+      "bytes": 2637,
+      "sha256": "89cb63e79284377b10e14746d7411223361c6c10068474d60eb8c7fe1a366485"
+    },
+    "work/sky/stage-weather.js": {
+      "bytes": 8143,
+      "sha256": "faa8a4df89b13de1b20734f101036a4ee57b0e5e77cde982ca4f3900cb405574"
     },
     "work/thread-message-merge.js": {
       "bytes": 4220,
       "sha256": "0a97f6231a247a393695e95b7a919ad982592386481e8b9705c16486e281d81b"
     },
     "work/thread-model.js": {
-      "bytes": 6274,
-      "sha256": "98cb137f4bee2c6b53f75466bd4af42b386f2d4e2d9994569305b6043398764f"
+      "bytes": 7061,
+      "sha256": "6e9bff274aef04d64ba1df2050188cdc1aee788b8b9ba399105d36ee2c8060d5"
     },
     "work/thread-refresh.js": {
       "bytes": 3696,
@@ -1306,11 +1406,11 @@
       "sha256": "d834466ada50a3254c0f8af9381de58fe17a8fc9cc066340ccc199d41bfce811"
     },
     "work/work.js": {
-      "bytes": 21599,
-      "sha256": "89be2c4cae0001dd695f63c1ec794d6f40661887df665c2d7a2298f545c5033a"
+      "bytes": 22469,
+      "sha256": "eb98c3b444a4bc9dfd5f56a8d3758db3437dd2b12265c2761e19a0b948819f49"
     }
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "9d67c13f5cdd32eabe175d379373c82a41337ae3"
+  "source_sha": "a08c8162c024205f36abfce2333b2620f74cb147"
 }

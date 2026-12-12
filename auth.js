@@ -139,7 +139,7 @@
   // No request got an answer: the person's connection, or Sidekick briefly away
   // (a release answers 503 without the headers a browser needs to read it). Both
   // read the same to the page, so the sentence names neither a server nor blame.
-  const NETWORK_COPY = '사이드킥에 연결하지 못했어요. 인터넷 연결을 확인하거나 잠시 뒤 다시 시도해 주세요.';
+  const NETWORK_COPY = '크루즈에 연결하지 못했어요. 인터넷 연결을 확인하거나 잠시 뒤 다시 시도해 주세요.';
   const SOCIAL_FAILED_COPY = '로그인이 완료되지 않았어요. 다시 시도해 주세요.';
   const EXCHANGE_FAILED_COPY = '로그인은 됐지만 계정을 확인하지 못했어요. 다시 시도해 주세요.';
   const EXPIRED_COPY = '로그인이 만료돼 로그아웃했어요. 다시 로그인해 주세요.';

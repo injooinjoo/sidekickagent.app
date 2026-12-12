@@ -2,12 +2,15 @@
 // project and the studio (studio/studio-panel.js, #8578) of the open conversation. The goals panel mounts itself
 // (goals/goals-mount.js, #8580). work.js owns sign-in, the picker and the open thread; this module only follows them:
 //   - the team shows while #work-home is shown (a project is open) and reads again on 새로고침;
+//   - the team's roster read is told to the shell's list (ROSTER_EVENT), which names the employees' conversations by it;
 //   - the studio follows the THREAD_EVENT work.js sends each time it draws the open conversation, and shows only when
 //     that conversation has results. It sends with work.js's own request/scope, so it never reaches another account.
 // It also adds the web starts (project-start.js, #8534) to the '처음 시작하기' block work.js shows to an account with no
 // project: the same POST /projects/start as /use/<slug>/, landing on this page with the new project chosen.
 import { THREAD_EVENT } from './work.js';
 import { mountTeam } from '../team/team-panel.js';
+import { rosterPath } from '../team/team-model.js';
+import { ROSTER_EVENT } from './shell-model.js';
 import { mountStudio } from '../studio/studio-panel.js';
 import { threadResults } from '../studio/results.js';
 import { APPROVAL, CARDS } from '../studio/contracts.js';
@@ -31,8 +34,13 @@ export function mountTeamOnWorkHome({ document, window, auth, errorCopy }) {
   const scope = () => ({ token: auth.token() || '', userId: auth.user()?.id || '', projectId: projects.value || '' });
   const current = (captured) => captured.token === (auth.token() || '') && captured.userId === (auth.user()?.id || '') &&
     captured.projectId === (projects.value || '');
-  const request = (captured, path, options = {}) => auth.api(path, { ...options, cache: 'no-store',
-    headers: { ...options.headers, Authorization: `Bearer ${captured.token}` } });
+  // The roster the team reads is also the names in the shell's list (shell.js): one read, told to it with its scope.
+  const request = async (captured, path, options = {}) => {
+    const body = await auth.api(path, { ...options, cache: 'no-store',
+      headers: { ...options.headers, Authorization: `Bearer ${captured.token}` } });
+    if (path === rosterPath(captured)) document.dispatchEvent(new window.CustomEvent(ROSTER_EVENT, { detail: { scope: captured, body } }));
+    return body;
+  };
   let shown = '';
   const hide = () => {
     shown = '';
