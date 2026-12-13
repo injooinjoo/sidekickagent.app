@@ -235,7 +235,8 @@
 
   // A free key's quota: a whole limit above 0 and a whole amount used, or nothing (no bar is guessed). The percentage is
   // the server's used_percent (GET /integrations, #8581); an older server without it gets no percentage, never one
-  // worked out here.
+  // worked out here. What is left and whether it is used up are the server's remaining/exhausted (#8934); only an older
+  // server without them gets the old limit - used.
   function freeQuota(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
     const limit = Number.isSafeInteger(value.limit) && value.limit > 0 ? value.limit : 0;
@@ -244,11 +245,13 @@
     const resets = typeof value.resets_at === 'string' && Number.isFinite(Date.parse(value.resets_at)) ? value.resets_at : null;
     const usedPercent = Number.isSafeInteger(value.used_percent) && value.used_percent >= 0 && value.used_percent <= 100
       ? value.used_percent : null;
-    return { limit, used, usedPercent, resetsAt: resets };
+    const remaining = Number.isSafeInteger(value.remaining) && value.remaining >= 0 ? value.remaining : Math.max(0, limit - used);
+    const exhausted = typeof value.exhausted === 'boolean' ? value.exhausted : remaining === 0;
+    return { limit, used, usedPercent, remaining, exhausted, resetsAt: resets };
   }
   // The same sentence as the app (integrations.freeQuotaPresentation): a percentage only, no request counts (owner 2026-10-27).
   function quotaCopy(quota) {
-    const remaining = Math.max(0, quota.limit - quota.used);
+    const remaining = quota.exhausted ? 0 : quota.remaining;
     let reset = '';
     const at = quota.resetsAt ? Date.parse(quota.resetsAt) : NaN;
     if (Number.isFinite(at)) {
@@ -544,7 +547,17 @@
     head.append(node('h3', item.name));
     if (item.info) head.append(node('span', '앱에서 연결', 'service-state app-only'));
     else head.append(node('span', connectionLabels[item.status], `service-state${item.status === 'connected' ? ' connected' : ['expired', 'error'].includes(item.status) ? ' attention' : ''}`));
-    card.append(head);
+    const header = node('div');
+    const rendered = window.crwsRender?.(header, 'service', {
+      name: item.name, status: head.lastChild.textContent,
+      tone: head.lastChild.className.slice('service-state'.length),
+      actions: item.actions.map(action => ({
+        id: action, label: ACTION_COPY[action], secondary: action === 'disconnect' || action === 'test',
+        disabled: Boolean(state.busy) || (action === 'connect' && item.status === 'unavailable'),
+        select: () => act(item.id, action),
+      })),
+    });
+    card.append(rendered ? header : head);
     if (item.accountLabel) card.append(node('p', item.accountLabel));
     if (item.keyHint) card.append(node('p', `키 끝자리 ${item.keyHint}`));
     if (item.detail) card.append(node('p', item.detail));
@@ -575,7 +588,7 @@
     }
     const actions = node('div', '', 'service-actions');
     // 연결 on a row that is not ready yet stays visible and disabled.
-    for (const action of item.actions) {
+    if (!rendered) for (const action of item.actions) {
       const control = button(ACTION_COPY[action], () => act(item.id, action), action === 'disconnect' || action === 'test');
       control.disabled = Boolean(state.busy) || (action === 'connect' && item.status === 'unavailable');
       actions.append(control);
@@ -664,7 +677,7 @@
       }
       groups.append(section);
     }
-    $('catalog-empty').textContent = search ? '찾는 연동이 없어요.' : '아직 연결할 수 있는 연동이 없어요.';
+    $('catalog-empty').textContent = search ? '찾는 서비스가 없어요.' : '아직 연결할 수 있는 서비스가 없어요.';
     $('catalog-panel').hidden = false; $('catalog-empty').hidden = visible.length > 0;
   }
   function setBusy(scope) {
@@ -911,9 +924,14 @@
         seen.add(row.id); return [{ id: row.id, name: text(row.name, 120) || '이름 없는 프로젝트', ready: row.ready === true }];
       });
       const handoff = auth.webHandoffWorkspace();
-      const requested = handoff?.required ? handoff.workspaceId : new URLSearchParams(window.location.search).get('workspace');
+      // An explicit provider return or app handoff has priority. Embedded navigation
+      // otherwise follows the shell's project, never an unrelated first account.
+      const embedded = document.documentElement.classList.contains('in-shell');
+      const project = embedded ? window.parent.document.getElementById('work-projects')?.value : '';
+      const requested = handoff?.required ? handoff.workspaceId :
+        new URLSearchParams(window.location.search).get('workspace') || project;
       const owned = state.projects.find((row) => row.id === requested)?.id;
-      if (handoff?.required && !owned) {
+      if ((handoff?.required || (embedded && requested)) && !owned) {
         $('signin-gate').hidden = false;
         status('signin-status', '선택한 프로젝트를 확인하지 못했어요. 앱에서 다시 열어 주세요.', true);
         return;

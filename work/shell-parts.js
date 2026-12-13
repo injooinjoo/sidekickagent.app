@@ -5,12 +5,13 @@
 //   listRow(document, row, onPick)        ListRow: face, name, StatusPill line (dot + words) and an UnreadDot
 //   sectionGroup(document, label, rows)   SectionHeader + the glass ListRow panel
 //   brand(document)                       the crws wordmark linking home (light and dark files, as the site header)
-//   moreMenu(document)                    the head's ⋯ circle and its menu: 내 계정 · 도움말 (the site header's links)
+//   moreMenu(document, profileViews)      right menu, with profile links on the static shell
 
 const PATHS = {
   search: ['M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14', 'm20 20-3.5-3.5'],
   send: ['M12 19V5', 'M5 12l7-7 7 7'],
   refresh: ['M20 12a8 8 0 1 1-2.34-5.66', 'M20 4v5h-5'],
+  account: ['M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 20a8 6 0 0 1 16 0Z'],
   more: ['M5 12h.01', 'M12 12h.01', 'M19 12h.01'],
   menu: ['M4 7h16', 'M4 12h16', 'M4 17h10'],
 };
@@ -85,16 +86,16 @@ export function brand(document) {
   return link;
 }
 
-export function moreMenu(document) {
+export function moreMenu(document, profileViews) {
   const wrap = Object.assign(document.createElement('div'), { className: 'work-more' });
   const button = Object.assign(document.createElement('button'), { type: 'button', className: 'work-circle' });
-  button.setAttribute('aria-label', '더 보기');
+  button.setAttribute('aria-label', profileViews ? '내 정보' : '더 보기');
   button.setAttribute('aria-haspopup', 'menu');
   button.setAttribute('aria-expanded', 'false');
-  button.append(icon(document, 'more'));
+  button.append(icon(document, profileViews ? 'account' : 'more'));
   const menu = Object.assign(document.createElement('div'), { className: 'work-more-menu', hidden: true });
   menu.setAttribute('role', 'menu');
-  for (const [href, words] of [['/account/', '내 계정'], ['/support/', '도움말']]) {
+  for (const { path: href, title: words } of [...(profileViews || []), { path: '/support/', title: '도움말' }]) {
     const link = Object.assign(document.createElement('a'), { href, textContent: words });
     link.setAttribute('role', 'menuitem');
     menu.append(link);

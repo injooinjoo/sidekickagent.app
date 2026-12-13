@@ -1,7 +1,7 @@
 // The web team panel (#8579): the project's employees in a list, one opened with its role, work, voice and an edit of
 // its name and role. The data is the app's (team-model.js); nothing here guesses a state the server did not give.
 //
-//   const team = mountTeam({ document, host, request, current, failed, errorCopy })
+//   const team = mountTeam({ document, host, ui, request, current, failed, errorCopy })
 //   team.show(scope)   scope = { generation, token, userId, projectId } of the signed-in page, or null to clear
 //
 // Reading sends GET /workspaces/{project}/employees once per show; opening an employee reads its criteria
@@ -20,7 +20,8 @@ const NOT_ALLOWED = '이 직원을 고칠 권한이 없어요.';
 const VOICE_SAVED = '목소리를 바꿨어요.';
 const VOICE_REFUSED = '고를 수 없는 목소리예요.';
 
-export function mountTeam({ document, host, request, current, failed = () => {}, errorCopy = (_e, fallback) => fallback }) {
+export function mountTeam({ document, host, ui, request, current, failed = () => {}, errorCopy = (_e, fallback) => fallback }) {
+  const t = ui?.t || (key => key);
   const el = (tag, props = {}, ...children) => {
     const node = Object.assign(document.createElement(tag), props);
     node.append(...children.filter(Boolean));
@@ -30,10 +31,10 @@ export function mountTeam({ document, host, request, current, failed = () => {},
   const status = el('p', { className: 'team-status' });
   status.setAttribute('role', 'status');
   const list = el('ul', { className: 'team-list' });
-  list.setAttribute('aria-label', '직원 목록');
-  const empty = el('p', { className: 'team-empty', textContent: '이 프로젝트에는 아직 직원이 없어요.', hidden: true });
+  list.setAttribute('aria-label', t('직원 목록'));
+  const empty = el('p', { className: 'team-empty', textContent: t('이 프로젝트에는 아직 직원이 없어요.'), hidden: true });
   const detail = el('section', { className: 'team-detail', hidden: true });
-  detail.setAttribute('aria-label', '직원 정보');
+  detail.setAttribute('aria-label', t('직원 정보'));
   host.classList.add('team');
   host.replaceChildren(el('div', { className: 'team-side' }, list, empty), el('div', { className: 'team-main' }, detail, status));
 
@@ -41,7 +42,9 @@ export function mountTeam({ document, host, request, current, failed = () => {},
   const opened = () => state.employees.find((employee) => employee.id === state.openedId) || null;
 
   function drawList() {
-    list.replaceChildren(...state.employees.map((employee) => {
+    if (ui) ui.items(list, 'team', state.employees.map(({ id, name, role }) =>
+      ({ id, title: role ? `${name} · ${role}` : name })), state.openedId, openEmployee);
+    else list.replaceChildren(...state.employees.map((employee) => {
       const open = el('button', { type: 'button', className: 'team-item',
         textContent: employee.role ? `${employee.name} · ${employee.role}` : employee.name });
       if (employee.id === state.openedId) open.setAttribute('aria-current', 'true');
@@ -54,6 +57,11 @@ export function mountTeam({ document, host, request, current, failed = () => {},
   function drawDetail() {
     const employee = opened();
     detail.hidden = !employee;
+    if (ui) return ui.employee(detail, employee, {
+      revision: state.persona?.soulSha, saving: state.saving, identity: state.identity && stateLine(state.identity.state),
+      voice: employee && voiceField(employee), unsupported: [TEAM_UNSUPPORTED, AVATAR_REASON],
+      save: edits => saveEmployee(employee, edits),
+    });
     if (!employee) return detail.replaceChildren();
     const name = el('input', { id: 'team-name', value: employee.name, maxLength: 80, required: true, autocomplete: 'off' });
     const role = el('input', { id: 'team-role', value: employee.role, maxLength: 200, autocomplete: 'off' });
@@ -62,8 +70,8 @@ export function mountTeam({ document, host, request, current, failed = () => {},
     name.addEventListener('input', sync);
     sync();
     const form = el('form', { className: 'team-edit' },
-      el('label', { htmlFor: 'team-name', textContent: '이름' }), name,
-      el('label', { htmlFor: 'team-role', textContent: '역할' }), role, save);
+      el('label', { htmlFor: 'team-name', textContent: t('이름') }), name,
+      el('label', { htmlFor: 'team-role', textContent: t('역할') }), role, save);
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       saveEmployee(employee, { name: name.value, role: role.value });
@@ -80,15 +88,15 @@ export function mountTeam({ document, host, request, current, failed = () => {},
 
   // The stored voice as a line; with the server's voices, a choice among them that saves on pick.
   function voiceField(employee) {
-    const line = `목소리: ${voiceLine(employee.voice)}`;
+    const line = employee.voice ? `${t('목소리')}: ${voiceLine(employee.voice)}` : t(voiceLine(null));
     if (!state.voices.length) return el('p', { className: 'team-voice', textContent: line });
     const pick = el('select', { id: 'team-voice', disabled: state.saving });
-    if (!employee.voice) pick.append(el('option', { value: '', textContent: voiceLine(null), selected: true, disabled: true }));
+    if (!employee.voice) pick.append(el('option', { value: '', textContent: t(voiceLine(null)), selected: true, disabled: true }));
     pick.append(...state.voices.map((voice) => el('option', { value: voice.id, textContent: voiceLine(voice),
       selected: voice.id === employee.voice?.id })));
     pick.value = employee.voice?.id || '';
     pick.addEventListener('change', () => saveVoice(employee, pick.value));
-    return el('div', { className: 'team-edit' }, el('label', { htmlFor: 'team-voice', textContent: '목소리' }), pick);
+    return el('div', { className: 'team-edit' }, el('label', { htmlFor: 'team-voice', textContent: t('목소리') }), pick);
   }
 
   function replace(employee) {
@@ -156,16 +164,16 @@ export function mountTeam({ document, host, request, current, failed = () => {},
     if (state.saving || !captured || !live(captured) || !voiceId || voiceId === employee.voice?.id) return;
     const save = voiceSave(employee.id, voiceId, captured);
     state.saving = true;
-    status.textContent = '저장하고 있어요.';
+    status.textContent = t('저장하고 있어요.');
     try {
       const identity = identityFromResponse(await request(captured, save.path, { method: save.method, body: JSON.stringify(save.body) }), employee.id);
       if (!live(captured)) return;
       takeIdentity(identity);
-      status.textContent = VOICE_SAVED;
+      status.textContent = t(VOICE_SAVED);
     } catch (error) {
       if (!live(captured)) return;
-      if (error?.status === 400) status.textContent = VOICE_REFUSED;
-      else if (error?.status === 403) status.textContent = NOT_ALLOWED;
+      if (error?.status === 400) status.textContent = t(VOICE_REFUSED);
+      else if (error?.status === 403) status.textContent = t(NOT_ALLOWED);
       else {
         failed(error);
         status.textContent = errorCopy(error, SAVE_FAILED);
@@ -185,24 +193,24 @@ export function mountTeam({ document, host, request, current, failed = () => {},
     try {
       save = employeeSave(employee, state.persona, edits, captured);
     } catch (_error) {
-      status.textContent = '이름을 적어 주세요.';
+      status.textContent = t('이름을 적어 주세요.');
       return;
     }
     state.saving = true;
     drawDetail();
-    status.textContent = '저장하고 있어요.';
+    status.textContent = t('저장하고 있어요.');
     try {
       const answer = await request(captured, save.path, { method: save.method, body: JSON.stringify(save.body) });
       if (!live(captured)) return;
       replace(savedEmployee(employee, answer));
       if (state.persona) state.persona = { ...state.persona, name: opened().name, role: opened().role, soulSha: savedSoulSha(answer) };
-      status.textContent = '저장했어요.';
+      status.textContent = t('저장했어요.');
     } catch (error) {
       if (!live(captured)) return;
       if (error?.status === 409) {
-        status.textContent = PERSONA_CONFLICT_COPY;
+        status.textContent = t(PERSONA_CONFLICT_COPY);
         reloadPersona(captured, employee.id);
-      } else if (error?.status === 403) status.textContent = NOT_ALLOWED;
+      } else if (error?.status === 403) status.textContent = t(NOT_ALLOWED);
       else {
         failed(error);
         status.textContent = errorCopy(error, SAVE_FAILED);
@@ -220,7 +228,7 @@ export function mountTeam({ document, host, request, current, failed = () => {},
     Object.assign(state, { scope: captured || null, employees: [], openedId: '', persona: null, identity: null, saving: false });
     drawList();
     drawDetail();
-    status.textContent = captured ? '직원을 불러오고 있어요.' : '';
+    status.textContent = captured ? t('직원을 불러오고 있어요.') : '';
     if (!captured) return;
     try {
       const employees = rosterFromResponse(await request(captured, rosterPath(captured)), captured);

@@ -1314,15 +1314,43 @@
     else { invalidateWebLogin(); followOtherTab(); }
   });
 
+  // BEGIN generated apiClient.mjs
+  // Auth lifetimes, deadlines, shared reads and HTTP status handling belong to the platform.
+  // Keep the serialized bytes available for integrity checks before sending.
+  /** @typedef {{method?:string, headers?:Record<string,string>, body?:unknown, signal?:AbortSignal}} ApiOptions */
+  /** @typedef {{code?:string, message_user?:string, reason?:string}} ApiDetail */
+  /**
+   * @param {string} API_ORIGIN
+   * @param {string} path
+   * @param {ApiOptions} requestOptions
+   * @param {{token?:string, encoded?:boolean}} session
+   */
+  function apiRequest(API_ORIGIN, path, requestOptions = {}, session = {}) {
+    const { encoded = false } = session;
+    if (typeof path !== 'string' || !/^\/(?![\\/])/.test(path)) throw new Error('Invalid API path');
+    const { body, ...rest } = requestOptions;
+    if (encoded && body != null && typeof body !== 'string') throw new Error('Expected serialized JSON');
+    /** @type {Record<string,string>} */
+    const headers = { ...(encoded || body ? { 'Content-Type': 'application/json' } : {}), ...requestOptions.headers };
+    if (!Object.keys(headers).some(key => key !== 'Authorization' && key.toLowerCase() === 'authorization')) {
+      if (session.token && !headers.Authorization) headers.Authorization = `Bearer ${session.token}`;
+    }
+    const init = encoded ? { ...rest, headers, body: /** @type {string|undefined} */ (body) }
+      : { ...rest, headers, body: requestOptions.body ? JSON.stringify(requestOptions.body) : undefined };
+    return { url: API_ORIGIN + path, init, send: (request = init) => fetch(`${API_ORIGIN}${path}`, request) };
+  }
+
+  /** @param {{detail?:string|ApiDetail}|null} payload */
+  function apiDetail(payload) {
+    return payload?.detail ?? null;
+  }
+  // END generated apiClient.mjs
+
   async function api(path, options = {}) {
     const { onResponseHeaders, ...requestOptions } = options;
-    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
-    // A call that names its own bearer (the Google/Apple exchange, 로그아웃)
-    // keeps it.
-    if (session.token && !headers.Authorization) headers.Authorization = `Bearer ${session.token}`;
     let response;
     try {
-      response = await fetch(`${API_ORIGIN}${path}`, { ...requestOptions, headers });
+      response = await apiRequest(API_ORIGIN, path, requestOptions, { token: session.token, encoded: true }).send();
     } catch (cause) {
       const error = new Error('network_failed');
       error.status = 0;
@@ -1341,7 +1369,7 @@
       error.status = response.status;
       error.network = false;
       // 서버가 준 짧은 사유 코드만 들고 간다. 화면 문구는 부르는 페이지가 정한다.
-      const detail = data ? data.detail : null;
+      const detail = apiDetail(data);
       error.detail = typeof detail === 'string' ? detail : '';
       error.code = detail && typeof detail === 'object' && typeof detail.code === 'string' ? detail.code : error.detail;
       // The server's own reason (e.g. why entry is held, #8532), passed through as it came.
@@ -1825,6 +1853,8 @@
       // A nested close event can arrive after the parent has started closing.
       // Keep the parent's restored focus on the button that opened it.
       const parent = sheet.closest('.signin-sheet');
+      // The user may already have tabbed into the parent before the close event arrives.
+      if (sheet.open || (parent?.contains(document.activeElement) && !sheet.contains(document.activeElement))) return;
       if (!alternativesButton().hidden && (!parent || (!parent.hidden && parent.classList.contains('is-open'))))
         alternativesButton().focus();
     });

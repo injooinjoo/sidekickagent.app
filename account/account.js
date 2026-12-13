@@ -9,7 +9,7 @@
   // sign-in gate on the shared sheet; Google and Apple come back here (auth.js
   // RETURN_PATHS).
   //
-  // It reads seven routes and changes two settings: the tickets' auto-use switch
+  // It reads account data and changes two settings: the tickets' auto-use switch
   // (PUT /usage/tickets/auto-use) and 실행 방식 (PUT /settings/execution-policy, FREE-5 2026-10-26: 무료만 쓰기 /
   // 무료 먼저(기본) / 품질 우선, the same words as the app; the monthly paid budget in credits is not shown). GET /usage/credits and GET /usage/tickets give
   // the numbers, GET /usage/breakdown where the credits went (사용량, owner
@@ -21,7 +21,7 @@
   // connected once and every project of the account runs on it, so the page shows
   // it once -- GET /workspaces/ai-engine-targets names a project that can answer
   // for it, and GET /ai-engine-connections through that project is the account's
-  // connection, the same answer /ai/ lists. No account id is shown: a phone
+  // connection list. GET /ai-engine-connections/active identifies the selected engine. No account id is shown: a phone
   // account's id carries the whole number.
   // No payment starts here. Subscribers use the server-derived manage_url;
   // everyone else is on Free and can view plans and top-ups on the membership page.
@@ -178,6 +178,10 @@
     return Number(value).toLocaleString('ko-KR');
   }
 
+  function renderRows(host, pairs) {
+    if (!window.crwsRender?.(host, 'rows', { pairs })) fill(host, rowsOf(pairs));
+  }
+
   function rowsOf(pairs) {
     return pairs.map(([label, value]) => el('div', {}, [el('dt', { text: label }), el('dd', { text: value })]));
   }
@@ -243,7 +247,7 @@
     if (account.displayName) rows.push(['표시 이름', account.displayName]);
     if (account.joined) rows.push(['가입일', account.joined]);
     if (account.linked.length) rows.push(['연결된 로그인 방법', account.linked.join(' · ')]);
-    fill($('profile-rows'), rows.map(([label, value]) => el('div', {}, [el('dt', { text: label }), el('dd', { text: value })])));
+    renderRows($('profile-rows'), rows);
     $('profile-rows').hidden = false;
     setStatus('profile-status', '', false);
     $('profile-retry').hidden = true;
@@ -295,7 +299,7 @@
       note = '결제수단 없이 계속 쓸 수 있어요.';
       action = el('a', { className: 'account-button', href: '/membership/', text: '요금제 보기' });
     }
-    fill($('membership-rows'), rows.map(([label, value]) => el('div', {}, [el('dt', { text: label }), el('dd', { text: value })])));
+    renderRows($('membership-rows'), rows);
     $('membership-rows').hidden = false;
     $('membership-note').textContent = note;
     $('membership-note').hidden = !note;
@@ -403,7 +407,7 @@
       rows.push([INCLUDED_TITLE, INCLUDED_NONE]);
       if (credits.topup !== null && credits.topup > 0) rows.push(['충전한 사용량', '남아 있어요']);
       if (credits.runs) rows.push(['오늘 업무 실행', `${number(credits.runs.used)} / ${number(credits.runs.limit)}회`]);
-      fill($('credits-rows'), rowsOf(rows));
+      renderRows($('credits-rows'), rows);
       $('credits-rows').hidden = false;
       $('credits-gauge').hidden = true;
       $('credits-note').textContent = `${OWN_CONNECTION_OK}.`;
@@ -419,7 +423,7 @@
     else if (credits.periodEnd || credits.nextRefill) rows.push(['다음 초기화', dateOf((credits.periodEnd || credits.nextRefill) / 1000)]);
     if (credits.topup !== null) rows.push(['충전한 사용량', credits.topup > 0 ? '남아 있어요' : '없어요']);
     if (credits.runs) rows.push(['오늘 업무 실행', `${number(credits.runs.used)} / ${number(credits.runs.limit)}회`]);
-    fill($('credits-rows'), rowsOf(rows));
+    renderRows($('credits-rows'), rows);
     $('credits-rows').hidden = false;
     const bar = $('credits-gauge');
     bar.setAttribute('max', '100');
@@ -663,6 +667,11 @@
   }
 
   function usageBlock(title, pairs, note, bar = null) {
+    if (window.crwsRender) {
+      const host = el('div', { className: 'usage-block' });
+      const meter = bar && { value: bar.value, label: bar.getAttribute('aria-label') };
+      if (window.crwsRender(host, 'usage', { title, pairs, note, meter })) return host;
+    }
     return el('div', { className: 'usage-block' }, [
       el('h3', { text: title }),
       pairs.length ? el('dl', { className: 'account-rows' }, rowsOf(pairs)) : null,
@@ -1012,9 +1021,10 @@
     return value
       .filter((row) => row && typeof row === 'object' && !row.agent_id && PROVIDER_ID.test(String(row.provider || '')))
       .map((row) => ({
+        id: typeof row.id === 'string' && SAFE_ID.test(row.id) ? row.id : '',
         provider: String(row.provider),
         model: cleanText(row.model, 160),
-        connected: row.status === 'connected' && row.readiness === 'ready'
+        connected: row.status === 'connected'
       }));
   }
 
@@ -1036,23 +1046,22 @@
   function renderAi() {
     const ai = state.ai;
     if (!ai) return;
-    const connection = ai.connections.find((row) => row.connected) || ai.connections[0] || null;
-    if (!connection) {
-      $('ai-rows').hidden = true;
-      setStatus('ai-status', '연결한 AI가 아직 없어요. 한 번 연결하면 내 모든 프로젝트에서 같이 써요.', false);
-      fill($('ai-actions'), [aiLink('AI 연결', true)]);
-      $('ai-actions').hidden = false;
-      return;
-    }
-    const rows = [['AI', providerName(connection.provider)]];
-    if (connection.model) rows.push(['모델', connection.model]);
-    rows.push(['상태', connection.connected ? '연결됨' : '다시 연결 필요']);
+    const { choice, connections } = ai;
+    const credits = choice.engine === 'sidekick';
+    const connection = credits ? null : connections.find(row => row.id && row.id === choice.connection_id);
+    const reconnect = !credits && (choice.status === 'needs_reconnect' || !connection?.connected);
+    const provider = connection?.provider || (typeof choice.provider === 'string' && PROVIDER_ID.test(choice.provider) ? choice.provider : '');
+    const name = provider ? providerName(provider) : '';
+    const rows = [['AI', credits ? (name ? '크루즈 AI · ' + name : '크루즈 AI') : name || '내 AI']];
+    const model = credits ? cleanText(choice.model, 160) : connection?.model;
+    if (model) rows.push(['모델', model]);
+    rows.push(['상태', reconnect ? '다시 연결 필요' : credits ? '사용 중' : '연결됨']);
     const owner = accountName(state.account);
     if (owner) rows.push(['크루즈 계정', owner]);
     fill($('ai-rows'), rows.map(([label, value]) => el('div', {}, [el('dt', { text: label }), el('dd', { text: value })])));
     $('ai-rows').hidden = false;
-    setStatus('ai-status', connection.connected ? '' : '새 업무만 잠시 멈춰요. AI 연결 관리에서 같은 AI를 다시 연결해 주세요.', false);
-    fill($('ai-actions'), [aiLink('AI 연결 관리', false)]);
+    setStatus('ai-status', reconnect ? 'AI 연결 관리에서 같은 AI를 다시 연결해 주세요.' : '', false);
+    fill($('ai-actions'), [credits && !connections.length ? aiLink('AI 연결', true) : aiLink('AI 연결 관리', false)]);
     $('ai-actions').hidden = false;
   }
 
@@ -1110,9 +1119,15 @@
     const userId = user && SAFE_ID.test(String(user.id || '')) ? String(user.id) : '';
     if (!userId) { aiFailed(null); return; }
     let connections = null;
+    let choice;
     try {
       const query = new URLSearchParams({ workspace_id: project.id, user_id: userId }).toString();
-      connections = sanitizeAiConnections(await api(`/ai-engine-connections?${query}`, { method: 'GET' }));
+      const [active, list] = await Promise.all([
+        api(`/ai-engine-connections/active?${query}`, { method: 'GET' }),
+        api(`/ai-engine-connections?${query}`, { method: 'GET' })
+      ]);
+      choice = active;
+      connections = sanitizeAiConnections(list);
     } catch (error) {
       if (seq !== state.seq) return;
       if (refused(error)) return;
@@ -1120,8 +1135,13 @@
       return;
     }
     if (seq !== state.seq) return;
-    if (!connections) { aiFailed(null); return; }
-    state.ai = { connections };
+    if (!connections || !['sidekick', 'connected'].includes(choice?.engine)
+        || (choice.engine === 'connected' && choice.status !== 'needs_reconnect'
+          && !connections.some(row => row.id && row.id === choice.connection_id))) {
+      aiFailed(null);
+      return;
+    }
+    state.ai = { connections, choice };
     setStatus('ai-status', '', false);
     renderAi();
   }

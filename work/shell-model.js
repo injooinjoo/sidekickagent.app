@@ -130,16 +130,16 @@ function activityOf(thread) {
 }
 const activeThread = (thread) => Boolean(thread?.activityKind) && !QUIET_KINDS.has(thread.activityKind);
 
-export function employeeLine(employee, { state = 'idle', thread = null, lead = false } = {}) {
-  if (thread?.needsOwner || state === 'approval') return { text: NEEDS_OWNER_LINE, tone: 'attention' };
+export function employeeLine(employee, { state = 'idle', thread = null, lead = false, t = key => key } = {}) {
+  if (thread?.needsOwner || state === 'approval') return { text: t(NEEDS_OWNER_LINE), tone: 'attention' };
   if (state === 'working' || activeThread(thread)) {
-    return { text: (activeThread(thread) && activityOf(thread)) || WORKING_LINE, tone: 'working' };
+    return { text: (activeThread(thread) && activityOf(thread)) || t(WORKING_LINE), tone: 'working' };
   }
-  return { text: lead ? '팀장' : oneLine(employee?.role) || '대기 중' };
+  return { text: lead ? t('팀장') : oneLine(employee?.role) || t('대기 중') };
 }
 
-export function threadLine(thread) {
-  if (thread?.needsOwner) return { text: '확인 필요', tone: 'attention' };
-  if (activeThread(thread)) return { text: activityOf(thread) || '진행 중', tone: 'working' };
+export function threadLine(thread, t = key => key) {
+  if (thread?.needsOwner) return { text: t('확인 필요'), tone: 'attention' };
+  if (activeThread(thread)) return { text: activityOf(thread) || t('진행 중'), tone: 'working' };
   return null;
 }

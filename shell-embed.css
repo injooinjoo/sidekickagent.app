@@ -20,3 +20,10 @@ html.in-shell main {
 html.in-shell main > section:first-child > h1:first-child {
   position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
+
+/* Keep consent reachable without covering the account or plan in the narrow shell. */
+@media (max-width: 520px) {
+  html.in-shell .sidekick-consent {
+    position: static; margin: var(--ds-space-lg) auto; max-width: 100%; box-sizing: border-box;
+  }
+}

@@ -5,19 +5,19 @@
 // the bearer captured for that read, so a switched account never sees the previous account's rows.
 import { mountGoalsPanel } from './goals-panel.js';
 
-export function mountGoalsOnWorkHome({ document, window, auth, errorCopy = () => '' }) {
+export function mountGoalsOnWorkHome({ document, window, auth, ui, errorCopy = () => '' }) {
   const home = document.getElementById('work-home');
   const projects = document.getElementById('work-projects');
   if (!home || !projects || !auth) return null;
   const root = Object.assign(document.createElement('section'), { id: 'goals-panel', className: 'work-panel goals-panel', hidden: true });
-  root.setAttribute('aria-label', '목표와 루틴');
+  root.setAttribute('aria-label', ui?.t('목표와 루틴') || '목표와 루틴');
   home.after(root);
   let shown = '';
   let token = '';
 
   const request = (path, options = {}) => auth.api(path, { ...options, cache: 'no-store',
     headers: { ...options.headers, Authorization: `Bearer ${token}` } });
-  const panel = mountGoalsPanel({ root, document, request, errorCopy, onAuthLost: () => hide() });
+  const panel = mountGoalsPanel({ root, document, request, errorCopy, ui, locale: ui?.locale, onAuthLost: () => hide() });
 
   function hide() {
     shown = '';
@@ -44,6 +44,6 @@ export function mountGoalsOnWorkHome({ document, window, auth, errorCopy = () =>
   return { root, follow };
 }
 
-if (typeof window !== 'undefined' && window.SidekickAuth && !document.documentElement.classList.contains('in-app')) {
+if (typeof window !== 'undefined' && window.SidekickAuth && !document.getElementById('crws-work') && !document.documentElement.classList.contains('in-app')) {
   mountGoalsOnWorkHome({ document, window, auth: window.SidekickAuth, errorCopy: window.SidekickClientContracts?.errorCopy });
 }
