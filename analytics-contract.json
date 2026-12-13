@@ -388,7 +388,8 @@
         "home_slot",
         "space_list",
         "chat",
-        "notification"
+        "notification",
+        "widget"
       ]
     },
     "space_part_count": {

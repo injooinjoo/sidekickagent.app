@@ -48,11 +48,24 @@ export function shellAddress(search, name) {
   return `/work/${kept.toString() ? `?${kept}` : ''}`;
 }
 
-export function mountViews({ document, window, layout, onChange = () => {} }) {
+export function mountViews({ document, window, layout, t = key => key, onChange = () => {} }) {
   const section = Object.assign(document.createElement('section'), { id: 'work-view', className: 'work-view', hidden: true });
   const frame = document.createElement('iframe');
   frame.className = 'work-view-frame';
   frame.setAttribute('referrerpolicy', 'no-referrer');
+  const standalone = Object.assign(document.createElement('a'), {
+    className: 'work-button', target: '_blank', rel: 'noopener noreferrer',
+  });
+  // The edge refuses even same-origin frames on the account and connection pages.
+  // A refused document fires load without running shell-embed.js. Never replay a
+  // return query after the embedded page has already started handling it.
+  let started = false;
+  frame.addEventListener('crws-view-ready', () => { started = true; });
+  function resetFrame() {
+    started = false;
+    standalone.remove();
+    frame.style.removeProperty('display');
+  }
   section.append(frame);
   layout.append(section);
 
@@ -68,6 +81,7 @@ export function mountViews({ document, window, layout, onChange = () => {} }) {
 
   function show(name, query = '') {
     if (!Object.hasOwn(VIEWS, name)) return;
+    resetFrame();
     open = name;
     frame.title = VIEWS[name].title;
     frame.src = frameAddress(name, query);
@@ -93,6 +107,7 @@ export function mountViews({ document, window, layout, onChange = () => {} }) {
 
   function close() {
     if (!open) return false;
+    resetFrame();
     open = '';
     section.hidden = true;
     // An empty frame: the page inside stops its reads (서비스 연결 checks every 15 seconds while shown).
@@ -105,6 +120,26 @@ export function mountViews({ document, window, layout, onChange = () => {} }) {
   // The page inside went to another view of the shell (its own links stay in the frame): follow it.
   frame.addEventListener('load', () => {
     if (!open) return;
+    if (!started && !frame.contentDocument && open !== 'membership' && !layout.hidden) {
+      const url = new URL(frame.src);
+      if (url.origin !== window.location.origin || viewOfPath(url.pathname) !== open) return;
+      // During a rolling release an older standalone script can redirect back here.
+      // Do not submit a return twice or put a callback query in a fallback link.
+      if (url.searchParams.has('crws_page')) url.search = '';
+      const returning = Boolean(url.search);
+      url.searchParams.set('crws_page', '1');
+      if (returning) {
+        // Keep provider state in its own tab. No query is put in a visible link.
+        started = true;
+        window.location.replace(url.href);
+        return;
+      }
+      frame.style.display = 'none';
+      standalone.href = url.href;
+      standalone.textContent = t(VIEWS[open].title);
+      section.append(standalone);
+      return;
+    }
     let path = '';
     try { path = frame.contentWindow.location.pathname; } catch { path = ''; }
     const name = viewOfPath(path);

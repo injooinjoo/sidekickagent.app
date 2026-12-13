@@ -1,7 +1,7 @@
 // The web studio panel (#8578): the results of the open conversation as a list with a kind filter, one result opened
 // wide with its versions, drawn by the shared A2UI renderer (a2ui/render.js), and a revision request.
 //
-//   const studio = mountStudio({ document, window, host, renderer, renderFile, request, scope, current, failed,
+//   const studio = mountStudio({ document, window, host, ui, renderer, renderFile, request, scope, current, failed,
 //     errorCopy, onSent })
 //   studio.show(thread)   a thread work/thread-model reconcileThread checked for this scope (or null to clear)
 //
@@ -15,8 +15,9 @@ const TURN_TIMEOUT = 240_000;
 export const STUDIO_UNSUPPORTED = '웹에서는 아직 볼 수 없어요.';
 const NOT_REVISABLE = '이 결과물은 지금 수정 요청을 받지 않아요.';
 
-export function mountStudio({ document, window, host, renderer, renderFile, request, scope, current, failed, errorCopy,
+export function mountStudio({ document, window, host, ui, renderer, renderFile, request, scope, current, failed, errorCopy,
   onSent = () => {} }) {
+  const t = ui?.t || (key => key);
   const el = (tag, props = {}, ...children) => {
     const node = Object.assign(document.createElement(tag), props);
     node.append(...children.filter(Boolean));
@@ -26,15 +27,15 @@ export function mountStudio({ document, window, host, renderer, renderFile, requ
   const status = el('p', { className: 'studio-status' });
   status.setAttribute('role', 'status');
   const filter = el('select', { id: 'studio-filter' });
-  filter.append(...MEDIA_FILTERS.map(({ key, label }) => el('option', { value: key, textContent: label })));
+  filter.append(...MEDIA_FILTERS.map(({ key, label }) => el('option', { value: key, textContent: t(ui && !key ? '전체 보기' : label) })));
   const list = el('ul', { className: 'studio-list' });
-  list.setAttribute('aria-label', '결과물 목록');
+  list.setAttribute('aria-label', t('결과물 목록'));
   const detail = el('section', { className: 'studio-detail', hidden: true });
-  detail.setAttribute('aria-label', '결과물 보기');
-  const empty = el('p', { className: 'studio-empty', textContent: '이 대화에는 아직 결과물이 없어요.', hidden: true });
+  detail.setAttribute('aria-label', t('결과물 보기'));
+  const empty = el('p', { className: 'studio-empty', textContent: t('이 대화에는 아직 결과물이 없어요.'), hidden: true });
   host.classList.add('studio');
   host.replaceChildren(
-    el('div', { className: 'studio-side' }, el('label', { htmlFor: 'studio-filter', textContent: '종류' }), filter, list, empty),
+    el('div', { className: 'studio-side' }, el('label', { htmlFor: 'studio-filter', textContent: t('종류') }), filter, list, empty),
     el('div', { className: 'studio-main' }, detail, status));
 
   const opened = () => state.results.find((result) => result.lineageId === state.lineageId) || null;
@@ -42,7 +43,10 @@ export function mountStudio({ document, window, host, renderer, renderFile, requ
 
   function drawList() {
     const shown = filterResults(state.results, state.filter);
-    list.replaceChildren(...shown.map((result) => {
+    if (ui) ui.items(list, 'studio', shown.map(result => ({
+      id: result.lineageId, title: result.title, version: result.versions.length > 1 ? result.versions.at(-1).n : null,
+    })), state.lineageId, openResult);
+    else list.replaceChildren(...shown.map((result) => {
       const latest = result.versions.at(-1);
       const open = el('button', { type: 'button', className: 'studio-item',
         textContent: result.versions.length > 1 ? `${result.title} · 버전 ${latest.n}` : result.title });
@@ -51,13 +55,17 @@ export function mountStudio({ document, window, host, renderer, renderFile, requ
       return el('li', {}, open);
     }));
     empty.hidden = shown.length !== 0;
-    empty.textContent = state.results.length ? '이 종류의 결과물이 없어요.' : '이 대화에는 아직 결과물이 없어요.';
+    empty.textContent = t(state.results.length ? '이 종류의 결과물이 없어요.' : '이 대화에는 아직 결과물이 없어요.');
   }
 
   function drawDetail() {
     const result = opened();
     const version = openedVersion(result);
     detail.hidden = !version;
+    if (ui) return ui.result(detail, version && {
+      result, version, openVersion, card: renderer.render(versionCard(version), { document }),
+      files: version.files.map(renderFile), revision: revisionForm(result, version),
+    });
     if (!version) {
       detail.replaceChildren();
       return;
@@ -67,11 +75,11 @@ export function mountStudio({ document, window, host, renderer, renderFile, requ
       textContent: `버전 ${item.n}${item.isLatest ? ' · 최신' : ''}`, selected: item.versionId === version.versionId })));
     versions.addEventListener('change', () => openVersion(versions.value));
     const parts = [el('h3', { className: 'studio-title', textContent: result.title }),
-      el('label', { htmlFor: 'studio-version', textContent: '버전' }), versions,
+      el('label', { htmlFor: 'studio-version', textContent: t('버전') }), versions,
       renderer.render(versionCard(version), { document })];
     if (version.files.length) {
       const files = el('ul', { className: 'work-files' }, ...version.files.map(renderFile));
-      files.setAttribute('aria-label', '결과 첨부 파일');
+      files.setAttribute('aria-label', t('결과 첨부 파일'));
       parts.push(files);
     }
     parts.push(revisionForm(result, version));
@@ -80,7 +88,7 @@ export function mountStudio({ document, window, host, renderer, renderFile, requ
 
   function revisionForm(result, version) {
     const target = revisionTarget(result, version);
-    if (!target) return el('p', { className: 'work-unsupported', textContent: `${STUDIO_UNSUPPORTED} ${NOT_REVISABLE}` });
+    if (!target) return el('p', { className: 'work-unsupported', textContent: `${t(STUDIO_UNSUPPORTED)} ${t(NOT_REVISABLE)}` });
     const draft = el('textarea', { id: 'studio-revision', rows: 3, required: true });
     const pending = state.pending?.target.versionId === target.versionId ? state.pending : null;
     if (pending) {
@@ -88,12 +96,12 @@ export function mountStudio({ document, window, host, renderer, renderFile, requ
       draft.readOnly = true;
     }
     const send = el('button', { type: 'submit', className: 'work-button',
-      textContent: pending?.sending ? '보내는 중' : pending ? '다시 보내기' : '수정 요청 보내기' });
+      textContent: t(pending?.sending ? '보내는 중' : pending ? '다시 보내기' : '수정 요청 보내기') });
     const sync = () => { send.disabled = Boolean(state.pending?.sending) || !draft.value.trim(); };
     draft.addEventListener('input', sync);
     sync();
     const form = el('form', { className: 'work-composer studio-revision' },
-      el('label', { htmlFor: 'studio-revision', textContent: '수정 요청' }), draft, send);
+      el('label', { htmlFor: 'studio-revision', textContent: t('수정 요청') }), draft, send);
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       requestRevision(target, draft.value.trim());
@@ -111,7 +119,7 @@ export function mountStudio({ document, window, host, renderer, renderFile, requ
     pending.sending = true;
     state.pending = pending;
     drawDetail();
-    status.textContent = '수정 요청을 보내고 있어요.';
+    status.textContent = t('수정 요청을 보내고 있어요.');
     try {
       const body = JSON.stringify(revisionTurn(captured, thread, pending.id, pending.text, pending.target));
       const answer = await request(captured, '/chat-relay', { method: 'POST', body }, TURN_TIMEOUT);
@@ -119,7 +127,7 @@ export function mountStudio({ document, window, host, renderer, renderFile, requ
       if (!turnWasAccepted(answer, captured, pending.id)) throw new Error('invalid_turn_receipt');
       state.pending = null;
       drawDetail();
-      status.textContent = '수정 요청을 보냈어요. 새 버전이 오면 여기에 보여요.';
+      status.textContent = t('수정 요청을 보냈어요. 새 버전이 오면 여기에 보여요.');
       onSent();
     } catch (error) {
       if (!current(captured) || state.pending !== pending) return;
@@ -158,8 +166,30 @@ export function mountStudio({ document, window, host, renderer, renderFile, requ
 
   filter.addEventListener('change', () => {
     state.filter = filter.value;
+    if (state.lineageId && !filterResults(state.results, state.filter).some(row => row.lineageId === state.lineageId)) {
+      state.lineageId = '';
+      state.versionId = '';
+      drawDetail();
+    }
     drawList();
   });
 
-  return { show };
+  function openReference({ threadId, lineageId, versionId } = {}) {
+    if (!state.thread || state.thread.id !== threadId || scope().threadId !== threadId) return false;
+    const result = state.results.find(row => row.lineageId === lineageId);
+    if (!result) return false;
+    const version = versionId === undefined
+      ? result.versions.find(item => item.isLatest) || result.versions.at(-1)
+      : result.versions.find(item => item.versionId === versionId);
+    if (!version) return false;
+    if (state.lineageId === lineageId && state.versionId === version.versionId) return true;
+    if (!filterResults([result], state.filter).length) filter.value = state.filter = '';
+    state.lineageId = lineageId;
+    state.versionId = version.versionId;
+    drawList();
+    drawDetail();
+    return true;
+  }
+
+  return { show, openReference };
 }

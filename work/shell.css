@@ -79,7 +79,7 @@ body[data-shell] { --header-h: 0px; }
 .work-more { position: relative; }
 .work-more-menu {
   position: absolute; right: 0; top: 52px; z-index: 5; display: grid; min-width: 160px; padding: 8px; border-radius: 18px;
-  background: var(--shell-glass-strong); -webkit-backdrop-filter: var(--shell-blur); backdrop-filter: var(--shell-blur);
+  background: var(--shell-app-bg); -webkit-backdrop-filter: var(--shell-blur); backdrop-filter: var(--shell-blur);
 }
 .work-more-menu[hidden] { display: none; }
 .work-more-menu a { padding: 10px 12px; border-radius: 12px; color: var(--ink); font-size: 15px; text-decoration: none; }
@@ -101,7 +101,7 @@ body[data-shell] { --header-h: 0px; }
 .work-sidebar-brand { display: flex; align-items: center; min-height: 28px; padding: 0 4px; flex: none; }
 .work-sidebar-brand img { display: block; width: auto; height: 22px; }
 /* Clipped, not removed: the pickers still answer a keyboard's or a script's choice the way they always did. */
-.work-shell[data-shell] > .work-picker > :not(.work-sidebar):not(.work-sidebar-search):not(.work-sidebar-brand) {
+.work-shell[data-shell] > .work-picker > :not(.work-sidebar):not(.work-sidebar-search):not(.work-sidebar-brand):not(.work-sidebar-label) {
   position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 .work-shell[data-shell] .work-icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2;
@@ -158,7 +158,9 @@ body[data-shell] { --header-h: 0px; }
 }
 .work-shell[data-shell] #work-thread:not([hidden]) { display: flex; flex-direction: column; min-height: calc(100vh - 76px); }
 /* The conversation's name lives in the head's title pill; the section keeps its own heading for a screen reader. */
-.work-shell[data-shell] #work-thread-title {
+.work-shell[data-shell] #work-thread-title, #crws-work #work-home-title,
+.work-shell[data-shell] .studio-detail:has(.a2ui-heading) .studio-title,
+.work-shell[data-shell] .team-detail:has(#team-name) .team-title {
   position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 .work-shell[data-shell] #work-messages { padding-top: 16px; }
@@ -227,6 +229,8 @@ body[data-shell] { --header-h: 0px; }
   -webkit-backdrop-filter: var(--shell-blur); backdrop-filter: var(--shell-blur);
 }
 .work-shell[data-shell] #work-messages { padding-bottom: 20px; }
+/* Match the Next shell's clearance for the sticky header and composer. */
+.work-shell[data-shell] .work-message { scroll-margin-block: 6rem; }
 .work-shell[data-shell] #work-composer textarea {
   flex: 1; align-self: center; min-height: 24px; max-height: 40vh; padding: 8px 12px; border: 0; border-radius: 0;
   background: transparent; color: var(--ink); font-size: 16px; line-height: 24px; resize: none; field-sizing: content; outline: none;
@@ -279,3 +283,41 @@ body[data-shell] { --header-h: 0px; }
 @media (max-width: 860px) {
   .work-shell[data-shell] .work-sidebar-label[data-on-sky] { color: var(--ink); background: none; }
 }
+
+/* Reuse the app's onSkyText contrast calculation for unpanelled home labels. */
+.work-shell[data-shell] #work-home [data-on-sky] {
+  color: var(--on-sky-ink, var(--ink));
+  background: var(--on-sky-scrim, transparent);
+}
+.work-shell[data-shell] .work-home-empty { color: inherit; }
+/* Home rule 25: only show sections that have work. Keep the heading for AT. */
+#crws-work #work-home h3:has(+ ul > .work-home-empty),
+#crws-work #work-home ul:has(> .work-home-empty) { display: none; }
+.work-shell[data-shell] .work-sidebar-label[hidden] { display: none; }
+.work-shell[data-shell] #work-thread > .work-status:not(:empty) {
+  background: var(--ds-color-surface-content); color: var(--ds-color-ink);
+  padding: var(--ds-space-sm); border-radius: var(--ds-radius-card);
+}
+.work-shell[data-shell] #work-thread > .work-status:empty { display: none; }
+/* The picture already supplies the dark wordmark. Do not invert it twice. */
+.work-shell[data-shell] .work-sidebar-brand picture img { filter: none; }
+
+/* ProgressBar and the shared rhythm editor use the app's ink and control sizes. */
+.work-shell[data-shell] .goals-panel progress {
+  accent-color: var(--ds-color-ink); height: var(--ds-space-sm);
+  min-width: 0; border-radius: var(--ds-radius-pill); overflow: hidden;
+}
+.work-shell[data-shell] .goals-panel progress::-webkit-progress-value { background: var(--ds-color-ink); }
+.work-shell[data-shell] .goals-panel progress::-moz-progress-bar { background: var(--ds-color-ink); }
+.work-shell[data-shell] .goals-rhythm-form :is(input, select) {
+  display: block; box-sizing: border-box; min-height: var(--control-h); width: 100%;
+  padding: var(--ds-space-sm) var(--ds-space-lg); margin-top: var(--ds-space-xs);
+  border: 0; border-radius: var(--ds-radius-pill); background: var(--ds-color-glass);
+  color: var(--ds-color-ink); font: inherit; font-size: var(--ds-type-body-size);
+}
+.work-shell[data-shell] .goals-runs li {
+  font-size: var(--ds-type-body-medium-size); line-height: var(--ds-type-body-medium-line);
+  row-gap: var(--ds-space-xs);
+}
+.work-shell[data-shell] .goals-runs small { font-size: inherit; }
+.work-shell[data-shell] .crws-card[aria-label] { display: grid; gap: var(--ds-space-sm); justify-items: start; }

@@ -480,7 +480,8 @@
         priceNode.classList.add('just-changed');
       }
 
-      const button = card.querySelector('[data-buy]');
+      const host = window.crwsRender && card.querySelector('.card-action');
+      const button = host ? {} : card.querySelector('[data-buy]');
       const open = publicCheckoutReady() && plan.sold && !priceMismatch(id);
       const ready = publicCheckoutReady() && plan.sold && amount !== null && !subscribed && !state.busy;
       const current = subscribed && state.subscription.plan_id === id;
@@ -507,6 +508,9 @@
           : subscribed ? `${labelOf(id)}로 바꾸기`
           : `${plan.name} 선택`;
       }
+      if (host) window.crwsRender(host, 'plan', {
+        id, label: button.textContent, disabled: button.disabled, hidden: button.hidden, select: () => choosePlan(card),
+      });
       card.classList.toggle('is-current', current);
       card.classList.toggle('is-selected', !current && state.requestedPlan === id);
     });
@@ -519,7 +523,9 @@
     $('open-signin').hidden = authenticated;
     if (authenticated) setLine($('auth-status'), '');
     renderSubscription();
-    $('page-title').textContent = subscribed ? '구독 관리' : '내 업무에 맞는 플랜을 선택하세요';
+    const heading = $('page-title');
+    const label = subscribed ? '구독 관리' : '내 업무에 맞는 플랜을 선택하세요';
+    if (!window.crwsRender?.(heading, 'planHeading', { subscribed, label })) heading.textContent = label;
 
     if (!$('checkout-status').dataset.pinned) {
       const status = testModeHere()
@@ -681,10 +687,7 @@
     auth.close();
   }
 
-  planCards.forEach((card) => {
-    const button = card.querySelector('[data-buy]');
-    if (!button) return;
-    button.addEventListener('click', () => {
+  function choosePlan(card) {
       state.plan = card.dataset.plan;
       state.requestedPlan = '';
       if (state.plan !== (state.quote && state.quote.to_plan_id)) state.quote = null;
@@ -692,7 +695,11 @@
       if (!state.token) { openSignin(card.dataset.plan); return; }
       if (state.subscription && state.subscription.active) { changePlan(card.dataset.plan); return; }
       startCheckout();
-    });
+  }
+
+  planCards.forEach((card) => {
+    const button = card.querySelector('[data-buy]');
+    if (button) button.addEventListener('click', () => choosePlan(card));
   });
 
   itemCards.forEach((card) => {

@@ -4,6 +4,7 @@
 // page's signed-in API call (`request(path, options) -> parsed JSON`, throws `{status, detail}`), so the page that
 // hosts it owns sign-in, the project picker and the clock. Every value comes from the server's own answers
 // (goals-model.js); a rhythm change is the app's preview -> PUT save, and the panel redraws from the saved row.
+import { readGoalTree, readGoal, patchGoal, readRoutines, previewRoutine, saveRoutine } from '../work-client.js';
 import { goalTreeView, withBudget } from './goal-tree-model.js';
 import { mountGoalTree } from './goal-tree-section.js';
 import {
@@ -32,8 +33,9 @@ function formatter(locale, timeZone) {
   };
 }
 
-export function mountGoalsPanel({ root, document, request, errorCopy = () => '', onAuthLost = () => {},
+export function mountGoalsPanel({ root, document, ui, request, errorCopy = () => '', onAuthLost = () => {},
   locale = 'ko-KR', timeZone, browserTimeZone }) {
+  const t = ui?.t || (key => key);
   const formatTime = formatter(locale, timeZone);
   const zone = browserTimeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
   const state = { generation: 0, scope: null, rows: [], tree: null, current: null, editing: '', saving: false, notice: '' };
@@ -44,7 +46,7 @@ export function mountGoalsPanel({ root, document, request, errorCopy = () => '',
   };
 
   const status = make('p', { className: 'goals-status', role: 'status' });
-  const retry = make('button', { type: 'button', className: 'work-button work-secondary', textContent: '다시 시도', hidden: true });
+  const retry = make('button', { type: 'button', className: 'work-button work-secondary', textContent: t('다시 시도'), hidden: true });
   const goalSection = make('section', { className: 'goals-goal', hidden: true });
   const routineSection = make('section', { className: 'goals-routines', hidden: true });
   root.replaceChildren(status, retry, goalSection, routineSection);
@@ -54,25 +56,28 @@ export function mountGoalsPanel({ root, document, request, errorCopy = () => '',
 
   function failed(error, fallback) {
     if (error?.status === 401 || error?.status === 423) onAuthLost(error);
-    status.textContent = errorCopy(error, fallback) || fallback;
+    status.textContent = errorCopy(error, t(fallback)) || t(fallback);
   }
 
   const routineNames = () => new Map(routineViews(state.rows, state.scope, formatTime).map((view) => [view.id, view.name]));
   // The budget line keeps coming from GET /goals/current, the read the panel always used; the tree has no budget.
   const treeRoots = (tree) => withBudget(goalTreeView(tree, routineNames()), state.current);
   const drawGoals = (notice = '') => goalTree.show(treeRoots(state.tree), state.scope, notice);
-  const goalTree = mountGoalTree({ section: goalSection, document, save: saveGoal });
+  const goalTree = (ui?.goalTree || mountGoalTree)({ section: goalSection, document, save: saveGoal });
 
   function rhythmForm(row) {
     const rhythm = rhythmOf(row);
     const id = (name) => `goals-${row.id}-${name}`;
     const kind = make('select', { id: id('kind') },
-      ...RECURRENCE_KINDS.map((value) => make('option', { value, textContent: KIND_LABELS[value], selected: value === rhythm.kind })));
+      ...RECURRENCE_KINDS.map((value) => make('option', { value, textContent: t(KIND_LABELS[value]), selected: value === rhythm.kind })));
     const time = make('input', { id: id('time'), type: 'time', value: rhythm.localTime, required: true });
+    const weekdayName = ui && new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
     const weekday = make('select', { id: id('weekday') },
-      ...WEEKDAY_LABELS.map((label, value) => make('option', { value: String(value), textContent: `${label}요일`, selected: value === rhythm.weekday })));
+      ...WEEKDAY_LABELS.map((label, value) => make('option', { value: String(value),
+        textContent: weekdayName ? weekdayName.format(Date.UTC(2024, 0, value + 1)) : `${label}요일`,
+        selected: value === rhythm.weekday })));
     const monthDay = make('input', { id: id('day'), type: 'number', min: '1', max: '31', value: String(rhythm.monthDay), required: true });
-    const field = (label, control) => make('div', { className: 'goals-field' }, make('label', { htmlFor: control.id, textContent: label }), control);
+    const field = (label, control) => make('div', { className: 'goals-field' }, make('label', { htmlFor: control.id, textContent: t(label) }), control);
     const timeField = field('시각', time);
     const weekdayField = field('요일', weekday);
     const dayField = field('날짜', monthDay);
@@ -83,8 +88,8 @@ export function mountGoalsPanel({ root, document, request, errorCopy = () => '',
     };
     kind.addEventListener('change', sync);
     sync();
-    const save = make('button', { type: 'submit', className: 'work-button', textContent: state.saving ? '바꾸는 중' : '저장', disabled: state.saving });
-    const cancel = make('button', { type: 'button', className: 'work-button work-secondary', textContent: '취소', disabled: state.saving });
+    const save = make('button', { type: 'submit', className: 'work-button', textContent: t(state.saving ? '바꾸는 중' : '저장'), disabled: state.saving });
+    const cancel = make('button', { type: 'button', className: 'work-button work-secondary', textContent: t('취소'), disabled: state.saving });
     cancel.addEventListener('click', () => { state.editing = ''; drawRoutines(); });
     const form = make('form', { className: 'goals-rhythm-form' }, field('리듬', kind), timeField, weekdayField, dayField,
       make('div', { className: 'goals-actions' }, save, cancel));
@@ -99,6 +104,11 @@ export function mountGoalsPanel({ root, document, request, errorCopy = () => '',
     const scope = state.scope;
     const rowsById = new Map(state.rows.map((row) => [row.id, row]));
     const views = routineViews(state.rows, scope, formatTime);
+    if (ui) return ui.routines(routineSection, {
+      views, notice: state.notice, saving: state.saving, copy: COPY,
+      edit: (id) => { if (scope === state.scope) { state.editing = id; state.notice = ''; drawRoutines(); } },
+      editing: state.editing, form: state.editing && rowsById.has(state.editing) ? rhythmForm(rowsById.get(state.editing)) : null,
+    });
     const items = views.map((view) => {
       const runs = view.runs.length
         ? make('ol', { className: 'goals-runs', ariaLabel: '최근 실행' }, ...view.runs.map((run) => make('li', {},
@@ -114,36 +124,38 @@ export function mountGoalsPanel({ root, document, request, errorCopy = () => '',
         runs);
       if (view.editable && state.editing === view.id) item.append(rhythmForm(rowsById.get(view.id)));
       else if (view.editable) {
-        const edit = make('button', { type: 'button', className: 'work-button work-secondary', textContent: '리듬 바꾸기', disabled: state.saving });
+        const edit = make('button', { type: 'button', className: 'work-button work-secondary', textContent: t('리듬 바꾸기'), disabled: state.saving });
         edit.addEventListener('click', () => { state.editing = view.id; state.notice = ''; drawRoutines(); });
         item.append(edit);
       }
       return item;
     });
     // replaceChildren prints a null as the word "null", so a part with nothing to say is left out here.
-    routineSection.replaceChildren(...[make('h2', { textContent: '루틴' }),
+    routineSection.replaceChildren(...[make('h2', { textContent: t('루틴') }),
       state.notice ? make('p', { className: 'goals-notice', role: 'status', textContent: state.notice }) : null,
       items.length ? make('ul', { className: 'goals-routine-list' }, ...items)
         : make('p', { className: 'goals-empty', textContent: COPY.noRoutines })].filter(Boolean));
   }
 
-  function query(scope) {
-    return new URLSearchParams({ user_id: scope.userId, workspace_id: scope.projectId });
-  }
+  const write = (path, { method, body }) => request(path, { method, body: JSON.stringify(body) });
 
   async function show(scope) {
     const generation = ++state.generation;
     state.scope = scope;
+    goalSection.hidden = true;
+    routineSection.hidden = true;
+    state.saving = false;
     state.editing = '';
     state.notice = '';
     retry.hidden = true;
     status.hidden = false;
-    status.textContent = COPY.loading;
+    status.textContent = t(COPY.loading);
     try {
+      const ids = { userId: scope.userId, workspaceId: scope.projectId };
       const [tree, currentGoal, rows] = await Promise.all([
-        request(`/goals/tree?${query(scope)}`),
-        request(`/goals/current?${query(scope)}`),
-        request(`/scheduled-tasks?${query(scope)}`),
+        readGoalTree(request, ids),
+        readGoal(request, ids),
+        readRoutines(request, ids),
       ]);
       if (!current(generation, scope)) return;
       routineViews(rows, scope, formatTime); // shape checks before anything is drawn
@@ -179,10 +191,9 @@ export function mountGoalsPanel({ root, document, request, errorCopy = () => '',
     state.saving = true;
     drawRoutines();
     try {
-      const preview = await request('/scheduled-tasks/preview', { method: 'POST', body: JSON.stringify(body) });
+      const preview = await previewRoutine(write, body);
       if (!current(generation, scope)) return;
-      const saved = await request(`/scheduled-tasks/${encodeURIComponent(row.id)}`, { method: 'PUT',
-        body: JSON.stringify(rhythmSaveBody(body, preview, row)) });
+      const saved = await saveRoutine(write, row.id, rhythmSaveBody(body, preview, row));
       if (!current(generation, scope)) return;
       if (saved?.id !== row.id) throw new Error('invalid_saved_routine');
       state.rows = state.rows.map((item) => (item.id === row.id ? saved : item));
@@ -209,7 +220,7 @@ export function mountGoalsPanel({ root, document, request, errorCopy = () => '',
     const generation = state.generation;
     const scope = state.scope;
     try {
-      const tree = await request(`/goals/${encodeURIComponent(node.id)}`, { method: 'PATCH', body: JSON.stringify(body) });
+      const tree = await patchGoal(write, node.id, body);
       if (!current(generation, scope)) return null;
       const roots = treeRoots(tree);
       state.tree = tree;

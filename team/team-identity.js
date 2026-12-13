@@ -11,11 +11,11 @@
 // The state is never guessed here: an unknown value reads as idle, as in the app (data/employeeIdentity.js).
 
 export const IDENTITY_SCHEMA = 'employee_identity.v1';
-export const VOICES_PATH = '/employees/voices';
+import { employeePath, employeeVoice, voicesPath } from '../work-client.js';
+export const VOICES_PATH = voicesPath;
 const STATES = Object.freeze({ idle: '쉬는 중', working: '작업 중', approval: '확인 요청', report: '방금 끝냈어요' });
 
 const text = (value) => (typeof value === 'string' ? value.trim() : '');
-const enc = encodeURIComponent;
 
 // The roster row carries { voice, manner, gender }, identity and the voice list carry { id, manner, gender }.
 export function voiceFrom(raw) {
@@ -26,7 +26,7 @@ export function voiceFrom(raw) {
 }
 
 export function identityPath(agentId, { userId, projectId }) {
-  return `/employees/${enc(agentId)}?workspace_id=${enc(projectId)}&user_id=${enc(userId)}`;
+  return employeePath(agentId, projectId, userId);
 }
 
 export function identityFromResponse(body, agentId) {
@@ -46,8 +46,7 @@ export function voicesFromResponse(body) {
 export function voiceSave(agentId, voiceId, { userId, projectId }) {
   const voice = text(voiceId);
   if (!voice) throw new Error('voice_required');
-  return { path: `/employees/${enc(agentId)}/identity`, method: 'POST',
-    body: { workspace_id: projectId, user_id: userId, voice_id: voice } };
+  return employeeVoice(agentId, projectId, userId, voice);
 }
 
 export function stateLine(state) {

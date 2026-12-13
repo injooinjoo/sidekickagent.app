@@ -34,17 +34,14 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
   const state = { generation: 0, read: 0, userId: '', projectId: '', threadId: '', projects: [], threads: [],
     thread: null, etag: null, pending: null, booted: false,
     homeRead: 0, homeReadAt: 0, homeThreads: new Set() };
+  let cardGeneration = 0;
+  let sendingCard = false;
+  const answered = new Set();
+  let cardDrafts = new Map();
   const requests = new Set();
   let reading = 0;
-  // A card's choice is answered as the person's own reply, through the same composer (message-cards.js).
-  const onReply = (label) => {
-    if (nodes.form.hidden || state.pending?.sending) return;
-    nodes.draft.value = label;
-    nodes.form.requestSubmit();
-  };
-  const cardsOf = messageCards({ document, window, onReply });
   const refresh = threadRefresh({ window, document,
-    poll: (captured, signal, publish) => state.pending?.sending || reading || !current(captured)
+    poll: (captured, signal, publish) => sendingCard || state.pending?.sending || reading || !current(captured)
       ? undefined : readThread({ signal, publish }),
     receive: receiveThreadRefresh,
   });
@@ -64,6 +61,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
       if (state.projectId) readProject();
     },
   });
+  decision.element.id = 'work-decision';
   nodes.approval.replaceWith(decision.element);
   // What a panel needs to read, send and draw files for the open conversation the way this page does.
   const page = Object.freeze({ scope, current, request, renderFile: (file) => attachments.render(file),
@@ -81,6 +79,9 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
 
   function invalidate() {
     state.generation += 1;
+    sendingCard = false;
+    answered.clear();
+    cardDrafts.clear();
     refresh.stop();
     requests.forEach((controller) => controller.abort());
     requests.clear();
@@ -130,10 +131,58 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
   function updateComposer() {
     nodes.form.hidden = !state.thread || needsApproval();
     nodes.draft.readOnly = Boolean(state.pending);
-    nodes.send.disabled = nodes.form.hidden || Boolean(state.pending?.sending) || !nodes.draft.value.trim();
+    nodes.send.disabled = sendingCard || nodes.form.hidden || Boolean(state.pending?.sending) || !nodes.draft.value.trim();
     const label = state.pending?.sending ? '보내는 중' : state.pending ? '다시 보내기' : '보내기';
     nodes.send.textContent = ui ? ui.t(label) : label;
-    nodes.refresh.disabled = Boolean(state.pending?.sending);
+    nodes.refresh.disabled = sendingCard || Boolean(state.pending?.sending);
+  }
+
+  // Keep card submissions separate from the composer's text, retry id and draft.
+  function cardContext() {
+    const captured = scope();
+    const thread = state.thread;
+    const generation = ++cardGeneration;
+    // Only carry inputs across consecutive snapshots of the same stored card.
+    const previous = cardDrafts;
+    cardDrafts = new Map();
+    const active = value => generation === cardGeneration && current(value);
+    return {
+      scope: captured, current: active, request, getThread: () => thread,
+      busy: id => Boolean(state.pending) || answered.has(id),
+      draft(id, message) {
+        const signature = JSON.stringify([message.id, message.a2ui]);
+        const old = previous.get(id);
+        const values = old?.signature === signature ? old.values : new Map();
+        if (!answered.has(id)) cardDrafts.set(id, { signature, values });
+        return values;
+      },
+      async press(id, action, component) {
+        if (!active(captured) || sendingCard || answered.has(id)) return 'ignored';
+        sendingCard = true;
+        updateComposer();
+        try {
+          const outcome = await action.press(component);
+          if (!current(captured)) return 'ignored';
+          if (outcome === 'sent' || outcome === 'expired') {
+            answered.add(id);
+            cardDrafts.delete(id);
+            await readThread({ sent: outcome === 'sent' });
+          }
+          return outcome;
+        } catch (error) {
+          if (current(captured) && (error?.status === 401 || error?.status === 423)) {
+            failed(error, '요청을 확인하지 못했어요.');
+            return 'ignored';
+          }
+          throw error;
+        } finally {
+          if (current(captured)) {
+            sendingCard = false;
+            updateComposer();
+          }
+        }
+      },
+    };
   }
 
   function drawThread() {
@@ -144,7 +193,16 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     const filesByMessage = threadAttachmentRows(messages, scope());
     const rows = [];
     const sources = ui?.sources(state.thread, page);
+    const captured = scope();
+    // Only legacy choices use the composer. A structured action must never become a text turn.
+    const onReply = (message, label) => {
+      if (message.a2ui?.version !== 'v0.9' || !current(captured) || !state.thread?.messages.includes(message) ||
+          sendingCard || nodes.form.hidden || state.pending || nodes.draft.value) return;
+      nodes.draft.value = label;
+      nodes.form.requestSubmit();
+    };
     const calls = callFoldPlan(messages);
+    if (sources) sources.actions = cardContext();
     for (const message of messages) {
       const call = calls.get(message);
       if (call) {
@@ -153,7 +211,8 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
       }
       const view = messageView(message);
       const files = filesByMessage.get(message);
-      const cards = ui?.surface(message, sources, onReply) ?? cardsOf(message);
+      const reply = label => onReply(message, label);
+      const cards = ui?.surface(message, sources, reply) ?? messageCards({ document, window, onReply: reply })(message);
       if (!view.text && !view.unsupported && !files?.length && !cards.drawn) continue;
       const row = document.createElement('li');
       row.className = 'work-message';
@@ -235,7 +294,8 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     const next = reconcileThread(state.thread, payload, captured, mergeVersionedMessageFields, canonicalMessageSequence);
     // A repeated poll must not replace DOM nodes and close an attachment already open.
     const changed = !background || JSON.stringify(state.thread) !== JSON.stringify(next);
-    state.thread = next;
+    // Keep the message identities captured by the current card handlers on an unchanged poll.
+    if (changed) state.thread = next;
     const confirmed = state.pending && !state.pending.sending && hasConfirmedTurn(next, state.pending.id);
     if (confirmed) clearTurn();
     if (changed) drawThread();
@@ -460,7 +520,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
   async function send(event) {
     event.preventDefault();
     const captured = scope();
-    if (!state.thread || needsApproval() || !current(captured) || state.pending?.sending) return;
+    if (sendingCard || !state.thread || needsApproval() || !current(captured) || state.pending?.sending) return;
     const text = state.pending?.body.message ?? nodes.draft.value.trim();
     if (!text) return;
     // Retry the identical message in the identical conversation. The server owns deduplication.

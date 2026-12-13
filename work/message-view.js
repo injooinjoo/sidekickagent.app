@@ -18,9 +18,19 @@ function unsupportedReason(message) {
   return '';
 }
 
+// A retry can have a current step before its clock starts. Show only its label.
+function routineLabel(flow) {
+  if (flow?.schema_version !== 'progress_flow.v1' || flow.status !== 'running' ||
+      !text(flow.routine_occurrence_id) || !text(flow.current_step_id) || !Array.isArray(flow.steps)) return '';
+  const step = flow.steps.find(item => item?.step_id === flow.current_step_id &&
+    item.attempt === flow.attempt && ['planned', 'running'].includes(item.state));
+  return text(step?.user_label) || text(step?.label);
+}
+
 export function messageView(message) {
+  const label = message.s === 'progress' && !text(message.c) ? routineLabel(message.flow) : '';
   const author = Object.hasOwn(ACTOR_LABELS, message.s) ? ACTOR_LABELS[message.s]
-    : text(message.who) || text(message.metadata?.handoff?.agent_name) || 'AI 직원';
+    : text(message.who) || text(message.metadata?.handoff?.agent_name) || (label && text(message.flow.lead?.name)) || 'AI 직원';
   const words = text(message.c) || (message.s === 'result' ? text(message.summary) : '');
-  return { author, text: words, unsupported: unsupportedReason(message) };
+  return { author, text: words || label, unsupported: unsupportedReason(message) };
 }

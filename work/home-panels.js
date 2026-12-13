@@ -24,12 +24,12 @@ function panel(document, id, title) {
   return { section, host };
 }
 
-export function mountTeamOnWorkHome({ document, window, auth, errorCopy }) {
+export function mountTeamOnWorkHome({ document, window, auth, ui, errorCopy }) {
   const home = document.getElementById('work-home');
   const projects = document.getElementById('work-projects');
   const layout = document.getElementById('work-layout');
   if (!home || !projects || !layout || !auth) return null;
-  const { section, host } = panel(document, 'work-team', '직원');
+  const { section, host } = panel(document, 'work-team', ui?.t('직원') || '직원');
   layout.append(section);
   const scope = () => ({ token: auth.token() || '', userId: auth.user()?.id || '', projectId: projects.value || '' });
   const current = (captured) => captured.token === (auth.token() || '') && captured.userId === (auth.user()?.id || '') &&
@@ -47,7 +47,7 @@ export function mountTeamOnWorkHome({ document, window, auth, errorCopy }) {
     section.hidden = true;
     team.show(null);
   };
-  const team = mountTeam({ document, host, request, current, errorCopy,
+  const team = mountTeam({ document, host, ui, request, current, errorCopy,
     failed: (error) => { if (error?.status === 401 || error?.status === 423) hide(); } });
 
   function follow({ again = false } = {}) {
@@ -66,20 +66,27 @@ export function mountTeamOnWorkHome({ document, window, auth, errorCopy }) {
   return { section, follow };
 }
 
-export function mountStudioOnWorkThread({ document, window, errorCopy }) {
+export function mountStudioOnWorkThread({ document, window, ui, errorCopy }) {
   const thread = document.getElementById('work-thread');
   const createRenderer = window.SidekickA2ui?.createRenderer;
   if (!thread || !createRenderer) return null;
   const renderer = createRenderer({ cards: CARDS, approval: APPROVAL });
-  const { section, host } = panel(document, 'work-studio', '결과물');
+  const { section, host } = panel(document, 'work-studio', ui?.t('결과물') || '결과물');
   thread.after(section);
   let studio = null;
+  if (ui) section.addEventListener('crws-open-result', ({ detail }) => {
+    if (section.hidden || !studio?.openReference(detail)) return;
+    section.tabIndex = -1;
+    section.focus({ preventScroll: true });
+    // Otherwise WebKit focuses the section before its result button on the next click.
+    section.removeAttribute('tabindex');
+  });
   let page = null;
 
   document.addEventListener(THREAD_EVENT, ({ detail }) => {
     if (detail.page !== page) {
       page = detail.page;
-      studio = mountStudio({ document, window, host, renderer, renderFile: page.renderFile, request: page.request,
+      studio = mountStudio({ document, window, host, ui, renderer, renderFile: page.renderFile, request: page.request,
         scope: page.scope, current: page.current, failed: page.failed, errorCopy, onSent: page.reread });
     }
     const shown = detail.thread && threadResults(detail.thread.messages).length > 0 ? detail.thread : null;
@@ -132,7 +139,7 @@ export function mountProjectStarts({ document, window, auth, projectStart }) {
   return { buttons };
 }
 
-if (typeof window !== 'undefined' && window.SidekickAuth && !document.documentElement.classList.contains('in-app')) {
+if (typeof window !== 'undefined' && window.SidekickAuth && !document.getElementById('crws-work') && !document.documentElement.classList.contains('in-app')) {
   const errorCopy = window.SidekickClientContracts?.errorCopy || ((_error, fallback) => fallback);
   mountStudioOnWorkThread({ document, window, errorCopy });
   mountTeamOnWorkHome({ document, window, auth: window.SidekickAuth, errorCopy });

@@ -35,6 +35,9 @@
 
   if (held) {
     root.classList.add('in-shell');
+    var detail = {};
+    window.frameElement.dispatchEvent(new CustomEvent('crws-view-ready', { detail: detail, bubbles: true }));
+    if (typeof detail.render === 'function') window.crwsRender = detail.render;
     document.addEventListener('click', function (event) {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       var link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
@@ -66,6 +69,14 @@
   var asked = '';
   try { asked = new URLSearchParams(window.location.search).get('in_app') || ''; } catch (_) { asked = ''; }
   if (asked === '1') return;
+  // A top-level visit from a shell whose frame was denied. This only selects
+  // presentation. Authentication and actual provider parameters stay unchanged.
+  var direct = new URL(window.location.href);
+  if (view !== 'membership' && direct.searchParams.get('crws_page') === '1') {
+    direct.searchParams.delete('crws_page');
+    window.history.replaceState(window.history.state, '', direct.pathname + direct.search + direct.hash);
+    return;
+  }
   var standalone = '';
   try {
     standalone = window.sessionStorage.getItem(STANDALONE_KEY) || '';

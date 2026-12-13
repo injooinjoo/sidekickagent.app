@@ -3,7 +3,7 @@
 // the open thread; its two pickers (#work-projects, #work-threads) stay the one source of what is chosen. This module
 // only follows them:
 //   - the site header gives way: the wordmark and the search (SearchField) stand at the top of the list, and the head
-//     of the middle is the app's — the title pill (the employee's face, name · role) with ↻ and ⋯ (내 계정 · 도움말);
+//     of the middle is the app's — the title pill (the employee's face, name · role) with ↻ and the right menu;
 //   - it draws the list from the pickers' options (projects as the app's menu orders them, then the project's 팀 and
 //     작업과 대화 — shell-model.js) and chooses by setting a picker and sending 'change', so every check work.js makes
 //     on a choice still runs;
@@ -28,6 +28,36 @@ import { VIEWS, mountViews } from './shell-views.js';
 
 const NARROW = '(max-width: 860px)';
 
+// Only unsent text lives here, in memory for the current signed-in project.
+export function conversationDrafts() {
+  const drafts = new Map();
+  let owner, active;
+  return {
+    select(scope, visible) {
+      if (!owner || owner.token !== scope.token || owner.userId !== scope.userId || owner.projectId !== scope.projectId) {
+        drafts.clear();
+      }
+      owner = scope;
+      if (!visible) drafts.delete(scope.threadId);
+      active = visible && scope.userId && scope.token && scope.projectId && scope.threadId;
+      return drafts.get(active) || '';
+    },
+    write(value) {
+      if (!active) return;
+      if (!value) drafts.delete(active);
+      else drafts.set(active, value);
+    },
+  };
+}
+
+// The React owner registers before the authenticated shell starts. Plain
+// site pages continue to mount their own controllers.
+const panelHosts = new WeakMap();
+export function registerPanels(document, start) {
+  panelHosts.set(document, start);
+  return () => panelHosts.delete(document);
+}
+
 export function mountShell({ document, window, auth, ui }) {
   const { listRow, sectionGroup, t } = ui ?? { listRow: domRow, sectionGroup: domGroup, t: (key) => key };
   const main = document.querySelector('main.work-shell');
@@ -39,8 +69,22 @@ export function mountShell({ document, window, auth, ui }) {
   const messages = document.getElementById('work-messages');
   if (!main || !layout || !picker || !projects || !threads || !heading || !messages || !auth) return null;
 
+  if (ui) panelHosts.get(document)?.(t);
+
+  // Fixed template labels only, before any account or conversation content is mounted.
+  if (ui) {
+    for (const node of document.querySelectorAll(
+      '.site-header .nav a, .work-heading h1, #work-sign-in a, #work-start > p, #work-empty, #work-status, .work-shell footer a'
+    )) node.textContent = t(node.textContent);
+    for (const node of document.querySelectorAll('.site-header .nav, #work-messages, #work-delegate-turn')) {
+      node.setAttribute('aria-label', t(node.getAttribute('aria-label')));
+    }
+    const logo = document.querySelector('.site-header .brand img');
+    if (logo) logo.alt = t(logo.alt);
+  }
+
   const list = Object.assign(document.createElement('nav'), { id: 'work-sidebar', className: 'work-sidebar' });
-  list.setAttribute('aria-label', '목록');
+  list.setAttribute('aria-label', t('목록'));
   // The list is the way to choose; the pickers stay out of the tab order.
   projects.tabIndex = -1;
   threads.tabIndex = -1;
@@ -49,11 +93,19 @@ export function mountShell({ document, window, auth, ui }) {
   field.setAttribute('aria-label', '대화 검색');
   search.append(icon(document, 'search'), field);
   picker.append(brand(document), search, list);
+  const noMatch = Object.assign(document.createElement('p'), { hidden: true, textContent: t('일치하는 내용 없음') });
+  noMatch.setAttribute('role', 'status');
+  noMatch.setAttribute('data-on-sky', '');
+  noMatch.className = 'work-sidebar-label';
+  list.after(noMatch);
+  for (const label of document.querySelectorAll('#work-home > h3, #work-home > ul, #work-home-title')) {
+    label.setAttribute('data-on-sky', '');
+  }
   // The app's composer asks the same question (Composer: '무슨 일을 맡길까요?').
   const message = document.getElementById('work-message');
   if (message && !message.placeholder) message.placeholder = t('무슨 일을 맡길까요?');
   const delegate = document.getElementById('work-delegate-message');
-  if (delegate && !delegate.placeholder) delegate.placeholder = '팀장에게 맡길 일을 적어 주세요';
+  if (delegate && !delegate.placeholder) delegate.placeholder = t('팀장에게 맡길 일을 적어 주세요');
   // The send button keeps its words (work.js rewrites them: 보내기 · 보내는 중 · 다시 보내기) for a screen reader;
   // the app's arrow stands over it, beside it in the composer, so a rewrite never drops it.
   const send = document.getElementById('work-send');
@@ -67,7 +119,7 @@ export function mountShell({ document, window, auth, ui }) {
 
   // The head of the middle: ☰ (narrow) · title pill · ↻ · ⋯. The page's own h1 stays for a screen reader.
   const toggle = Object.assign(document.createElement('button'), { type: 'button', id: 'work-menu', className: 'work-menu-button work-circle' });
-  toggle.setAttribute('aria-label', '목록');
+  toggle.setAttribute('aria-label', t('목록'));
   toggle.setAttribute('aria-controls', list.id);
   toggle.setAttribute('aria-expanded', 'false');
   toggle.append(icon(document, 'menu'));
@@ -76,19 +128,20 @@ export function mountShell({ document, window, auth, ui }) {
   refresh?.classList.add('work-circle');
   refresh?.append(icon(document, 'refresh'));
   heading.prepend(toggle, title);
-  const more = moreMenu(document);
+  const more = moreMenu(document, ui ? null : Object.values(VIEWS));
+  if (ui) for (const link of more.querySelectorAll('[role="menuitem"]')) link.textContent = t(link.textContent);
   heading.append(more);
-  // Its 내 계정 opens as a view of the shell (shell-views.js): the menu closes behind it.
+  // The static shell uses the right menu for profile links. Astryx has its own profile dialog.
   more.querySelector('[role="menu"]').addEventListener('click', () => more.querySelector('button').click());
   const scrim = Object.assign(document.createElement('button'), { type: 'button', className: 'work-scrim', tabIndex: -1 });
-  scrim.setAttribute('aria-label', '목록 닫기');
+  scrim.setAttribute('aria-label', t('목록 닫기'));
   main.append(scrim);
   main.dataset.shell = '';
   document.body.dataset.shell = '';
   // The app's window sky behind the shell (decision 35), with its weather from our /sky/now.
   const sky = mountSky({ document, window, api: (path) => auth.api(path, { cache: 'no-store' }) });
 
-  const views = mountViews({ document, window, layout, onChange: () => {
+  const views = mountViews({ document, window, layout, t, onChange: () => {
     layout.dataset.view = views?.current() ? 'page' : state.openThread ? 'thread' : 'home';
     draw();
   } });
@@ -98,6 +151,7 @@ export function mountShell({ document, window, auth, ui }) {
   function setMenu(open) {
     main.toggleAttribute('data-menu-open', open);
     toggle.setAttribute('aria-expanded', String(open));
+    if (ui && open) sky.redraw();
     if (open) (list.querySelector('[aria-current="true"]') || list.querySelector('button'))?.focus();
   }
 
@@ -157,7 +211,7 @@ export function mountShell({ document, window, auth, ui }) {
         sections.push(sectionGroup(document, team.label, team.rows.map((row) => {
           const employee = staff.find((person) => person.id === row.agent);
           const thread = byId.get(row.id);
-          const line = employee ? employeeLine(employee, { state: states().get(employee.id)?.state, thread, lead: employee === lead })
+          const line = employee ? employeeLine(employee, { state: states().get(employee.id)?.state, thread, lead: employee === lead, t })
             : { text: row.detail || '' };
           return listRow(document, { id: row.id, title: row.title, detail: line.text, tone: line.tone, dot: thread?.needsOwner,
             face: characterImage(state.faces.get(row.agent)), current: row.id === state.openThread && !views.current() }, pick(row));
@@ -166,17 +220,11 @@ export function mountShell({ document, window, auth, ui }) {
       // 오늘 (the project's home) leads the work and conversations, so the home is always one row away.
       const home = listRow(document, { id: '', title: t('오늘'), current: !state.openThread && !views.current() }, () => choose(threads, ''));
       sections.push(sectionGroup(document, t(THREADS_LABEL), [home, ...(others?.rows || []).map((row) => {
-        const line = threadLine(byId.get(row.id));
+        const line = threadLine(byId.get(row.id), t);
         return listRow(document, { id: row.id, title: row.title, detail: line?.text, tone: line?.tone,
           current: row.id === state.openThread && !views.current() }, pick(row));
       })]));
     }
-    // 서비스 연결 · AI 연결 · 내 계정 · 멤버십: the app's own rows for them (내 정보), opened here as views of the shell.
-    sections.push(sectionGroup(document, '', Object.entries(VIEWS).map(([name, view]) =>
-      listRow(document, { id: `view:${name}`, title: t(view.title), current: views.current() === name }, () => {
-        closeMenu();
-        views.show(name);
-      }))));
     if (ui) ui.renderList(list, sections);
     else list.replaceChildren(...sections);
     filterRows();
@@ -200,7 +248,7 @@ export function mountShell({ document, window, auth, ui }) {
       textContent: employee?.name || (state.openThread ? open?.title || t('대화') : t('오늘')) }));
     if (employee) {
       parts.push(Object.assign(document.createElement('span'), { className: 'work-title-role',
-        textContent: `· ${employee === leadOf(staff) ? '팀장' : employee.role || '직원'}` }));
+        textContent: `· ${employee === leadOf(staff) ? t('팀장') : employee.role || t('직원')}` }));
     }
     title.replaceChildren(...parts);
   }
@@ -214,7 +262,15 @@ export function mountShell({ document, window, auth, ui }) {
       const plain = row.classList.contains('work-message') && !row.dataset.role && !row.dataset.kind && author;
       const name = plain ? author.textContent : '';
       // The turn's tool and result cards stand inside the employee's run; my words or a note end it.
-      if (row.dataset.kind === 'progress' || row.dataset.kind === 'result') continue;
+      if (row.dataset.kind === 'result') {
+        // Only static labels marked by the result renderer, never payload values.
+        for (const node of row.querySelectorAll('.work-brief [data-copy]')) {
+          const label = t(node.dataset.copy);
+          if (node.textContent !== label) node.textContent = label;
+        }
+        continue;
+      }
+      if (row.dataset.kind === 'progress') continue;
       const follow = Boolean(name) && name === previous;
       row.toggleAttribute('data-follow', follow);
       if (follow) author.querySelector('.work-face')?.remove();
@@ -229,6 +285,7 @@ export function mountShell({ document, window, auth, ui }) {
   // The search narrows rows by name; a group with no row left hides its heading too.
   function filterRows() {
     const words = field.value.trim().toLowerCase();
+    let found = false;
     for (const section of list.querySelectorAll('section')) {
       let shown = 0;
       for (const item of section.querySelectorAll('li')) {
@@ -237,7 +294,10 @@ export function mountShell({ document, window, auth, ui }) {
         shown += hit ? 1 : 0;
       }
       section.hidden = !shown;
+      if (shown) found = true;
     }
+    noMatch.hidden = !words || found;
+    if (!noMatch.hidden) sky.redraw();
   }
   field.addEventListener('input', filterRows);
 
@@ -260,7 +320,33 @@ export function mountShell({ document, window, auth, ui }) {
     }
   }
 
+  const drafts = conversationDrafts();
+  const choiceHint = document.createElement('p');
+  choiceHint.className = 'work-status';
+  choiceHint.setAttribute('role', 'status');
+  message.form.before(choiceHint);
+  message.addEventListener('input', () => {
+    choiceHint.textContent = '';
+    drafts.write(message.value);
+  });
+  // The controller marks a submitted turn read-only synchronously.
+  message.form.addEventListener('submit', () => window.queueMicrotask(() => {
+    if (message.readOnly) drafts.write('');
+  }));
+  messages.addEventListener('click', event => {
+    if (!message.value || !event.target.closest('.crws-choices button, .a2ui-choice button')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    message.focus();
+    choiceHint.textContent = t('입력한 내용을 다시 확인해 주세요.');
+  }, true);
   document.addEventListener(THREAD_EVENT, ({ detail }) => {
+    choiceHint.textContent = '';
+    const draft = drafts.select(detail.page.scope(), !!detail.thread);
+    if (draft && !message.value && !message.readOnly) {
+      message.value = draft;
+      message.dispatchEvent(new window.Event('input', { bubbles: true }));
+    }
     state.openThread = detail.thread?.id || '';
     layout.dataset.view = views.current() ? 'page' : state.openThread ? 'thread' : 'home';
     draw();
@@ -272,6 +358,16 @@ export function mountShell({ document, window, auth, ui }) {
     draw();
     readStates(scope);
   });
+  // Only an explicit thread selection focuses the heading. A refresh or
+  // return from Studio must leave the reader at their current message.
+  document.getElementById('work-thread-title').addEventListener('focus', () => {
+    const opened = state.openThread;
+    window.requestAnimationFrame(() => {
+      if (opened && opened === state.openThread && layout.dataset.view === 'thread' && !layout.dataset.detail) {
+        document.getElementById('work-thread').scrollIntoView({ block: 'end', behavior: 'instant' });
+      }
+    });
+  });
   const watch = new window.MutationObserver(draw);
   watch.observe(projects, { childList: true, subtree: true });
   watch.observe(threads, { childList: true, subtree: true });
@@ -281,6 +377,7 @@ export function mountShell({ document, window, auth, ui }) {
   scrim.addEventListener('click', () => { setMenu(false); toggle.focus(); });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && main.hasAttribute('data-menu-open')) {
+      if (ui && (event.defaultPrevented || layout.hasAttribute('data-detail') || more.contains(event.target))) return;
       setMenu(false);
       toggle.focus();
     }

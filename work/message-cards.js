@@ -77,9 +77,35 @@ export function messageCards({ document, window, onReply }) {
     })];
   }
 
+  // The app's legacy completed result (ConversationMessageRow). Structured
+  // results and attachment storage text have their own renderers.
+  function resultBrief(m) {
+    if (m.s !== 'result' || !document.getElementById?.('crws-work') || m.status !== 'completed' || m.errorCode || m.approvalId ||
+        m.resultCard || m.a2ui || m.attachments?.length || !text(m.summary)) return [];
+    const items = Array.isArray(m.items) ? m.items : [];
+    const value = v => typeof v === 'string' ? v.trim() : '';
+    const brief = m.brief || {};
+    const list = Object.assign(document.createElement('dl'), { className: 'work-brief' });
+    function add(label, content, fallback) {
+      if (!content && !fallback) return;
+      const term = document.createElement('dt');
+      const detail = document.createElement('dd');
+      term.dataset.copy = term.textContent = label;
+      if (content) detail.textContent = content;
+      else detail.dataset.copy = detail.textContent = fallback;
+      list.append(term, detail);
+    }
+    add('요구 사항', value(brief.requirement) || value(items[0]), '요청을 확인했어요.');
+    add('고민 사항', value(brief.concern) || value(items[1]));
+    const result = value(brief.result) || value(items[2]);
+    if (result !== value(m.summary)) add('결과', result);
+    add('이렇게 진행', value(brief.decision) || value(items[3]) || value(m.reco), '원하면 이어서 할 수 있어요.');
+    return [list];
+  }
+
   // The cards of one message, and whether one was drawn (so the "the web cannot draw this" line is not needed).
   return (message) => {
-    const nodes = message.s === 'progress' ? tools(message) : a2ui(message);
+    const nodes = message.s === 'progress' ? tools(message) : message.a2ui ? a2ui(message) : resultBrief(message);
     return { nodes, drawn: nodes.length > 0 };
   };
 }
