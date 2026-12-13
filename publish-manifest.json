@@ -26,8 +26,8 @@
       "sha256": "d6a1de432972156ac54b7ab61d888fcd10d469717b5ef5b5ec238961e39825a4"
     },
     "account/account.js": {
-      "bytes": 57808,
-      "sha256": "da26dbb1f94487e38ce959d260e68d95a211e8f391121ac2d1ecf18961723398"
+      "bytes": 59444,
+      "sha256": "b98f4d6a06218eacefe893192e5d54f205a3ab6a935df38dc7bf65d5e26798dd"
     },
     "account/ai-disclosure.js": {
       "bytes": 3597,
@@ -1378,8 +1378,8 @@
       "sha256": "caa4a2de57780f42d4f0acc44a31eeee1310b61b43a43ddd216f808c9fa0902f"
     },
     "work/shell.js": {
-      "bytes": 15908,
-      "sha256": "e8208cb4a67135321d95db48949d03035468c0c39864124654409110e41fc5a4"
+      "bytes": 16182,
+      "sha256": "a01acd79fba2d9defd4083d275ae4bdb1397c3cfbd1585c38fb090e881b6350b"
     },
     "work/sky-backdrop.js": {
       "bytes": 15311,
@@ -1434,11 +1434,11 @@
       "sha256": "d834466ada50a3254c0f8af9381de58fe17a8fc9cc066340ccc199d41bfce811"
     },
     "work/work.js": {
-      "bytes": 22469,
-      "sha256": "eb98c3b444a4bc9dfd5f56a8d3758db3437dd2b12265c2761e19a0b948819f49"
+      "bytes": 22883,
+      "sha256": "72e1c259282e61a4c40d8f326e6946df0b84d19fc2516ac6897aed440adedbee"
     }
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "a185256e433fa48a0ed8f99c18d618fc99e41311"
+  "source_sha": "6b345a765aec77aa6dd94e876b395b28276b5a41"
 }

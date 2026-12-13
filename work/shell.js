@@ -22,13 +22,14 @@ import {
   ROSTER_EVENT, THREADS_LABEL, characterImage, charactersFor, conversationSections, employeeLine, leadOf, rosterFrom,
   statesFrom, statesPath, threadLine,
 } from './shell-model.js';
-import { brand, face, icon, listRow, moreMenu, sectionGroup } from './shell-parts.js';
+import { brand, face, icon, listRow as domRow, moreMenu, sectionGroup as domGroup } from './shell-parts.js';
 import { mountSky } from './sky-backdrop.js';
 import { VIEWS, mountViews } from './shell-views.js';
 
 const NARROW = '(max-width: 860px)';
 
-export function mountShell({ document, window, auth }) {
+export function mountShell({ document, window, auth, ui }) {
+  const { listRow, sectionGroup, t } = ui ?? { listRow: domRow, sectionGroup: domGroup, t: (key) => key };
   const main = document.querySelector('main.work-shell');
   const layout = document.getElementById('work-layout');
   const picker = document.querySelector('#work-layout > .work-picker');
@@ -50,7 +51,7 @@ export function mountShell({ document, window, auth }) {
   picker.append(brand(document), search, list);
   // The app's composer asks the same question (Composer: '무슨 일을 맡길까요?').
   const message = document.getElementById('work-message');
-  if (message && !message.placeholder) message.placeholder = '무슨 일을 맡길까요?';
+  if (message && !message.placeholder) message.placeholder = t('무슨 일을 맡길까요?');
   const delegate = document.getElementById('work-delegate-message');
   if (delegate && !delegate.placeholder) delegate.placeholder = '팀장에게 맡길 일을 적어 주세요';
   // The send button keeps its words (work.js rewrites them: 보내기 · 보내는 중 · 다시 보내기) for a screen reader;
@@ -121,6 +122,8 @@ export function mountShell({ document, window, auth }) {
   const roster = () => (state.roster.key === rosterKey() ? state.roster.employees : []);
   const states = () => (state.states.key === rosterKey() ? state.states.map : new Map());
 
+  if (ui) ui.roster = roster;
+
   // A redrawn list has new words on the sky: colour them for the sky behind them now.
   function draw() {
     views.settle();
@@ -161,8 +164,8 @@ export function mountShell({ document, window, auth }) {
         })));
       }
       // 오늘 (the project's home) leads the work and conversations, so the home is always one row away.
-      const home = listRow(document, { id: '', title: '오늘', current: !state.openThread && !views.current() }, () => choose(threads, ''));
-      sections.push(sectionGroup(document, THREADS_LABEL, [home, ...(others?.rows || []).map((row) => {
+      const home = listRow(document, { id: '', title: t('오늘'), current: !state.openThread && !views.current() }, () => choose(threads, ''));
+      sections.push(sectionGroup(document, t(THREADS_LABEL), [home, ...(others?.rows || []).map((row) => {
         const line = threadLine(byId.get(row.id));
         return listRow(document, { id: row.id, title: row.title, detail: line?.text, tone: line?.tone,
           current: row.id === state.openThread && !views.current() }, pick(row));
@@ -170,11 +173,12 @@ export function mountShell({ document, window, auth }) {
     }
     // 서비스 연결 · AI 연결 · 내 계정 · 멤버십: the app's own rows for them (내 정보), opened here as views of the shell.
     sections.push(sectionGroup(document, '', Object.entries(VIEWS).map(([name, view]) =>
-      listRow(document, { id: `view:${name}`, title: view.title, current: views.current() === name }, () => {
+      listRow(document, { id: `view:${name}`, title: t(view.title), current: views.current() === name }, () => {
         closeMenu();
         views.show(name);
       }))));
-    list.replaceChildren(...sections);
+    if (ui) ui.renderList(list, sections);
+    else list.replaceChildren(...sections);
     filterRows();
     drawTitle();
     dressMessages();
@@ -184,7 +188,7 @@ export function mountShell({ document, window, auth }) {
   function drawTitle() {
     const page = views.current();
     if (page) {
-      title.replaceChildren(Object.assign(document.createElement('span'), { className: 'work-title-name', textContent: VIEWS[page].title }));
+      title.replaceChildren(Object.assign(document.createElement('span'), { className: 'work-title-name', textContent: t(VIEWS[page].title) }));
       return;
     }
     const open = optionRows(threads).find((row) => row.id === state.openThread);
@@ -193,7 +197,7 @@ export function mountShell({ document, window, auth }) {
     const parts = [];
     if (employee) parts.push(face(document, characterImage(state.faces.get(employee.id)), 28));
     parts.push(Object.assign(document.createElement('span'), { className: 'work-title-name',
-      textContent: employee?.name || (state.openThread ? open?.title || '대화' : '오늘') }));
+      textContent: employee?.name || (state.openThread ? open?.title || t('대화') : t('오늘')) }));
     if (employee) {
       parts.push(Object.assign(document.createElement('span'), { className: 'work-title-role',
         textContent: `· ${employee === leadOf(staff) ? '팀장' : employee.role || '직원'}` }));
@@ -286,6 +290,6 @@ export function mountShell({ document, window, auth }) {
   return { list, toggle, draw, sky, views };
 }
 
-if (typeof window !== 'undefined' && window.SidekickAuth && !document.documentElement.classList.contains('in-app')) {
+if (typeof window !== 'undefined' && !document.getElementById('crws-work') && window.SidekickAuth && !document.documentElement.classList.contains('in-app')) {
   mountShell({ document, window, auth: window.SidekickAuth });
 }
