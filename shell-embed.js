@@ -81,7 +81,7 @@
     if (language === 'en' || language === 'ja') {
       document.addEventListener('DOMContentLoaded', function () {
         import('/shell-copy.js').then(function (copy) {
-          copy.translateControls(document, direct.pathname, language, copy.standaloneWords[language]);
+          copy.translateStandalone(document, direct.pathname, language);
         }).catch(function () { /* The original Korean controls remain usable offline. */ });
       }, { once: true });
     }

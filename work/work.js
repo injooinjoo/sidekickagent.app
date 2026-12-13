@@ -497,7 +497,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     await selectProject(project.id);
   }
 
-  // An account with no project opens its own Sidekick the app's way (POST /app-bootstrap) and works in it.
+  // An account with no project opens its own Crews the app's way (POST /app-bootstrap) and works in it.
   async function startSidekick() {
     const captured = scope();
     if (!captured.userId || nodes.startButton.disabled) return;

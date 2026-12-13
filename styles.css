@@ -202,7 +202,7 @@ h1, h2, h3, h4 { text-wrap: balance; }
 }
 /* The brand is one word and must never be split. On the membership page the
    header also carries the account pill, and at 390px the squeeze broke
-   "사이드킥" across two lines and doubled the header height. */
+   "크루즈" across two lines and doubled the header height. */
 .brand { color: var(--ink); text-decoration: none; font-size: 18px; letter-spacing: -.025em; white-space: nowrap; }
 .brand img { display: block; width: auto; height: 22px; }
 /* One bar on every page (2026-10-06): the brand on the left; 도움말 and the

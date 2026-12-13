@@ -23,7 +23,7 @@
   //
   // A sign-in lasts 30 days in this browser (owner decision 2026-09-30, "30일
   // 유지"): across pages, tabs and restarts, until it expires or the person
-  // signs out. The one credential kept is the Sidekick session token the
+  // signs out. The one credential kept is the Crews session token the
   // backend minted, with its expiry, under one localStorage key (beside it
   // only a display hint: which door, which address). Never a Supabase token or
   // refresh token, never in a URL; it goes out only as an Authorization header. Every page load asks the server whether it still
@@ -32,9 +32,9 @@
   // Google and Apple are Supabase logins in the app. No SDK is loaded: a
   // redirect to Supabase's authorize endpoint with a PKCE challenge, and a code
   // that comes back only to /login/ (receiveWebLogin), which trades it with the
-  // verifier this tab kept for a 30-day Sidekick session on the same account --
+  // verifier this tab kept for a 30-day Crews session on the same account --
   // what an email or phone sign-in already hands over. Kakao and Naver are
-  // Sidekick's own OAuth loop (the backend's, the same one the app uses): the
+  // Crews's own OAuth loop (the backend's, the same one the app uses): the
   // backend starts the provider with this tab's S256 challenge and sends the
   // browser back only to /login/ with a one-time code, which this tab trades
   // with its verifier (see "Kakao and Naver"). A session
@@ -68,7 +68,7 @@
   const SITE_ORIGINS = ['https://crws.ai', 'https://www.crws.ai', 'https://sidekickagent.app'];
   const LOGIN_ORIGIN = SITE_ORIGINS.includes(window.location.origin) ? window.location.origin : SITE_ORIGINS[0];
   const SUPABASE_PROVIDERS = { google: 'Google', apple: 'Apple' };
-  // Kakao and Naver: Sidekick's own loop (POST /auth/oauth/{provider}/web/start, the provider, the backend's callback,
+  // Kakao and Naver: Crews's own loop (POST /auth/oauth/{provider}/web/start, the provider, the backend's callback,
   // then /login/ with a one-time code, traded at POST /auth/oauth/exchange). Never Supabase's Kakao provider: that
   // would make a second account with another id than the app's Kakao login.
   const KOREAN_PROVIDERS = { kakao: '카카오', naver: '네이버' };
@@ -136,7 +136,7 @@
   const MAX_SESSION_SECONDS = 30 * 24 * 60 * 60;
   // setTimeout holds a delay of at most 2^31-1 ms (about 24.8 days).
   const MAX_TIMER_MS = 2147483000;
-  // No request got an answer: the person's connection, or Sidekick briefly away
+  // No request got an answer: the person's connection, or Crews briefly away
   // (a release answers 503 without the headers a browser needs to read it). Both
   // read the same to the page, so the sentence names neither a server nor blame.
   const NETWORK_COPY = '크루즈에 연결하지 못했어요. 인터넷 연결을 확인하거나 잠시 뒤 다시 시도해 주세요.';
@@ -355,7 +355,7 @@
   // Run once, before anything reads the session. A stored session past its
   // expiry is forgotten here and said on init(). A per-tab bearer from before
   // the 30-day session is taken out of sessionStorage first, whatever it is: a
-  // Sidekick token moves into the session, anything else (a Google or Apple
+  // Crews token moves into the session, anything else (a Google or Apple
   // sign-in's Supabase token) is traded on init() and never stored.
   function loadSession() {
     const legacy = readTab(LEGACY_TOKEN_KEY).trim();
@@ -2119,7 +2119,7 @@
       persistWebAttempt();
       webSay('선택한 계정을 확인하고 있어요.');
       // Kakao and Naver: the backend's one-time code, opened only with this tab's attempt and verifier
-      // (korean_oauth.assert_web_login_binding). Google and Apple: Supabase's code, traded for a Sidekick session.
+      // (korean_oauth.assert_web_login_binding). Google and Apple: Supabase's code, traded for a Crews session.
       const korean = Object.hasOwn(KOREAN_PROVIDERS, webAttempt.provider_intent);
       const exchange = korean
         ? webRequest('/auth/oauth/exchange', '', {
@@ -2232,7 +2232,7 @@
   // ---- Kakao and Naver on the website ------------------------------------------------
   //
   // Same fences as Google and Apple above (one attempt per tab, the session this browser
-  // had when it began, the way back to /ai/ or /account/), but Sidekick's own loop: the
+  // had when it began, the way back to /ai/ or /account/), but Crews's own loop: the
   // backend starts the provider with this tab's S256 challenge (POST
   // /auth/oauth/{provider}/web/start) and its callback sends the browser back only to
   // /login/ as `?web_login_attempt=<this attempt>&web_login_state=…&code=…`, where
@@ -2361,7 +2361,7 @@
   // POST /auth/session/exchange for a per-tab Google/Apple bearer kept before
   // the 30-day session (loadSession: this browser's own sessionStorage, never a
   // URL). The token, from memory, is the bearer of this one call, and a 30-day
-  // Sidekick session on the same account comes back -- the only thing kept.
+  // Crews session on the same account comes back -- the only thing kept.
   // Answers true, or the sentence to say.
   async function exchangeSupabaseToken(supabaseToken) {
     let answer = null;
@@ -2387,7 +2387,7 @@
   }
 
   // ---- App→Web: the app the person is signed in to vouches for this page ----
-  // Only the in-app /connections/ page inside the Sidekick app's own viewer asks
+  // Only the in-app /connections/ page inside the Crews app's own viewer asks
   // (docs/08 2026-10-01 앱→웹 인계). The page keeps its S256 verifier; the app
   // sees only the challenge and returns a 60s single-use code bound to this
   // page's state. A different account already signed in here is refused by the

@@ -187,9 +187,9 @@
     projectId: '',
     catalog: [],
     connections: [],
-    // The engine choice (D79 POLISH): 'sidekick' runs on Sidekick AI while the connection stays saved, from
+    // The engine choice (D79 POLISH): 'sidekick' runs on Crews AI while the connection stays saved, from
     // /workspaces/ai-engine-targets' `ai_engine` and PUT /ai-engine-connections/active; with `provider`, that one AI
-    // service runs on Sidekick credits (owner 2026-10-27). null otherwise: the list then picks by whether an AI is
+    // service runs on Crews credits (owner 2026-10-27). null otherwise: the list then picks by whether an AI is
     // connected, as before.
     engineChoice: null,
     // The one connection being made in the panel: its provider, method and,
@@ -459,7 +459,7 @@
 
   function sanitizeEngineChoice(value) {
     if (!value || typeof value !== 'object') return null;
-    // A provider's model run on Sidekick credits (named by `provider`) is Sidekick running, and that service is in use.
+    // A provider's model run on Crews credits (named by `provider`) is Crews running, and that service is in use.
     if (value.engine === 'sidekick') {
       const provider = String(value.provider || '');
       return { engine: 'sidekick', connectionId: '', provider: PROVIDER_ID.test(provider) ? provider : '' };
@@ -469,7 +469,7 @@
     return { engine: 'connected', connectionId: SAFE_ID.test(id) ? id : '' };
   }
 
-  // Sidekick while a connected AI runs, or a connected AI back while Sidekick runs. Nothing is disconnected.
+  // Crews while a connected AI runs, or a connected AI back while Crews runs. Nothing is disconnected.
   async function selectEngine(engine, connection, controls) {
     if (state.busy || !state.user) return;
     const ticket = scopeTicket();
@@ -592,7 +592,7 @@
       const targets = await api('/workspaces/ai-engine-targets', { method: 'GET' });
       if (seq !== state.seq || state.pageActive === false) return;
       workspaces = sanitizeWorkspaces(targets);
-      // D79 POLISH: the server says `ai_engine` only while the person chose Sidekick AI (their connection stays saved).
+      // D79 POLISH: the server says `ai_engine` only while the person chose Crews AI (their connection stays saved).
       state.engineChoice = sanitizeEngineChoice(targets && targets.ai_engine);
     } catch (error) {
       if (seq !== state.seq) return;
@@ -811,9 +811,9 @@
     else setStatus('connections-status', DISCONNECT_FAILED, true);
   }
 
-  // ---- 제공자: Sidekick, the connected providers, and + 연결하기 ----------------------------------------------------------
+  // ---- 제공자: Crews, the connected providers, and + 연결하기 ----------------------------------------------------------
   //
-  // Owner, 2026-10-28 (v2, after a "Models" settings page): one card of rows. Sidekick (기본 제공) first -- it is what runs
+  // Owner, 2026-10-28 (v2, after a "Models" settings page): one card of rows. Crews (기본 제공) first -- it is what runs
   // when nothing else does, never sold as an option -- then every provider the person connected, then "+ 연결하기". A row is
   // a black-and-white mark, the name and how it is connected; on the right only the circle that says which one runs (and
   // makes it run) and "···" with 다시 연결 and 연결 해제. A provider that is not connected is found only through
@@ -827,24 +827,24 @@
       .map((entry) => entry.provider);
   }
 
-  // The AI service running on Sidekick credits (owner 2026-10-27), when the server says one and its catalog lists it:
-  // that service's row is the one in use, not Sidekick AI's (the app's aiEngineListSections, #8581). '' otherwise.
+  // The AI service running on Crews credits (owner 2026-10-27), when the server says one and its catalog lists it:
+  // that service's row is the one in use, not Crews AI's (the app's aiEngineListSections, #8581). '' otherwise.
   function creditsProvider() {
     const choice = state.engineChoice;
     const id = choice && choice.engine === 'sidekick' ? choice.provider : '';
     return id && state.catalog.some((provider) => provider.id === id) ? id : '';
   }
 
-  // Sidekick runs while no AI of the person's is connected, or while they chose it (D79 POLISH: the connection stays). A
-  // connection that was lost is not Sidekick being chosen: while it stands in for the person's AI (lostConnection), the
-  // Sidekick row is not marked. Nor is it while one service runs on Sidekick credits: that service's row is.
+  // Crews runs while no AI of the person's is connected, or while they chose it (D79 POLISH: the connection stays). A
+  // connection that was lost is not Crews being chosen: while it stands in for the person's AI (lostConnection), the
+  // Crews row is not marked. Nor is it while one service runs on Crews credits: that service's row is.
   function sidekickInUse() {
     if (state.engineChoice && state.engineChoice.engine === 'sidekick') return !creditsProvider();
     return !state.connections.some((connection) => connection.connected) && !lostConnection();
   }
 
   // The person's AI when it is a lost connection (the server lists it as `needs_reconnect`): with no working connection and
-  // Sidekick not chosen, the one they chose if it is lost, else the first lost one. null otherwise.
+  // Crews not chosen, the one they chose if it is lost, else the first lost one. null otherwise.
   function lostConnection() {
     const choice = state.engineChoice;
     if ((choice && choice.engine === 'sidekick') || state.connections.some((connection) => connection.connected)) return null;
@@ -852,7 +852,7 @@
     return (choice && choice.connectionId && lost.find((connection) => connection.id === choice.connectionId)) || lost[0] || null;
   }
 
-  // The connection the person's work runs on now, or null while Sidekick does: the one they chose, else -- the owner's rule,
+  // The connection the person's work runs on now, or null while Crews does: the one they chose, else -- the owner's rule,
   // the person's own working connection first -- their most recently made or changed working connection, which is the
   // first connected row (the server lists them newest first, the order it picks by).
   function activeConnection() {
@@ -957,10 +957,10 @@
     ]);
   }
 
-  // What a service's row says while it runs on Sidekick credits; the same words as the app's AI list.
+  // What a service's row says while it runs on Crews credits; the same words as the app's AI list.
   const CREDITS_IN_USE = '크루즈 크레딧 · 사용 중';
 
-  // A connection's row while its service runs on Sidekick credits: it says so and is marked, and pressing its circle
+  // A connection's row while its service runs on Crews credits: it says so and is marked, and pressing its circle
   // still runs the service on this connection instead (as the app's row stays selectable).
   function markOnCredits(card, connection) {
     const label = card.querySelector('.provider-method');
@@ -973,7 +973,7 @@
     return card;
   }
 
-  // The service running on Sidekick credits when the person has no connection of it: its own row, marked, with nothing
+  // The service running on Crews credits when the person has no connection of it: its own row, marked, with nothing
   // to disconnect.
   function creditsRow(id) {
     const name = connectionProviderName(id);
