@@ -1,5 +1,5 @@
 // '앱으로 로그인' on /login/: the website opens a login request for the typed phone number, so the server pushes that
-// person's Sidekick app, and shows the request as a QR code too for when no push arrives; the app approves (owner
+// person's Crews app, and shows the request as a QR code too for when no push arrives; the app approves (owner
 // decisions on #6028: 11-20 "push the app, approve there, the web gets in"; QR, approve/deny only, two minutes).
 // The sign-in sheet's '앱으로 로그인' link leaves a one-tab marker (SidekickAuth.takeAppLoginStart); with it /login/ opens
 // the phone field at once and makes this the main button (#7150). The number goes only in the start request's body.
@@ -7,7 +7,7 @@
 // The page sends an S256 challenge and a state (POST /auth/push-login/start), draws the answer's request id as a QR
 // code, and asks POST /auth/push-login/check with the verifier until the app has answered. The QR holds only the
 // short one-time request id inside the app link -- never the state, the verifier, a token or a session. An approved
-// check carries a 30-day Sidekick session, adopted exactly as a code sign-in's (SidekickAuth.adoptSignIn): the same
+// check carries a 30-day Crews session, adopted exactly as a code sign-in's (SidekickAuth.adoptSignIn): the same
 // stored session, header and return path. The state and the verifier live in this page's memory only -- never in a
 // URL, storage or a log -- and a session is taken only from the check answer of this page's own request (login
 // CSRF, #3688). A request lives two minutes; then '새로 만들기' opens a new one.

@@ -19,7 +19,8 @@ export const controls = {
   },
   '/ai/': {
     '#page-title': 'AI 연결', '#signin-heading': '로그인', '#account-connected-title': '연결됨',
-    '#connect-aside-heading': '연결하기',
+    '#connect-aside-heading': '연결하기', '#connect-open': '연결하기',
+    '#connect-cancel': '취소', '#login-methods-close': '닫기',
   },
 };
 
@@ -57,7 +58,22 @@ export const standaloneWords = {
     "다시 시도": "Try again",
     "다시 확인": "Check again",
     "연결됨": "Connected",
-    "연결하기": "Connect"
+    "연결하기": "Connect",
+    "연결 안 됨": "Not connected",
+    "만료됨": "Expired",
+    "연결": "Connect",
+    "다시 연결": "Reconnect",
+    "키 바꾸기": "Change key",
+    "연결 확인": "Check connection",
+    "연결 해제": "Disconnect",
+    "휴대폰 번호": "Mobile number",
+    "이메일": "Email",
+    "플랜": "Plan",
+    "현재 플랜": "Current plan",
+    "이름": "Name",
+    "도움말": "Help",
+    "취소": "Cancel",
+    "닫기": "Close"
   },
   "ja": {
     "내 계정": "自分のアカウント",
@@ -80,6 +96,55 @@ export const standaloneWords = {
     "다시 시도": "再試行",
     "다시 확인": "もう一度確認",
     "연결됨": "連携済み",
-    "연결하기": "連携する"
+    "연결하기": "連携する",
+    "연결 안 됨": "未接続",
+    "만료됨": "期限切れ",
+    "연결": "接続",
+    "다시 연결": "再接続",
+    "키 바꾸기": "キーを変更",
+    "연결 확인": "接続を確認",
+    "연결 해제": "接続解除",
+    "휴대폰 번호": "携帯電話番号",
+    "이메일": "メール",
+    "플랜": "プラン",
+    "현재 플랜": "現在のプラン",
+    "이름": "名前",
+    "도움말": "ヘルプ",
+    "취소": "キャンセル",
+    "닫기": "閉じる"
   }
 };
+
+// Only the site's own label slots. A user name, service title or account value
+// can itself be "연결" or "해제" and must never be translated.
+export const rowLabels = {
+  '/connections/': {
+    '.service-card[data-integration] > .service-card-head > .service-state': ['연결됨', '연결 안 됨', '만료됨'],
+    '.service-card[data-integration] > .service-actions > button': ['연결', '다시 연결', '키 바꾸기', '테스트', '해제'],
+  },
+  '/account/': { 'dl.account-rows dt': ['이름', '이메일', '휴대폰 번호', '플랜', '현재 플랜', '멤버십', '사용량', '계정', 'AI 연결'] },
+};
+export const actionKeys = { '테스트': '연결 확인', '해제': '연결 해제' };
+
+export function translateStandalone(doc, path, lang) {
+  const words = standaloneWords[lang];
+  translateControls(doc, path, lang, words);
+  for (const link of doc.querySelectorAll('header a[href="/support/"], footer a[href="/support/"]')) {
+    if (!link.childElementCount && link.textContent.trim() === '도움말') link.textContent = words['도움말'];
+  }
+  const container = doc.getElementById(path === '/connections/' ? 'service-groups' : 'account-view');
+  if (!container || !rowLabels[path]) return;
+  function update() {
+    for (const [selector, labels] of Object.entries(rowLabels[path])) {
+      for (const node of container.querySelectorAll(selector)) {
+        const label = node.textContent;
+        if (!node.childElementCount && labels.includes(label)) node.textContent = words[actionKeys[label] || label];
+      }
+    }
+  }
+  update();
+  // Filters and refreshes replace whole rows. Ignore text-only edits, including our own.
+  new MutationObserver(records => {
+    if (records.some(record => Array.from(record.addedNodes).some(node => node.nodeType === 1))) update();
+  }).observe(container, { childList: true, subtree: true });
+}

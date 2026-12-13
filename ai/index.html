@@ -30,7 +30,7 @@
   setTimeout(() => root.classList.remove('ai-receiving'), 5000);
 })();</script>
   <script>/* Clickjacking guard: a page framed by another page is hidden, stopped and moved to the top; only this site's own shell (/work/) may hold it. */ (function () { if (window.top === window.self) return; try { if (window.parent === window.top && window.top.location.origin === window.location.origin && window.top.location.pathname === '/work/') return; } catch (e) {} document.documentElement.style.setProperty('display', 'none', 'important'); try { window.stop(); } catch (e) {} try { window.top.location.replace(window.location.href); } catch (e) {} })();</script>
-  <!-- 위 CSP: 이 페이지가 부르는 곳은 사이드킥 API뿐이다. 키를 넣는 페이지라 사용 분석이나 다른 사이트의 스크립트를 싣지 않는다.
+  <!-- 위 CSP: 이 페이지가 부르는 곳은 크루즈 API뿐이다. 키를 넣는 페이지라 사용 분석이나 다른 사이트의 스크립트를 싣지 않는다.
        Google·Apple 로그인은 Supabase로 "이동"할 뿐 이 페이지가 Supabase를 부르지 않고,
        AI 서비스의 로그인 페이지는 새 탭이나 이동으로 열리므로 connect-src에 들이지 않는다.
        challenges.cloudflare.com 은 로그인 시트의 Turnstile(auth.js, 꺼져 있으면 불리지 않음)이다.
@@ -130,7 +130,7 @@
       <p class="ai-status" id="handoff-status" aria-live="polite"></p>
     </section>
 
-    <!-- 소유자 2026-10-28 (v2, 'Models' 화면 구조): 제공자 카드 -- 맨 위 Sidekick(기본 제공), 그 아래 연결한 제공자, 마지막 줄
+    <!-- 소유자 2026-10-28 (v2, 'Models' 화면 구조): 제공자 카드 -- 맨 위 Crews(기본 제공), 그 아래 연결한 제공자, 마지막 줄
          '+ 연결하기'. 줄마다 오른쪽에 쓰는 중 표시 원과 '···'(다시 연결 / 연결 해제)만. 연결하지 않은 제공자는 '+ 연결하기'의
          검색 목록에만, 연결하는 방법별로 나온다. 로고는 모두 흑백, 설명 문구 없음. -->
     <section class="ai-step ai-providers" id="providers-step" aria-labelledby="providers-heading" hidden>
