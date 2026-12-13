@@ -74,6 +74,17 @@
   var direct = new URL(window.location.href);
   if (view !== 'membership' && direct.searchParams.get('crws_page') === '1') {
     direct.searchParams.delete('crws_page');
+    // Use the same preference as /work/. Do not send language or provider data between tabs.
+    var language;
+    try { language = window.localStorage.getItem('crws.language'); } catch (_) {}
+    language = language || navigator.language.split('-')[0];
+    if (language === 'en' || language === 'ja') {
+      document.addEventListener('DOMContentLoaded', function () {
+        import('/shell-copy.js').then(function (copy) {
+          copy.translateControls(document, direct.pathname, language, copy.standaloneWords[language]);
+        }).catch(function () { /* The original Korean controls remain usable offline. */ });
+      }, { once: true });
+    }
     window.history.replaceState(window.history.state, '', direct.pathname + direct.search + direct.hash);
     return;
   }
