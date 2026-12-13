@@ -21,7 +21,7 @@ const START_TIMEOUT = 60_000;
 // Panels beside the page (home-panels.js) follow the open conversation through this event on the document.
 export const THREAD_EVENT = 'work:thread';
 
-export function mountWorkPage({ auth, document, window, mergeVersionedMessageFields, canonicalMessageSequence, errorCopy }) {
+export function mountWorkPage({ auth, document, window, mergeVersionedMessageFields, canonicalMessageSequence, errorCopy, ui }) {
   const $ = (name) => document.getElementById(`work-${name}`);
   const nodes = {
     status: $('status'), refresh: $('refresh'), signIn: $('sign-in'), layout: $('layout'),
@@ -37,11 +37,12 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
   const requests = new Set();
   let reading = 0;
   // A card's choice is answered as the person's own reply, through the same composer (message-cards.js).
-  const cardsOf = messageCards({ document, window, onReply: (label) => {
+  const onReply = (label) => {
     if (nodes.form.hidden || state.pending?.sending) return;
     nodes.draft.value = label;
     nodes.form.requestSubmit();
-  } });
+  };
+  const cardsOf = messageCards({ document, window, onReply });
   const refresh = threadRefresh({ window, document,
     poll: (captured, signal, publish) => state.pending?.sending || reading || !current(captured)
       ? undefined : readThread({ signal, publish }),
@@ -130,7 +131,8 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     nodes.form.hidden = !state.thread || needsApproval();
     nodes.draft.readOnly = Boolean(state.pending);
     nodes.send.disabled = nodes.form.hidden || Boolean(state.pending?.sending) || !nodes.draft.value.trim();
-    nodes.send.textContent = state.pending?.sending ? '보내는 중' : state.pending ? '다시 보내기' : '보내기';
+    const label = state.pending?.sending ? '보내는 중' : state.pending ? '다시 보내기' : '보내기';
+    nodes.send.textContent = ui ? ui.t(label) : label;
     nodes.refresh.disabled = Boolean(state.pending?.sending);
   }
 
@@ -141,6 +143,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     const messages = state.thread?.messages || [];
     const filesByMessage = threadAttachmentRows(messages, scope());
     const rows = [];
+    const sources = ui?.sources(state.thread, page);
     const calls = callFoldPlan(messages);
     for (const message of messages) {
       const call = calls.get(message);
@@ -150,7 +153,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
       }
       const view = messageView(message);
       const files = filesByMessage.get(message);
-      const cards = cardsOf(message);
+      const cards = ui?.surface(message, sources, onReply) ?? cardsOf(message);
       if (!view.text && !view.unsupported && !files?.length && !cards.drawn) continue;
       const row = document.createElement('li');
       row.className = 'work-message';
@@ -161,8 +164,8 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
       author.textContent = view.author;
       row.append(author);
       if (view.text) {
-        const content = document.createElement('p');
-        content.textContent = view.text;
+        const content = ui ? ui.message(view.text) : document.createElement('p');
+        if (!ui) content.textContent = view.text;
         row.append(content);
       }
       row.append(...cards.nodes);
@@ -182,6 +185,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
       rows.push(row);
     }
     nodes.messages.replaceChildren(...rows);
+    ui?.commitMessages();
     nodes.empty.hidden = rows.length !== 0;
     decision.show(state.thread);
     updateComposer();
@@ -271,10 +275,14 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     const validator = background ? state.etag : null;
     let etag = null;
     try {
-      const payload = await request(captured, `/threads/${encodeURIComponent(captured.threadId)}?${query(captured)}`, {
+      const options = {
         ...(validator ? { headers: { 'If-None-Match': validator } } : {}),
         onResponseHeaders: (headers) => { etag = headers.get('etag'); },
-      }, READ_TIMEOUT, signal);
+      };
+      const get = (path, init) => request(captured, path, init, READ_TIMEOUT, signal);
+      const payload = ui
+        ? await ui.readThread({ ...captured, workspaceId: captured.projectId }, get, options)
+        : await get(`/threads/${encodeURIComponent(captured.threadId)}?${query(captured)}`, options);
       if (!current(captured) || signal?.aborted) return;
       const confirmed = applyThreadSnapshot(captured, payload, background);
       if (read === state.read) state.etag = etag;

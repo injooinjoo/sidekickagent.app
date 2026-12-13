@@ -39,6 +39,10 @@
   const PLAN_LABELS = { birdie: 'Birdie', eagle: 'Eagle', albatross: 'Albatross' };
   // The credits card names the plan the credits come from, Free included.
   const CREDIT_PLAN_LABELS = { free: 'Free', ...PLAN_LABELS };
+  // A plan whose included usage is 0 (v5 Free, #8850): the app's words (apps/mobile/app/data/includedUsage.js).
+  const INCLUDED_TITLE = '크루즈 제공 사용량';
+  const INCLUDED_NONE = '플랜에 포함되어 있지 않아요';
+  const OWN_CONNECTION_OK = '내 AI 연결로 하는 일은 그대로 쓸 수 있어요';
   const SOURCE_LABELS = { toss: '웹', apple: 'App Store', google: 'Google Play' };
   const STATUS_LABELS = { active: '이용 중', cancel_at_period_end: '해지 예약 · 기간 끝까지 이용', grace: '결제 확인 중' };
   // Where a subscription is managed is the server's answer, never this page's;
@@ -393,6 +397,22 @@
   function renderCredits(credits) {
     const rows = [];
     if (credits.plan) rows.push(['플랜', credits.plan]);
+    // #8850: a plan that includes no usage (v5 Free) has nothing to fill or refill -- the server's 100% and next refill
+    // would say 'used up, back tomorrow' every day. It says the plan includes none and the person's own AI still works.
+    if (credits.allowance === 0) {
+      rows.push([INCLUDED_TITLE, INCLUDED_NONE]);
+      if (credits.topup !== null && credits.topup > 0) rows.push(['충전한 사용량', '남아 있어요']);
+      if (credits.runs) rows.push(['오늘 업무 실행', `${number(credits.runs.used)} / ${number(credits.runs.limit)}회`]);
+      fill($('credits-rows'), rowsOf(rows));
+      $('credits-rows').hidden = false;
+      $('credits-gauge').hidden = true;
+      $('credits-note').textContent = `${OWN_CONNECTION_OK}.`;
+      $('credits-note').hidden = false;
+      fill($('credits-actions'), [el('a', { className: 'account-button secondary', href: '/membership/', text: '요금제 보기' })]);
+      $('credits-actions').hidden = false;
+      setStatus('credits-status', '', false);
+      return;
+    }
     const title = credits.daily ? '오늘 사용량' : '이번 달 사용량';
     rows.push([title, `${credits.usedPercent}%`]);
     if (credits.daily) rows.push(['다음 충전', koreanTime(credits.nextRefill) || '매일 오전 9시']);
@@ -685,9 +705,12 @@
     $('usage-range').hidden = !range;
     const total = data.spend.total;
     const usedTitle = `${word} 사용량`;
-    const usageCard = usageBlock('사용량', [[usedTitle, data.plan.percent === null ? '—' : `${data.plan.percent}%`]],
-      [refillNote(data), data.topup > 0 ? '충전한 사용량이 남아 있어요.' : ''].filter(Boolean).join(' '),
-      gauge(data.plan.percent, usedTitle));
+    const topupNote = data.topup > 0 ? '충전한 사용량이 남아 있어요.' : '';
+    // #8850: no included usage -- no %, gauge or refill (see renderCredits).
+    const usageCard = data.plan.allowance === 0
+      ? usageBlock('사용량', [[INCLUDED_TITLE, INCLUDED_NONE]], [`${OWN_CONNECTION_OK}.`, topupNote].filter(Boolean).join(' '))
+      : usageBlock('사용량', [[usedTitle, data.plan.percent === null ? '—' : `${data.plan.percent}%`]],
+        [refillNote(data), topupNote].filter(Boolean).join(' '), gauge(data.plan.percent, usedTitle));
     const shares = total > 0 ? SPEND_LABELS.map(([key, label]) => [label, shareText(data.spendPercent[key], data.spend[key])]) : [];
     const summary = shares.filter((_, index) => data.spend[SPEND_LABELS[index][0]] > 0).map(([label, value]) => `${label} ${value}`).join(' · ');
     const blocks = [
