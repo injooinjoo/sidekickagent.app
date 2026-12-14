@@ -1,5 +1,6 @@
-(function () {
+(async function () {
   'use strict';
+  await globalThis.crwsHome?.ready;
   var motion = matchMedia('(prefers-reduced-motion: reduce)');
   if (motion.matches || !('IntersectionObserver' in window)) return;
   var observer = new IntersectionObserver(function (entries) {

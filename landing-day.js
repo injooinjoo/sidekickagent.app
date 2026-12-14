@@ -4,7 +4,12 @@
   var day = document.getElementById('day'), D = window.SidekickDemo;
   if (!day || !D) return;
   var reduced = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 701px)');
-  Promise.all([fetch('/day.json').then(function (r) { if (!r.ok) throw Error('day'); return r.json(); }), fetch('/roles.json').then(function (r) { if (!r.ok) throw Error('roles'); return r.json(); })]).then(function (values) {
+  Promise.all([
+    fetch('/day.json').then(function (r) { if (!r.ok) throw Error('day'); return r.json(); }),
+    fetch('/roles.json').then(function (r) { if (!r.ok) throw Error('roles'); return r.json(); }),
+    globalThis.crwsHome?.ready,
+  ]).then(function (values) {
+    const t = globalThis.crwsHome?.t || (key => key);
     var stories = values[0], roles = values[1].roles, links = Array.from(day.querySelectorAll('#goals [data-goal]'));
     // A missing or unreviewed story leaves the original, usable goal links and demo in place.
     if (!roles.every(function (role) { var item = stories[role.slug]; return item && item.scenes.length === 3 && item.scenes.every(function (s) { return !s.draft; }); })) return;
@@ -30,7 +35,7 @@
       articles.forEach(function (article, i) { article.classList.toggle('is-active', i === index); });
       day.querySelectorAll('[data-day-scene]').forEach(function (button, i) { if (i === index) button.setAttribute('aria-current','step'); else button.removeAttribute('aria-current'); });
       var item = stories[goal].scenes[index];
-      document.getElementById('day-live').textContent = stories[goal].label + ', ' + item.time + '. ' + item.title;
+      document.getElementById('day-live').textContent = t(stories[goal].label) + ', ' + item.time + '. ' + t(item.title);
     }
     function render() {
       var role = roles.find(function (r) { return r.slug === goal; }), content = stories[goal], scenes = day.querySelector('.day-scenes');
@@ -38,7 +43,7 @@
       content.scenes.forEach(function (item, index) {
         var article = D.el('article','day-scene'), copy = D.el('div','day-copy');
         article.id = 'day-scene-' + index;
-        copy.appendChild(D.el('p','day-kicker',item.time + ' · ' + content.label));
+        copy.appendChild(D.el('p','day-kicker',item.time + ' · ' + t(content.label)));
         copy.appendChild(D.el('h3','',item.title)); copy.appendChild(D.el('p','day-body',item.body));
         var panel = D.el('div','day-demo'), screen = D.el('div','role-phone day-sample'); screen.setAttribute('aria-hidden','true');
         var head = D.el('div','thread-head'); D.threadHead(head,role); screen.appendChild(head);
@@ -48,6 +53,7 @@
         var again = D.el('button','goal-chip','다시 보기'); again.type = 'button'; again.addEventListener('click',function () { replay(article); });
         actions.append(go,again); panel.appendChild(actions); article.append(copy,panel); scenes.appendChild(article); articles.push(article);
       });
+      globalThis.crwsHome?.translate(scenes);
       links.forEach(function (link) { link.setAttribute('aria-pressed',String(link.dataset.goal === goal)); });
       selectScene(scene);
     }

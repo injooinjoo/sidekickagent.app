@@ -1,24 +1,85 @@
+// Only the fixed public page and sample cards use this projection. Credentials,
+// account details, form values and the authentication sheet belong to auth.js.
+globalThis.crwsHome = (() => {
+  const home = {
+    t: (key, args) => key.replace(/{{(\w+)}}/g, (_, name) => args[name]),
+    translate: () => {},
+  };
+  let lang;
+  try { lang = localStorage.getItem('crws.language'); } catch {}
+  if (!['ko', 'en', 'ja'].includes(lang)) {
+    const preferences = navigator.languages?.length ? navigator.languages : [navigator.language || 'ko'];
+    lang = preferences.some(tag => /^ko\b|[-_]KR\b/i.test(tag)) ? 'ko' : preferences[0].split('-')[0];
+  }
+  if (lang !== 'en' && lang !== 'ja') return home;
+  home.ready = import('./landing-copy.js').then(({ labels }) => {
+    const index = lang === 'en' ? 0 : 1;
+    const format = home.t;
+    const t = home.t = (key, args) => format(Object.hasOwn(labels, key) ? labels[key][index] : key, args);
+    const translate = home.translate = root => {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        const key = node.data.trim();
+        if (!Object.hasOwn(labels, key) || node.parentElement.closest('address, .sidekick-consent, .account-menu-who')) continue;
+        node.data = node.data.replace(key, () => t(key));
+      }
+      for (const el of root.querySelectorAll('[aria-label], [alt], [placeholder], [title]')) {
+        for (const attr of ['aria-label', 'alt', 'placeholder', 'title']) {
+          const value = el.getAttribute(attr);
+          if (value && Object.hasOwn(labels, value)) el.setAttribute(attr, t(value));
+        }
+      }
+    };
+    document.documentElement.lang = lang;
+    document.title = t(document.title);
+    translate(document.querySelector('main.home'));
+    translate(document.querySelector('.site-header'));
+    // The original interactive sample can still be used if day.json is unavailable.
+    const demo = document.querySelector('.day-overview');
+    new MutationObserver(() => {
+      if (!demo.hidden) translate(demo);
+    }).observe(demo, { childList: true, subtree: true });
+    // The Korean pronunciation of Buddy is shared with the retired Birdie plan.
+    // Keep the fallback independent of the sales name until the catalog answers.
+    const fallback = document.querySelector('[href="/membership/?plan=birdie"] .plan-row-name small');
+    if (fallback) fallback.textContent = t('멤버십에서 확인');
+    // The signed-in header is rebuilt during session changes and when opened.
+    const slot = document.querySelector('.account-slot');
+    new MutationObserver(() => {
+      for (const el of slot.querySelectorAll('#account-pill, .account-menu-item')) translate(el);
+    }).observe(slot, { childList: true, subtree: true });
+    for (const price of document.querySelectorAll('.plan-row-price b:empty')) price.dataset.fallback = t('멤버십에서 확인');
+  }).catch(() => { /* Static Korean remains usable when the language file is unavailable. */ });
+  return home;
+})();
+
 /* The input is classified locally. Never send its text to a URL, storage or analytics. */
 (function () {
   'use strict';
   var form = document.querySelector('.start-form'); if (!form) return;
   var field = document.getElementById('start-goal'), hint = document.getElementById('start-recommendation');
   var goals = [
-    ['youtube','유튜브 시작하기',['유튜브','영상','채널','대본']],
-    ['blog','블로그 시작하기',['블로그','네이버','워드프레스','글쓰기','글']],
-    ['instagram','인스타 콘텐츠 만들기',['인스타','릴스','콘텐츠']],
-    ['store-cs','스토어 문의 정리하기',['스토어','문의','고객','상담']],
-    ['briefing','아침 브리핑 받기',['아침','브리핑','뉴스']],
-    ['price-watch','가격 변동 지켜보기',['가격','시세']],
-    ['real-estate','임장 자료 정리하기',['임장','부동산','아파트']],
-    ['tax','경비 정리하기',['경비','세금','영수증']]
+    ['youtube','유튜브 시작하기',['유튜브','영상','채널','대본','youtube','video','channel','script','動画','チャンネル','台本']],
+    ['blog','블로그 시작하기',['블로그','네이버','워드프레스','글쓰기','글','blog','wordpress','naver','ブログ','記事']],
+    ['instagram','인스타 콘텐츠 만들기',['인스타','릴스','콘텐츠','instagram','reels','インスタ','リール']],
+    ['store-cs','스토어 문의 정리하기',['스토어','문의','고객','상담','store','customer','inquiry','inquiries','ショップ','問い合わせ']],
+    ['briefing','아침 브리핑 받기',['아침','브리핑','뉴스','briefing','news','ブリーフィング','ニュース']],
+    ['price-watch','가격 변동 지켜보기',['가격','시세','price','価格','値段']],
+    ['real-estate','임장 자료 정리하기',['임장','부동산','아파트','property','real estate','物件','不動産']],
+    ['tax','경비 정리하기',['경비','세금','영수증','expense','receipt','tax','経費','領収書','税金']]
   ];
   function match() {
     var text = field.value.toLocaleLowerCase(), best = null, score = 0;
     goals.forEach(function (goal) { goal[2].forEach(function (word) { if (text.includes(word) && word.length > score) { score = word.length; best = goal; } }); });
     return best;
   }
-  field.addEventListener('input',function () { var goal = match(); hint.textContent = goal ? '추천: ' + goal[1] : '아래에서 고르거나, 예시를 먼저 눌러보세요.'; });
+  function suggest() {
+    const goal = match(), t = crwsHome.t;
+    hint.textContent = goal ? t('추천: {{goal}}', { goal: t(goal[1]) }) : t('아래에서 고르거나, 예시를 먼저 눌러보세요.');
+  }
+  field.addEventListener('input', suggest);
+  crwsHome.ready?.then(() => { if (field.value) suggest(); });
   form.addEventListener('submit',function (event) {
     event.preventDefault(); var goal = match(), slug = goal ? goal[0] : 'unmatched';
     try { if (window.SidekickWebAnalytics) window.SidekickWebAnalytics.track('use_case_selected',{task_type:slug,source:'landing_closing'}); } catch (_) {}
@@ -77,7 +138,7 @@
   toggle.addEventListener('click', () => {
     paused = !paused;
     toggle.textContent = paused ? '▶' : 'Ⅱ';
-    toggle.setAttribute('aria-label', paused ? '미리보기 재생' : '미리보기 일시 정지');
+    toggle.setAttribute('aria-label', crwsHome.t(paused ? '미리보기 재생' : '미리보기 일시 정지'));
     updatePreview();
   });
   if ('IntersectionObserver' in window) {
@@ -131,8 +192,8 @@
     current = (current + 1) % examples.length;
     const [subject, title, image] = examples[current];
     const first = document.createElement('span');
-    first.textContent = subject;
-    line.replaceChildren(first, ' ' + title);
+    first.textContent = crwsHome.t(subject);
+    line.replaceChildren(first, ' ' + crwsHome.t(title));
     icon.src = '/assets/product-story/' + image + '.jpg';
     roll.animate?.([{ opacity: 0, transform: 'translateY(.32em)' }, { opacity: 1, transform: 'none' }],
       { duration: 240, easing: 'ease-out' });
@@ -169,7 +230,7 @@
     if (!value) { openEntry(); return; }
     const phone = /^(?:010|\+8210)\d{8}$/.test(value.replace(/[ -]/g, ''));
     if (!phone && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      field.setCustomValidity('010으로 시작하는 휴대폰 번호 또는 이메일 주소를 입력해 주세요.');
+      field.setCustomValidity(crwsHome.t('010으로 시작하는 휴대폰 번호 또는 이메일 주소를 입력해 주세요.'));
       field.reportValidity();
       return;
     }
