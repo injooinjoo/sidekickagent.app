@@ -12,7 +12,8 @@
   const API_ORIGIN = (globalThis.SidekickAuth && globalThis.SidekickAuth.API_ORIGIN) || 'https://api.sidekickagent.app';
   const CATALOG_URL = API_ORIGIN + '/membership/catalog/public';
   const CONFIG_URL = API_ORIGIN + '/membership/toss/config';
-  const PRICE_NOTE = '월 · 부가세 포함';
+  const t = (key, args) => globalThis.crwsHome
+    ? globalThis.crwsHome.t(key, args) : key.replace(/{{(\w+)}}/g, (_, name) => args[name]);
 
   function positiveWon(value) {
     return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : null;
@@ -44,22 +45,22 @@
         if (v5 && buddy && Number.isSafeInteger(trial?.credits) && trial.credits > 0 &&
             trial.expires_days === null && trial.periodic_grant === 0 &&
             Number.isFinite(share) && share > 0 && Number.isInteger(share * 10)) {
-          parts.push(`${buddy} 한 달 사용량의 ${share}% 1회 제공`);
+          parts.push(t('{{plan}} 한 달 사용량의 {{share}}% 1회 제공', { plan: buddy, share }));
         } else if (!v5 && catalog.catalog_version === 'v4') {
           const days = plan.trial?.days;
-          if (Number.isInteger(days) && days > 0 && days < 100) parts.push(`${days}일 무료`);
+          if (Number.isInteger(days) && days > 0 && days < 100) parts.push(t('{{days}}일 무료', { days }));
         } else if (!v5 && (!catalog.catalog_version || catalog.catalog_version === 'v3')) {
-          parts.push('매일 기본 제공');
+          parts.push(t('매일 기본 제공'));
         }
       } else if (id === 'sparrow') {
-        parts.push('가볍게 시작하기');
+        parts.push(t('가볍게 시작하기'));
       } else {
         const base = id === 'birdie' ? label('sparrow') : buddy;
         const multiple = plan.usage_multiple;
-        if (base && Number.isSafeInteger(multiple) && multiple > 0) parts.push(`${base} 대비 ${multiple}배 사용량`);
+        if (base && Number.isSafeInteger(multiple) && multiple > 0) parts.push(t('{{plan}} 대비 {{multiple}}배 사용량', { plan: base, multiple }));
       }
       const limit = plan.concurrent_run_limit;
-      if (Number.isSafeInteger(limit) && limit > 0) parts.push(`동시에 ${limit}개`);
+      if (Number.isSafeInteger(limit) && limit > 0) parts.push(t('동시에 {{limit}}개', { limit }));
       if (parts.length) row.querySelector('.plan-row-name small').textContent = parts.join(' · ');
     });
   }
@@ -72,9 +73,9 @@
       if (!figure || figure.textContent.trim()) return;
       const price = positiveWon(plans[planOf(row)]);
       if (price === null) return;
-      figure.textContent = `${price.toLocaleString('ko-KR')}원`;
+      figure.textContent = t('{{amount}}원', { amount: price.toLocaleString('ko-KR') });
       const note = document.createElement('small');
-      note.textContent = PRICE_NOTE;
+      note.textContent = t('월 · 부가세 포함');
       slot.append(note);
     });
   }
@@ -94,7 +95,7 @@
 
   // A row never shows a price Toss would not charge (#8379, as /membership/ does): the Toss config's amount
   // first, the catalogue's web price only for a plan the config does not name.
-  Promise.all([read(CATALOG_URL), read(CONFIG_URL)])
+  Promise.all([read(CATALOG_URL), read(CONFIG_URL), globalThis.crwsHome?.ready])
     .then(([catalog, config]) => {
       const listed = catalogPlans(catalog);
       const charged = config && config.plans && typeof config.plans === 'object' ? config.plans : null;

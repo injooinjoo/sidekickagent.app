@@ -155,3 +155,17 @@
   .product-story .home #moments { padding-inline: 20px; }
   #moments .preview-track { max-width: 390px; }
 }
+
+.product-story .plan-row-price b[data-fallback]:empty::before { content: attr(data-fallback); }
+/* Japanese wraps between characters. Korean's keep-all makes a whole sentence
+   the minimum width of a grid column. */
+html:lang(ja) .product-story .home :is(h1, h2, h3, h4, p, b, li, summary) {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 370px) {
+  html:lang(ja) .product-story .site-header { gap: 8px; padding-inline: 12px; }
+  html:lang(ja) .product-story .site-header .brand img { width: 74px; }
+  html:lang(ja) .product-story .site-header .nav { gap: 8px; }
+  html:lang(ja) .product-story .site-header #account-pill { padding-inline: 8px; }
+}
