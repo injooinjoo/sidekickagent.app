@@ -39,6 +39,30 @@
     waitHuman: '보안 확인이 끝나면 앱으로 알림을 보낼 수 있어요. 잠시 뒤 다시 눌러 주세요.',
     phoneGuide: '번호를 넣고 앱으로 로그인을 누르면 휴대폰으로 알림이 가요'
   };
+  const approvalWords = {
+    "en": {
+      "앱에서 로그인을 거절했어요.": "Sign-in was declined in the app.",
+      "시간이 지났어요. 새로 만들거나 인증번호로 로그인해 주세요.": "This request expired. Start a new request or sign in with a code.",
+      "요청이 취소됐어요.": "Request canceled.",
+      "이 브라우저에는 다른 계정이 로그인돼 있어요. 로그아웃한 뒤 다시 시도해 주세요.": "Another account is signed in to this browser. Sign out and try again.",
+      "크루즈에 연결하지 못했어요. 인터넷 연결을 확인하거나 잠시 뒤 다시 시도해 주세요.": "Couldn't connect to CRWS. Check your internet connection or try again later.",
+      "휴대폰 번호 뒤 8자리를 입력하면 앱으로 알림을 보내요.": "Enter the last 8 digits of your mobile number to get a notification in the app.",
+      "보안 확인이 끝나면 앱으로 알림을 보낼 수 있어요. 잠시 뒤 다시 눌러 주세요.": "Wait for the security check to finish, then try again to send the notification.",
+      "번호를 넣고 앱으로 로그인을 누르면 휴대폰으로 알림이 가요": "Enter your number and select Sign in with the CRWS app to get a notification on your phone.",
+      "남은 시간 {{time}}": "Time left {{time}}"
+    },
+    "ja": {
+      "앱에서 로그인을 거절했어요.": "アプリでログインが拒否されました。",
+      "시간이 지났어요. 새로 만들거나 인증번호로 로그인해 주세요.": "時間切れです。再度リクエストするか、認証コードでログインしてください。",
+      "요청이 취소됐어요.": "リクエストがキャンセルされました。",
+      "이 브라우저에는 다른 계정이 로그인돼 있어요. 로그아웃한 뒤 다시 시도해 주세요.": "このブラウザでは別のアカウントでログインしています。ログアウトしてからもう一度お試しください。",
+      "크루즈에 연결하지 못했어요. 인터넷 연결을 확인하거나 잠시 뒤 다시 시도해 주세요.": "CRWSに接続できませんでした。インターネット接続を確認するか、しばらくしてからもう一度お試しください。",
+      "휴대폰 번호 뒤 8자리를 입력하면 앱으로 알림을 보내요.": "携帯電話番号の下8桁を入力すると、アプリに通知が届きます。",
+      "보안 확인이 끝나면 앱으로 알림을 보낼 수 있어요. 잠시 뒤 다시 눌러 주세요.": "セキュリティ確認が完了するとアプリに通知を送信できます。しばらくしてからもう一度押してください。",
+      "번호를 넣고 앱으로 로그인을 누르면 휴대폰으로 알림이 가요": "番号を入力して「CRWSアプリでログイン」を押すと、スマートフォンに通知が届きます。",
+      "남은 시간 {{time}}": "残り時間 {{time}}"
+    }
+  };
   const MATCH_CODE = /^\d{2}$/;
   const CHOICES_WAIT_MS = 100;
   const CHOICES_WAIT_TRIES = 100;
@@ -306,11 +330,24 @@
     const renewButton = el('app-login-renew');
     const codeButton = el('app-login-code');
     const cancelButton = el('app-login-cancel');
+    // auth.js sets the button language when the login form is ready.
+    function translated(key) { return approvalWords[button.lang]?.[key] || key; }
     const failedCopy = auth.NETWORK_COPY || COPY.failed;
 
     // The one request in flight: {requestId, state, verifier, expiresAt, pollMs, poll, tick}. Memory only.
     let flow = null;
     let busy = false;
+    let generation = 0;
+    const phoneTitle = el('handoff-title');
+    const phoneStatus = el('handoff-status');
+
+    function showApproval(open) {
+      panel.hidden = !open;
+      form.hidden = open;
+      // The phone form promises an SMS. It does not describe the app's QR flow.
+      if (phoneTitle) phoneTitle.hidden = open;
+      if (phoneStatus) phoneStatus.hidden = open;
+    }
 
     function refresh() {
       button.hidden = false;
@@ -321,7 +358,7 @@
     function say(node, message, isError) {
       if (!node) return;
       node.classList.toggle('is-error', Boolean(isError));
-      node.textContent = message || '';
+      node.textContent = translated(message) || '';
     }
 
     const quiet = (node) => { if (node) { node.classList.remove('option', 'primary'); node.classList.add('quiet'); } };
@@ -358,8 +395,7 @@
     }
 
     function closePanel() {
-      panel.hidden = true;
-      form.hidden = false;
+      showApproval(false);
       clearQr();
       say(statusLine, '', false);
       refresh();
@@ -371,7 +407,7 @@
       if (renewButton) renewButton.hidden = true;
       quiet(codeButton);
       const seconds = Math.max(0, view.secondsLeft);
-      if (leftLine) leftLine.textContent = `남은 시간 ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+      if (leftLine) leftLine.textContent = translated('남은 시간 {{time}}').replace('{{time}}', `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`);
       say(statusLine, '', false);
     }
 
@@ -426,6 +462,7 @@
       if (!phone) { say(el('auth-status'), COPY.needPhone, true); return; }
       const token = auth.humanCheckToken();
       if (token === '') { say(el('auth-status'), COPY.waitHuman, true); return; }
+      const started = generation;
       busy = true;
       refresh();
       let answer = null;
@@ -446,6 +483,7 @@
       const link = answer && appLink(answer.request_id);
       const matrix = link ? qrMatrix(link) : null;
       if (!proof || !matrix || !Number.isFinite(Number(answer.expires_at))) {
+        if (started !== generation) { refresh(); return; }
         const view = appLoginView(answer, Date.now());
         if (panel.hidden) say(el('auth-status'), view.kind === 'conflict' ? COPY.conflict : failedCopy, true);
         else showEnding(view.kind === 'conflict' ? 'conflict' : 'failed');
@@ -454,13 +492,13 @@
       }
       flow = { requestId: answer.request_id, state: proof.state, verifier: proof.verifier,
         expiresAt: Number(answer.expires_at), pollMs: pollDelayMs(answer), poll: null, tick: null };
+      if (started !== generation) { finish(true); refresh(); return; }
       say(el('auth-status'), '', false);
       const side = matrix.size + 8;
       qr.setAttribute('viewBox', `0 0 ${side} ${side}`);
       qrPathNode.setAttribute('d', qrPath(matrix));
       showNumber(matchCode(answer));
-      form.hidden = true;
-      panel.hidden = false;
+      showApproval(true);
       refresh();
       await apply({ status: 'pending' });
       if (!flow) return;
@@ -468,6 +506,10 @@
       flow.poll = setTimeout(check, flow.pollMs);
     }
 
+    el('login-back')?.addEventListener('click', () => {
+      generation++;
+      if (!panel.hidden) { finish(true); closePanel(); }
+    });
     button.addEventListener('click', () => { begin(); });
     if (renewButton) renewButton.addEventListener('click', () => { finish(true); begin(); });
     if (codeButton) codeButton.addEventListener('click', () => { finish(true); closePanel(); });
@@ -487,7 +529,7 @@
       door.click();
       primary(button);
       const status = el('handoff-status');
-      if (status) status.textContent = COPY.phoneGuide;
+      if (status) status.textContent = translated(COPY.phoneGuide);
       const field = el('email');
       if (field && typeof field.focus === 'function') field.focus();
     }
