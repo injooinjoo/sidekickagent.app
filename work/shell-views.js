@@ -126,7 +126,7 @@ export function mountViews({ document, window, layout, t = key => key, onChange 
     if (!Object.hasOwn(VIEWS, name)) return;
     resetFrame();
     open = name;
-    frame.title = VIEWS[name].title;
+    frame.title = t(VIEWS[name].title);
     frame.src = frameAddress(name, query);
     section.hidden = false;
     layout.dataset.view = 'page';
@@ -189,7 +189,7 @@ export function mountViews({ document, window, layout, t = key => key, onChange 
     if (name === 'membership') membershipLabels(frame.contentDocument, t);
     if (name && name !== open) {
       open = name;
-      frame.title = VIEWS[name].title;
+      frame.title = t(VIEWS[name].title);
       window.history.replaceState(window.history.state, '', shellAddress(window.location.search, name));
       onChange(name);
     }

@@ -29,6 +29,8 @@ export const controls = {
 export function translateControls(doc, path, lang, words) {
   if (!words || lang === 'ko') return;
   doc.documentElement.lang = lang;
+  const titleKey = path === '/membership/' ? '멤버십' : controls[path]?.['#page-title'];
+  if (titleKey && words[titleKey]) doc.title = words[titleKey] + ' · crws';
   for (const [selector, key] of Object.entries(controls[path] || {})) {
     const node = doc.querySelector(selector);
     if (!node || node.childElementCount) continue;
