@@ -224,3 +224,64 @@ function translateRows(container, path, words) {
     if (records.some(record => Array.from(record.addedNodes).some(node => node.nodeType === 1))) update();
   }).observe(container, { childList: true, subtree: true });
 }
+
+export const plans = { sparrow: '스페로우', birdie: '버디', eagle: '이글', albatross: '알바트로스' };
+const cardLabels = [
+  ...Object.values(plans), '추천', '기본 사용량 제공', '추가 사용량 충전', '사용량 다시 채우기',
+  '가볍게 시작하기', '업무 하나부터 맡겨 보세요.', '더 자주 맡기기', '같은 업무도 더 넉넉하게.',
+  '두 업무를 동시에', '여러 일을 나란히 진행하세요.', '더 많은 일을 함께', '네 업무를 동시에 진행하세요.',
+];
+const runs = '동시 진행 업무 {{count}}개';
+const usage = '{{base}} 대비 {{multiple}}배 사용량';
+const features = [
+  [/^동시 진행 업무 (\d+|—)개$/, runs],
+  [/^자료함 (\d+[GM]B)$/, '자료함 {{storage}}'],
+  [/^저장 공간 (\d+[GM]B)$/, '저장 공간 {{storage}}'],
+  [/^작업 컴퓨터 메모리 (\d+)GB$/, '작업 컴퓨터 메모리 {{memory}}GB'],
+  [/^마지막 사용 후 (\d+)시간 유지$/, '마지막 사용 후 {{hours}}시간 유지'],
+];
+export const planKeys = [...cardLabels, usage, ...features.map(([, key]) => key), runs + '_one'];
+
+// The catalog replaces individual spans on refresh. Keep its live multiplier node,
+// prices, product identifiers and purchase controls owned by membership.js.
+export function translatePlanCards(doc, words) {
+  const grid = doc.getElementById('plan-grid');
+  if (!grid) return;
+  function translate(node) {
+    const text = node.textContent;
+    if (cardLabels.includes(text) && words[text] !== text) {
+      node.textContent = words[text];
+      return;
+    }
+    for (const [pattern, key] of features) {
+      const match = pattern.exec(text);
+      if (!match) continue;
+      const template = key === runs && match[1] === '1' ? words[runs + '_one'] || words[runs] : words[key];
+      node.textContent = template.replace(/{{\w+}}/, match[1]);
+      return;
+    }
+  }
+  for (const link of doc.querySelectorAll('.plan-links a > span')) translate(link);
+  for (const card of grid.querySelectorAll('[data-plan]')) {
+    const name = card.querySelector('.plan-name');
+    const english = card.querySelector('.plan-en');
+    for (const node of card.querySelectorAll('.plan-name, .plan-head em, .plan-title > *, [data-feature] > span')) {
+      const multiple = node.querySelector('[data-usage-multiple]');
+      if (!multiple) translate(node);
+      else {
+        const base = node.firstChild.textContent.trim().split(' ')[0];
+        if (!Object.values(plans).includes(base)) continue;
+        const [before, after] = words[usage].replace('{{base}}', words[base]).split('{{multiple}}');
+        node.replaceChildren(before, multiple, after);
+      }
+    }
+    const syncName = () => { english.hidden = name.textContent === english.textContent; };
+    syncName();
+    new MutationObserver(records => {
+      for (const { target } of records) {
+        if (target === english) syncName();
+        else if (target.matches('[data-storage], [data-v5-runs], .plan-title strong')) translate(target);
+      }
+    }).observe(card, { childList: true, subtree: true });
+  }
+}

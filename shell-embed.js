@@ -81,7 +81,8 @@
     }
     if (language === 'en' || language === 'ja') {
       document.addEventListener('DOMContentLoaded', function () {
-        import('/shell-copy.js').then(function (copy) {
+        const module = view === 'membership' ? import('/membership/copy.js') : import('/shell-copy.js');
+        module.then(function (copy) {
           copy.translateStandalone(document, direct.pathname, language);
         }).catch(function () { /* The original Korean controls remain usable offline. */ });
       }, { once: true });
@@ -110,7 +111,7 @@
     signedIn = Boolean(session && session.token && expires && expires > Date.now());
   } catch (_) { signedIn = false; }
   if (!signedIn) {
-    if (view !== 'membership') localizeStandalone();
+    localizeStandalone();
     return;
   }
 

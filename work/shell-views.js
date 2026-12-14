@@ -50,7 +50,7 @@ export function shellAddress(search, name) {
 
 // Only the membership page's own labels. The live trial and pack numbers are
 // DOM nodes that the catalog still updates after a language has been applied.
-function membershipLabels(doc, t) {
+export function membershipLabels(doc, t) {
   if (!doc || t('현재 구독') === '현재 구독') return;
   const fixed = '.intro > p:not(.promo-line), .price-basis, .plan-price > span, .renew-note, ' +
     '#subscription-heading, #cancel-button, #topup-heading, .extras-note, .extra-name, ' +
