@@ -397,6 +397,179 @@
   //                             handed straight to the app (takeDoorAnswer).
   // Declared before the hand-off is routed: that path never builds the page's
   // session, so nothing the doors use may reach for it.
+  // Projected from app/i18n/locales. test_login_copy checks every entry against the app.
+  const loginWords = {
+    "en": {
+      "뒤로": "Back",
+      "다른 방법으로 로그인": "Sign in another way",
+      "닫기": "Close",
+      "휴대폰 번호로 시작하기": "Start with your phone number",
+      "휴대폰 번호를\n알려 주세요": "What's your\nmobile number?",
+      "문자로 인증번호를 보내요": "We'll text you a verification code",
+      "휴대폰 번호 010 뒤 8자리": "Mobile number, last 8 digits after 010",
+      "인증번호 입력": "Enter code",
+      "인증번호 6자리": "6-digit code",
+      "인증번호 받기": "Get code",
+      "인증번호 다시 받기": "Resend code",
+      "{{seconds}}초 뒤 다시 받기": "Resend in {{seconds}}s",
+      "다음": "Next",
+      "번호 수정": "Edit number",
+      "이메일": "Email",
+      "확인": "OK",
+      "취소": "Cancel",
+      "{{provider}}로 로그인": "Sign in with {{provider}}",
+      "계속하면 만 14세 이상이며 {{terms}} 및 {{privacy}}에 동의하는 것으로 간주됩니다": "By continuing, you confirm that you are at least 14 years old and agree to the {{terms}} and {{privacy}}.",
+      "가입과 로그인을 한 번에": "Sign up or sign in with your number",
+      "이메일로 인증번호를 보내요": "We'll email you a verification code.",
+      "앱으로 로그인": "Sign in with the CRWS app",
+      "크루즈 앱에서 아래 숫자와 같은 숫자를 골라 승인해 주세요.": "In the CRWS app, select the number shown below to approve sign-in.",
+      "앱에서 고를 숫자": "Number to select in the app",
+      "알림이 안 오면 크루즈 앱으로 이 큐알코드를 찍어 주세요.": "If you don't get a notification, scan this QR code with the CRWS app.",
+      "인증번호로 로그인": "Sign in with a code",
+      "로그인 요청 큐알코드": "Sign-in QR code",
+      "새로 만들기": "New request",
+      "앱으로 돌아가기": "Return to the app",
+      "이 계정으로 이어서 하기": "Continue with this account",
+      "이 브라우저에 로그인된 계정": "Account signed in to this browser",
+      "로그인 정보를 확인하고 있어요.": "Checking your sign-in details.",
+      "메일로 받은 6자리 인증번호를 입력해 주세요.": "Enter the 6-digit code we emailed you.",
+      "문자로 받은 6자리 인증번호를 입력해 주세요.": "Enter the 6-digit code we sent by text.",
+      "{{address}}로 인증번호를 보냈어요.": "We sent a code to {{address}}.",
+      "휴대폰 번호로\n간편하게 시작해요": "Get started with your\nmobile number",
+      "이메일 주소를\n알려 주세요": "What’s your email address?",
+      "이메일 수정": "Edit email",
+      "받은 인증번호 6자리를 입력해 주세요": "Enter the 6-digit code you received.",
+      "이용약관": "Terms of use",
+      "개인정보처리방침": "Privacy Policy"
+    },
+    "ja": {
+      "뒤로": "戻る",
+      "다른 방법으로 로그인": "別の方法でログイン",
+      "닫기": "閉じる",
+      "휴대폰 번호로 시작하기": "携帯電話番号ではじめる",
+      "휴대폰 번호를\n알려 주세요": "携帯電話番号を\n教えてください",
+      "문자로 인증번호를 보내요": "SMSで認証コードを送ります",
+      "휴대폰 번호 010 뒤 8자리": "携帯電話番号、010の後の8桁",
+      "인증번호 입력": "認証番号を入力",
+      "인증번호 6자리": "6桁の認証コード",
+      "인증번호 받기": "認証番号を受け取る",
+      "인증번호 다시 받기": "認証番号を再送",
+      "{{seconds}}초 뒤 다시 받기": "{{seconds}}秒後に再送信",
+      "다음": "次",
+      "번호 수정": "番号を修正",
+      "이메일": "メール",
+      "확인": "確認",
+      "취소": "キャンセル",
+      "{{provider}}로 로그인": "{{provider}}でログイン",
+      "계속하면 만 14세 이상이며 {{terms}} 및 {{privacy}}에 동의하는 것으로 간주됩니다": "続行すると、満14歳以上であり、{{terms}}と{{privacy}}に同意したものとみなされます。",
+      "가입과 로그인을 한 번에": "新規登録もログインもここから",
+      "이메일로 인증번호를 보내요": "メールで認証コードを送信します。",
+      "앱으로 로그인": "CRWSアプリでログイン",
+      "크루즈 앱에서 아래 숫자와 같은 숫자를 골라 승인해 주세요.": "CRWSアプリで下の数字と同じ数字を選び、ログインを承認してください。",
+      "앱에서 고를 숫자": "アプリで選ぶ数字",
+      "알림이 안 오면 크루즈 앱으로 이 큐알코드를 찍어 주세요.": "通知が届かない場合は、CRWSアプリでこのQRコードを読み取ってください。",
+      "인증번호로 로그인": "認証コードでログイン",
+      "로그인 요청 큐알코드": "ログイン用QRコード",
+      "새로 만들기": "再リクエスト",
+      "앱으로 돌아가기": "アプリに戻る",
+      "이 계정으로 이어서 하기": "このアカウントで続ける",
+      "이 브라우저에 로그인된 계정": "このブラウザでログイン中のアカウント",
+      "로그인 정보를 확인하고 있어요.": "ログイン情報を確認しています。",
+      "메일로 받은 6자리 인증번호를 입력해 주세요.": "メールで届いた6桁の認証コードを入力してください。",
+      "문자로 받은 6자리 인증번호를 입력해 주세요.": "SMSで届いた6桁の認証コードを入力してください。",
+      "{{address}}로 인증번호를 보냈어요.": "{{address}}に認証コードを送信しました。",
+      "휴대폰 번호로\n간편하게 시작해요": "携帯電話番号で\nかんたんにスタート",
+      "이메일 주소를\n알려 주세요": "メールアドレスを入力してください",
+      "이메일 수정": "メールアドレスを変更",
+      "받은 인증번호 6자리를 입력해 주세요": "届いた6桁の認証コードを入力してください",
+      "이용약관": "利用規約",
+      "개인정보처리방침": "プライバシーポリシー"
+    }
+  };
+
+  // Only built-in prompts. Never read inputs, account names, provider errors or callback data.
+  function localizeLogin(doc, lang) {
+    const words = loginWords[lang];
+    function provider(name) { return words['{{provider}}로 로그인'].replace('{{provider}}', name); }
+    function label(selector, value) {
+      const node = doc.querySelector(selector);
+      if (node && !node.childElementCount && node.textContent !== value) {
+        node.textContent = value;
+        node.lang = lang;
+      }
+    }
+    label('#login-back', words['뒤로']);
+    label('#handoff-phone', words['휴대폰 번호로 시작하기']);
+    for (const id of ['login-alternatives', 'otp-toggle', 'login-methods-title', 'handoff-other']) {
+      label('#' + id, words['다른 방법으로 로그인']);
+    }
+    label('#login-methods-close', words['닫기']);
+    doc.querySelector('#login-methods .options')?.setAttribute('aria-label', words['다른 방법으로 로그인']);
+    for (const name of ['Kakao', 'Naver', 'Google', 'Apple']) {
+      label('[data-login-option="' + name.toLowerCase() + '"]:not([aria-disabled="true"]) .door-label', provider(name));
+    }
+    label('#handoff-email', provider(words['이메일']));
+    label('#login-with-app, .app-login-link', words['앱으로 로그인']);
+    label('#code-label', words['인증번호 6자리']);
+    label('#code-form button[type=submit]', words['확인']);
+    label('#handoff-cancel', words['취소']);
+    label('#handoff-return', words['앱으로 돌아가기']);
+    label('#handoff-existing', words['이 계정으로 이어서 하기']);
+    const account = doc.getElementById('handoff-account')?.firstChild;
+    if (account?.nodeType === 3) account.data = words['이 브라우저에 로그인된 계정'];
+    label('#app-login-waiting > p:first-child', words['크루즈 앱에서 아래 숫자와 같은 숫자를 골라 승인해 주세요.']);
+    label('#app-login-match .note', words['앱에서 고를 숫자']);
+    label('#app-login-qr + .note', words['알림이 안 오면 크루즈 앱으로 이 큐알코드를 찍어 주세요.']);
+    doc.getElementById('app-login-qr')?.setAttribute('aria-label', words['로그인 요청 큐알코드']);
+    label('#app-login-renew', words['새로 만들기']);
+    label('#app-login-code', words['인증번호로 로그인']);
+    label('#app-login-cancel', words['취소']);
+
+    // Preserve the original links, including the app handoff's in_app flags.
+    const consent = words['계속하면 만 14세 이상이며 {{terms}} 및 {{privacy}}에 동의하는 것으로 간주됩니다'];
+    const terms = doc.getElementById('login-terms');
+    const privacy = doc.getElementById('login-privacy');
+    label('.sheet-consent', consent.replace('{{terms}}', words['이용약관']).replace('{{privacy}}', words['개인정보처리방침']));
+    if (terms && privacy && terms.parentElement === privacy.parentElement) {
+      label('#login-terms', words['이용약관']);
+      label('#login-privacy', words['개인정보처리방침']);
+      const legal = terms.parentElement;
+      legal.lang = lang;
+      legal.replaceChildren(...consent.split(/({{terms}}|{{privacy}})/).map(part =>
+        part === '{{terms}}' ? terms : part === '{{privacy}}' ? privacy : part));
+    }
+    const prompts = new Map([
+      ['로그인 정보를 확인하고 있어요.', '로그인 정보를 확인하고 있어요.'],
+      ['휴대폰 번호로\n간편하게 시작해요', '휴대폰 번호로\n간편하게 시작해요'],
+      ['가입과 로그인을 한 번에', '가입과 로그인을 한 번에'],
+      ['휴대폰 번호를\n알려 주세요', '휴대폰 번호를\n알려 주세요'],
+      ['문자로 인증번호를 보내요', '문자로 인증번호를 보내요'],
+      ['휴대폰 번호 뒤 8자리', '휴대폰 번호 010 뒤 8자리'],
+      ['이메일 주소를\n알려 주세요', '이메일 주소를\n알려 주세요'],
+      ['이메일로 인증번호를 보내요', '이메일로 인증번호를 보내요'],
+      ['이메일 주소', '이메일'],
+      ['인증번호를\n입력해 주세요', '인증번호 입력'],
+      ['받은 인증번호 6자리를 입력해 주세요', '받은 인증번호 6자리를 입력해 주세요'],
+      ['다음', '다음'], ['인증번호 받기', '인증번호 받기'],
+      ['번호 수정', '번호 수정'], ['이메일 수정', '이메일 수정'],
+    ]);
+    function step() {
+      for (const selector of ['#handoff-title', '#handoff-status', '#value-label', '#login-edit', '#email-form button[type=submit]']) {
+        const key = prompts.get(doc.querySelector(selector)?.textContent);
+        if (key) label(selector, words[key]);
+      }
+    }
+    function sent(address, instruction) {
+      const prefix = address ? words['{{address}}로 인증번호를 보냈어요.'].replace('{{address}}', () => address) + ' ' : '';
+      return prefix + words[instruction];
+    }
+    return { step, sent, resend: seconds => seconds
+      ? words['{{seconds}}초 뒤 다시 받기'].replace('{{seconds}}', seconds)
+      : words['인증번호 다시 받기'] };
+  }
+
+  let loginCopy;
+
   const loginFlow = { generation: 0, resendAt: 0, timer: null };
   const door = { method: 'email', challengeId: null, sending: false, verifying: false, call: null, signedIn: null };
   // Every code the server sends is six digits (login.py: :06d). The field takes no
@@ -1758,6 +1931,16 @@
       ? formatPhone('010' + value.replace(/\D/g, '')) : value;
   }
 
+  function loadLoginCopy() {
+    let lang = readLocal('crws.language');
+    if (!['ko', 'en', 'ja'].includes(lang)) {
+      const preferences = window.navigator?.languages || [window.navigator?.language || 'ko'];
+      lang = preferences.some(tag => /^ko\b|[-_]KR\b/i.test(tag)) ? 'ko' : preferences[0]?.split('-')[0];
+    }
+    if (lang !== 'en' && lang !== 'ja') return;
+    loginCopy = localizeLogin(document, lang);
+  }
+
   function updateLoginControls() {
     if (!phoneFirstPage()) return;
     const button = codeButton();
@@ -1768,7 +1951,7 @@
     confirm.disabled = door.verifying || byId('code').value.length !== CODE_DIGITS;
     const resend = byId('login-resend');
     resend.disabled = door.sending || door.verifying || seconds > 0;
-    resend.textContent = CODE_RESEND_LABEL + (seconds ? ` (${seconds}초)` : '');
+    resend.textContent = loginCopy ? loginCopy.resend(seconds) : CODE_RESEND_LABEL + (seconds ? ` (${seconds}초)` : '');
     if (seconds && !loginFlow.timer) loginFlow.timer = setTimeout(() => {
       loginFlow.timer = null; updateLoginControls();
     }, 1000);
@@ -1803,6 +1986,7 @@
     if (phone) { byId('email').placeholder = '0000 0000'; byId('value-label').textContent = '휴대폰 번호 뒤 8자리'; }
     codeButton().textContent = phone ? '다음' : CODE_REQUEST_LABEL;
     byId('login-edit').textContent = phone ? '번호 수정' : '이메일 수정';
+    loginCopy?.step();
     paintCodeCells(); updateLoginControls();
   }
 
@@ -1874,6 +2058,7 @@
     byId('login-resend').addEventListener('click', (event) => {
       if (!door.verifying && Date.now() >= loginFlow.resendAt) sendCode(event);
     });
+    loadLoginCopy();
     loginStep('start');
   }
 
@@ -2337,6 +2522,7 @@
         }
       }
       webSay(phoneFirstPage() ? '가입과 로그인을 한 번에' : '로그인 방법을 골라 주세요.');
+      loginCopy?.step();
       const choices = document.getElementById('handoff-choices');
       if (choices) choices.hidden = false;
       return false;
@@ -2951,7 +3137,7 @@
       const config = AUTH_METHODS[method];
       const request = codeButton();
       if (request) request.textContent = CODE_RESEND_LABEL;
-      setAuthStatus(`${result.value_masked ? `${result.value_masked} ${config.noun}` : `입력한 ${config.label}`}로 인증번호를 보냈어요. ${config.sent}`, false);
+      setAuthStatus(loginCopy ? loginCopy.sent(result.value_masked, config.sent) : `${result.value_masked ? `${result.value_masked} ${config.noun}` : `입력한 ${config.label}`}로 인증번호를 보냈어요. ${config.sent}`, false);
     } catch (error) {
       if (phoneFirstPage() && generation !== loginFlow.generation) return;
       setAuthStatus(error && error.network ? NETWORK_COPY

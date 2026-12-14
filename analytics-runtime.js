@@ -309,19 +309,49 @@
     }
     if (!stored(key)) {
       // One panel, two separate choices, both off until the visitor turns one on.
-      const panel = document.createElement('aside'); panel.className = 'sidekick-consent';
-      panel.setAttribute('aria-label','서비스 개선과 방문 측정');
-      const copy = document.createElement('p'); copy.textContent = '허용한 항목만 보내요. 입력 내용·대화·계정·연락처·결제 정보는 보내지 않아요.';
-      const toggle = (name, text) => {
-        const label = document.createElement('label'); const box = document.createElement('input');
-        box.type = 'checkbox'; box.name = name; label.append(box, ' ' + text); return [label, box];
+      // Standalone pages have no Next runtime. Check this subset against the app catalogs in test_site_entry_measurement.
+      const translations = {
+        "en": {
+          "서비스 개선과 방문 측정": "Service improvement and visitor measurement",
+          "허용한 항목만 보내요. 입력 내용·대화·계정·연락처·결제 정보는 보내지 않아요.": "We send only what you allow. We don’t send your input, conversations, account, contact or payment information.",
+          "사용 흐름·오류 종류 (PostHog)": "Usage patterns and error types (PostHog)",
+          "방문·광고 측정 (Google Analytics·Meta)": "Visitor and ad measurement (Google Analytics · Meta)",
+          "모두 허용": "Allow all",
+          "선택 저장": "Save choices",
+          "허용하지 않기": "Don't allow",
+          "개인정보 안내": "Privacy notice"
+        },
+        "ja": {
+          "서비스 개선과 방문 측정": "サービス改善とアクセス測定",
+          "허용한 항목만 보내요. 입력 내용·대화·계정·연락처·결제 정보는 보내지 않아요.": "許可した項目だけを送信します。入力内容、会話、アカウント、連絡先、決済情報は送信しません。",
+          "사용 흐름·오류 종류 (PostHog)": "操作の流れとエラーの種類（PostHog）",
+          "방문·광고 측정 (Google Analytics·Meta)": "アクセスと広告の効果測定（Google Analytics・Meta）",
+          "모두 허용": "すべて許可",
+          "선택 저장": "選択を保存",
+          "허용하지 않기": "許可しない",
+          "개인정보 안내": "プライバシーについて"
+        }
       };
-      const [usageLabel, usage] = toggle('consent-usage', '사용 흐름·오류 종류 (PostHog)');
-      const [adsLabel, ads] = toggle('consent-ads', '방문·광고 측정 (Google Analytics·Meta)');
-      const all = document.createElement('button'); all.textContent = '모두 허용';
-      const save = document.createElement('button'); save.textContent = '선택 저장';
-      const decline = document.createElement('button'); decline.textContent = '허용하지 않기';
-      const privacy = document.createElement('a'); privacy.href = '/privacy/'; privacy.textContent = '개인정보 안내';
+      const preferred = stored('crws.language');
+      const languages = navigator.languages || [navigator.language || 'ko'];
+      const fallback = languages.some(tag => /^ko\b|[-_]KR\b/i.test(tag)) ? 'ko' : languages[0]?.split('-')[0];
+      const lang = /^\/(en|ja)\//.exec(location.pathname)?.[1] ||
+        (['ko', 'en', 'ja'].includes(preferred) ? preferred : fallback);
+      const words = Object.hasOwn(translations, lang) ? translations[lang] : null;
+      const label = key => words?.[key] || key;
+      const panel = document.createElement('aside'); panel.className = 'sidekick-consent';
+      panel.setAttribute('aria-label',label('서비스 개선과 방문 측정'));
+      const copy = document.createElement('p'); copy.textContent = label('허용한 항목만 보내요. 입력 내용·대화·계정·연락처·결제 정보는 보내지 않아요.');
+      const toggle = (name, text) => {
+        const row = document.createElement('label'); const box = document.createElement('input');
+        box.type = 'checkbox'; box.name = name; row.append(box, ' ' + text); return [row, box];
+      };
+      const [usageLabel, usage] = toggle('consent-usage', label('사용 흐름·오류 종류 (PostHog)'));
+      const [adsLabel, ads] = toggle('consent-ads', label('방문·광고 측정 (Google Analytics·Meta)'));
+      const all = document.createElement('button'); all.textContent = label('모두 허용');
+      const save = document.createElement('button'); save.textContent = label('선택 저장');
+      const decline = document.createElement('button'); decline.textContent = label('허용하지 않기');
+      const privacy = document.createElement('a'); privacy.href = words ? '/' + lang + '/privacy/' : '/privacy/'; privacy.textContent = label('개인정보 안내');
       const choose = value => { setConsent({ enabled: value.enabled, replay: false, ads: value.ads }).catch(() => {}); panel.remove(); };
       all.onclick = () => choose({ enabled: true, ads: true });
       save.onclick = () => choose({ enabled: usage.checked, ads: ads.checked });

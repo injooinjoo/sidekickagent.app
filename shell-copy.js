@@ -5,6 +5,7 @@ export const controls = {
     '#page-title': '내 계정', '#gate-heading': '로그인이 필요해요', '#gate-signin': '로그인',
     '#existing-work-heading': '대화', '#membership-heading': '멤버십', '#credits-heading': '이번 기간 사용량',
     '#usage-heading': '사용량', '#invites-heading': '친구 초대', '#ai-heading': 'AI 연결',
+    '#account-loading': '계정을 확인하고 있어요.', '#free-llm-confirm': '동의하고 켜기', '#free-llm-cancel': '취소',
     '#profile-heading': '계정', '#signout-button': '로그아웃',
   },
   '/membership/': {
@@ -20,6 +21,7 @@ export const controls = {
   '/ai/': {
     '#page-title': 'AI 연결', '#signin-heading': '로그인', '#account-connected-title': '연결됨',
     '#connect-aside-heading': '연결하기', '#connect-open': '연결하기',
+    '#provider-search': '검색', '#open-signin': '로그인', '#handoff-dismiss': '괜찮아요', '#sidekick-ai-state': '기본',
     '#connect-cancel': '취소', '#login-methods-close': '닫기',
   },
 };
@@ -29,8 +31,13 @@ export function translateControls(doc, path, lang, words) {
   doc.documentElement.lang = lang;
   for (const [selector, key] of Object.entries(controls[path] || {})) {
     const node = doc.querySelector(selector);
-    if (node && !node.childElementCount) node.textContent = words[key];
+    if (!node || node.childElementCount) continue;
+    if (node.tagName === 'INPUT') {
+      node.placeholder = words[key];
+      node.setAttribute('aria-label', words[key]);
+    } else node.textContent = words[key];
   }
+  if (path === '/ai/') translateRows(doc.querySelector('main'), path, standaloneWords[lang]);
   const search = doc.getElementById('service-search');
   if (search) search.placeholder = words['연결 검색'];
 }
@@ -73,7 +80,14 @@ export const standaloneWords = {
     "이름": "Name",
     "도움말": "Help",
     "취소": "Cancel",
-    "닫기": "Close"
+    "닫기": "Close",
+    "계정을 확인하고 있어요.": "Checking your account…",
+    "동의하고 켜기": "Agree and enable",
+    "괜찮아요": "No thanks",
+    "기본": "Default",
+    "검색": "Search",
+    "연결이 끊겼어요": "Disconnected",
+    "구독": "Subscription"
   },
   "ja": {
     "내 계정": "自分のアカウント",
@@ -111,13 +125,27 @@ export const standaloneWords = {
     "이름": "名前",
     "도움말": "ヘルプ",
     "취소": "キャンセル",
-    "닫기": "閉じる"
+    "닫기": "閉じる",
+    "계정을 확인하고 있어요.": "アカウントを確認しています。",
+    "동의하고 켜기": "同意して有効にする",
+    "괜찮아요": "大丈夫です",
+    "기본": "デフォルト",
+    "검색": "検索",
+    "연결이 끊겼어요": "接続が切れました",
+    "구독": "サブスクリプション"
   }
 };
 
 // Only the site's own label slots. A user name, service title or account value
 // can itself be "연결" or "해제" and must never be translated.
 export const rowLabels = {
+  '/ai/': {
+    '.provider-card .provider-menu-item': ['다시 연결', '연결 해제'],
+    '.provider-card .provider-reconnect': ['다시 연결'],
+    '.provider-method.is-warn > span:first-child': ['연결이 끊겼어요'],
+    '.provider-method.catalog-note': ['연결됨'],
+    '.picker-group > .picker-title': ['구독'],
+  },
   '/connections/': {
     '.service-card[data-integration] > .service-card-head > .service-state': ['연결됨', '연결 안 됨', '만료됨'],
     '.service-card[data-integration] > .service-actions > button': ['연결', '다시 연결', '키 바꾸기', '테스트', '해제'],
@@ -132,8 +160,11 @@ export function translateStandalone(doc, path, lang) {
   for (const link of doc.querySelectorAll('header a[href="/support/"], footer a[href="/support/"]')) {
     if (!link.childElementCount && link.textContent.trim() === '도움말') link.textContent = words['도움말'];
   }
-  const container = doc.getElementById(path === '/connections/' ? 'service-groups' : 'account-view');
-  if (!container || !rowLabels[path]) return;
+  if (path !== '/ai/') translateRows(doc.getElementById(path === '/connections/' ? 'service-groups' : 'account-view'), path, words);
+}
+
+function translateRows(container, path, words) {
+  if (!container || !words || !rowLabels[path]) return;
   function update() {
     for (const [selector, labels] of Object.entries(rowLabels[path])) {
       for (const node of container.querySelectorAll(selector)) {

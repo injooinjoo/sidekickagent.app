@@ -48,6 +48,49 @@ export function shellAddress(search, name) {
   return `/work/${kept.toString() ? `?${kept}` : ''}`;
 }
 
+// Only the membership page's own labels. The live trial and pack numbers are
+// DOM nodes that the catalog still updates after a language has been applied.
+function membershipLabels(doc, t) {
+  if (!doc || t('현재 구독') === '현재 구독') return;
+  const fixed = '.intro > p:not(.promo-line), .price-basis, .plan-price > span, .renew-note, ' +
+    '#subscription-heading, #cancel-button, #topup-heading, .extras-note, .extra-name, ' +
+    '.extra-price > span, .extra-desc, .billing-details summary, .plan-title strong, #checkout-status, [data-buy-item]';
+  function label(node) {
+    if (node.childElementCount) return;
+    const text = node.textContent;
+    const size = node.matches('.extra-name') && /^추가 사용량 (S|M|L|XL)$/.exec(text);
+    const next = size ? t('추가 사용량') + ' ' + size[1] : t(text);
+    if (next !== text) node.textContent = next;
+  }
+  doc.querySelectorAll(fixed).forEach(label);
+  const free = doc.querySelector('.promo-line[data-catalog="v3"]');
+  if (free) {
+    const line = t('Free · 가입하면 매일 기본 제공');
+    const name = free.querySelector('strong');
+    if (name && line.startsWith('Free')) free.replaceChildren(name, line.slice(4));
+  }
+  for (const number of doc.querySelectorAll('.promo-line strong span, .extra-desc [data-usage-share]')) {
+    const line = number.parentElement;
+    const promo = line.closest('.promo-line');
+    let template;
+    if (promo) {
+      template = number.hasAttribute('data-trial-days') ? t('무료 체험 {{days}}일') : t('무료 체험 Buddy 한 달의 {{share}}%');
+      const note = line.nextSibling;
+      if (note?.nodeType === 3) note.data = t(note.data);
+    } else {
+      const plan = /^(Birdie|Buddy) 한 달의 /.exec(line.textContent);
+      if (!plan) continue;
+      template = t('{{plan}} 한 달의 {{share}}%').replace('{{plan}}', plan[1]);
+    }
+    const [before, after] = template.split(/{{(?:days|share)}}/);
+    if (after !== undefined) line.replaceChildren(before, number, after);
+  }
+  // These labels are redrawn when the catalog or the purchase guard responds.
+  const updates = new MutationObserver(records => records.forEach(({ target }) => label(target)));
+  for (const node of doc.querySelectorAll('#checkout-status, .plan-title strong, [data-buy-item]'))
+    updates.observe(node, { childList: true });
+}
+
 export function mountViews({ document, window, layout, t = key => key, onChange = () => {} }) {
   const section = Object.assign(document.createElement('section'), { id: 'work-view', className: 'work-view', hidden: true });
   const frame = document.createElement('iframe');
@@ -143,6 +186,7 @@ export function mountViews({ document, window, layout, t = key => key, onChange 
     let path = '';
     try { path = frame.contentWindow.location.pathname; } catch { path = ''; }
     const name = viewOfPath(path);
+    if (name === 'membership') membershipLabels(frame.contentDocument, t);
     if (name && name !== open) {
       open = name;
       frame.title = VIEWS[name].title;
