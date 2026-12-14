@@ -69,15 +69,16 @@
   var asked = '';
   try { asked = new URLSearchParams(window.location.search).get('in_app') || ''; } catch (_) { asked = ''; }
   if (asked === '1') return;
-  // A top-level visit from a shell whose frame was denied. This only selects
-  // presentation. Authentication and actual provider parameters stay unchanged.
-  var direct = new URL(window.location.href);
-  if (view !== 'membership' && direct.searchParams.get('crws_page') === '1') {
-    direct.searchParams.delete('crws_page');
+  // Signed-out bookmarks and top-level visits from a shell whose frame was denied.
+  // Only change presentation, keeping authentication and provider parameters intact.
+  function localizeStandalone() {
     // Use the same preference as /work/. Do not send language or provider data between tabs.
     var language;
     try { language = window.localStorage.getItem('crws.language'); } catch (_) {}
-    language = language || navigator.language.split('-')[0];
+    if (!['en', 'ja', 'ko'].includes(language)) {
+      var preferences = navigator.languages || [navigator.language || 'ko'];
+      language = preferences.some(tag => /^ko\b|[-_]KR\b/i.test(tag)) ? 'ko' : preferences[0]?.split('-')[0];
+    }
     if (language === 'en' || language === 'ja') {
       document.addEventListener('DOMContentLoaded', function () {
         import('/shell-copy.js').then(function (copy) {
@@ -85,6 +86,12 @@
         }).catch(function () { /* The original Korean controls remain usable offline. */ });
       }, { once: true });
     }
+  }
+
+  var direct = new URL(window.location.href);
+  if (view !== 'membership' && direct.searchParams.get('crws_page') === '1') {
+    direct.searchParams.delete('crws_page');
+    localizeStandalone();
     window.history.replaceState(window.history.state, '', direct.pathname + direct.search + direct.hash);
     return;
   }
@@ -102,7 +109,10 @@
     if (expires && expires < 1e12) expires *= 1000;
     signedIn = Boolean(session && session.token && expires && expires > Date.now());
   } catch (_) { signedIn = false; }
-  if (!signedIn) return;
+  if (!signedIn) {
+    if (view !== 'membership') localizeStandalone();
+    return;
+  }
 
   var query = new URLSearchParams(window.location.search);
   query.delete('view');
