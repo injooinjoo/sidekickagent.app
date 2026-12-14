@@ -400,6 +400,7 @@
   // Projected from app/i18n/locales. test_login_copy checks every entry against the app.
   const loginWords = {
     "en": {
+      "시작하기": "Get started",
       "뒤로": "Back",
       "다른 방법으로 로그인": "Sign in another way",
       "닫기": "Close",
@@ -443,6 +444,7 @@
       "개인정보처리방침": "Privacy Policy"
     },
     "ja": {
+      "시작하기": "はじめる",
       "뒤로": "戻る",
       "다른 방법으로 로그인": "別の方法でログイン",
       "닫기": "閉じる",
@@ -1938,6 +1940,10 @@
       lang = preferences.some(tag => /^ko\b|[-_]KR\b/i.test(tag)) ? 'ko' : preferences[0]?.split('-')[0];
     }
     if (lang !== 'en' && lang !== 'ja') return;
+    if (LOGIN_RECEIVER) {
+      document.documentElement.lang = lang;
+      document.title = loginWords[lang]['시작하기'] + ' · crws';
+    }
     loginCopy = localizeLogin(document, lang);
   }
 

@@ -2,6 +2,9 @@
 // must never be looked up as dictionary keys.
 export const controls = {
   '/account/': {
+    '.account-intro > p': '멤버십, 크레딧, AI 연결을 한곳에서 확인해요.',
+    '#account-gate > p:first-of-type': '앱과 같은 계정으로 로그인해 주세요.',
+    '#account-gate a[href="/support/"]': '도움말',
     '#page-title': '내 계정', '#gate-heading': '로그인이 필요해요', '#gate-signin': '로그인',
     '#existing-work-heading': '대화', '#membership-heading': '멤버십', '#credits-heading': '이번 기간 사용량',
     '#usage-heading': '사용량', '#invites-heading': '친구 초대', '#ai-heading': 'AI 연결',
@@ -13,12 +16,17 @@ export const controls = {
     '#resume-button': '다시 시작하기',
   },
   '/connections/': {
+    '.services-intro > p:first-of-type': '내 계정에 연결한 AI와 서비스를 한곳에서 보고 바꿔요. 앱과 같은 목록이라 어디서 바꿔도 함께 바뀌어요.',
+    '.services-intro a[href="/ai-apps/"]': '다른 AI 앱에서 쓰기',
+    'p.services-browser-signin': '앱과 같은 계정으로 로그인해 주세요.',
     '#page-title': '서비스 연결', '#catalog-heading': '서비스 연결', '#project-panel h2': '프로젝트',
     'label[for=workspace-select]': '프로젝트 선택', 'label[for=service-search]': '연결 검색',
     '#open-signin': '로그인', '#retry-handoff': '다시 시도', '#refresh-services': '다시 확인',
     '#recheck-projects': '다시 확인', '.services-browser-signin:is(h2)': '로그인이 필요해요',
   },
   '/ai/': {
+    '.ai-intro a[href="/connections/"]': '서비스 연결',
+    '#signin-line': '앱과 같은 계정으로 로그인해 주세요.',
     '#page-title': 'AI 연결', '#signin-heading': '로그인', '#account-connected-title': '연결됨',
     '#connect-aside-heading': '연결하기', '#connect-open': '연결하기',
     '#provider-search': '검색', '#open-signin': '로그인', '#handoff-dismiss': '괜찮아요', '#sidekick-ai-state': '기본',
@@ -47,6 +55,17 @@ export function translateControls(doc, path, lang, words) {
 // Standalone pages have no Next runtime. The web tests verify this subset against both app dictionaries.
 export const standaloneWords = {
   "en": {
+    "앱과 같은 계정으로 로그인해 주세요.": "Sign in with the same account you use in the app.",
+    "멤버십, 크레딧, AI 연결을 한곳에서 확인해요.": "Check your membership, credits, and AI connections in one place.",
+    "내 계정에 연결한 AI와 서비스를 한곳에서 보고 바꿔요. 앱과 같은 목록이라 어디서 바꿔도 함께 바뀌어요.": "Manage the AI providers and services connected to your account. Changes sync between the app and the web.",
+    "다른 AI 앱에서 쓰기": "Use crws in other AI apps",
+    "다른 AI 채팅에서 이어서 일하려면 {{link}}의 연결 방법을 확인해 주세요.": "To continue in another AI chat, follow the steps in {{link}}.",
+    "홈": "Home",
+    "주요 메뉴": "Main menu",
+    "크루즈 홈으로": "Go to crws home",
+    "개인정보처리방침": "Privacy Policy",
+    "이용약관": "Terms of use",
+    "계정 및 데이터 삭제": "Delete account and data",
     "내 계정": "My account",
     "로그인이 필요해요": "Sign in to continue",
     "로그인": "Sign in",
@@ -92,6 +111,17 @@ export const standaloneWords = {
     "구독": "Subscription"
   },
   "ja": {
+    "앱과 같은 계정으로 로그인해 주세요.": "アプリと同じアカウントでログインしてください。",
+    "멤버십, 크레딧, AI 연결을 한곳에서 확인해요.": "メンバーシップ、クレジット、AIの接続状況をまとめて確認できます。",
+    "내 계정에 연결한 AI와 서비스를 한곳에서 보고 바꿔요. 앱과 같은 목록이라 어디서 바꿔도 함께 바뀌어요.": "アカウントに接続したAIとサービスをまとめて管理できます。変更はアプリとウェブの両方に反映されます。",
+    "다른 AI 앱에서 쓰기": "他のAIアプリで使う",
+    "다른 AI 채팅에서 이어서 일하려면 {{link}}의 연결 방법을 확인해 주세요.": "他のAIチャットで作業を続けるには、「{{link}}」で接続方法をご確認ください。",
+    "홈": "ホーム",
+    "주요 메뉴": "メインメニュー",
+    "크루즈 홈으로": "crwsのホームへ",
+    "개인정보처리방침": "プライバシーポリシー",
+    "이용약관": "利用規約",
+    "계정 및 데이터 삭제": "アカウントとデータを削除",
     "내 계정": "自分のアカウント",
     "로그인이 필요해요": "ログインしてください",
     "로그인": "ログイン",
@@ -159,8 +189,21 @@ export const actionKeys = { '테스트': '연결 확인', '해제': '연결 해�
 export function translateStandalone(doc, path, lang) {
   const words = standaloneWords[lang];
   translateControls(doc, path, lang, words);
-  for (const link of doc.querySelectorAll('header a[href="/support/"], footer a[href="/support/"]')) {
-    if (!link.childElementCount && link.textContent.trim() === '도움말') link.textContent = words['도움말'];
+  const pill = doc.getElementById('account-pill');
+  if (pill && ['로그인', '내 계정'].includes(pill.textContent)) pill.textContent = words[pill.textContent];
+  doc.querySelector('header .nav')?.setAttribute('aria-label', words['주요 메뉴']);
+  doc.querySelector('header .brand img')?.setAttribute('alt', words['크루즈 홈으로']);
+  doc.getElementById('close-signin')?.setAttribute('aria-label', words['닫기']);
+  for (const link of doc.querySelectorAll('header nav a, footer a')) {
+    const label = link.textContent.trim();
+    if (!link.childElementCount && ['홈', '도움말', '이용약관', '개인정보처리방침', '계정 및 데이터 삭제'].includes(label)) {
+      link.textContent = words[label];
+    }
+  }
+  const guide = doc.querySelector('.services-intro a[href="/ai-apps/"]');
+  if (guide) {
+    const [before, after] = words['다른 AI 채팅에서 이어서 일하려면 {{link}}의 연결 방법을 확인해 주세요.'].split('{{link}}');
+    guide.parentElement.replaceChildren(before, guide, after);
   }
   if (path !== '/ai/') translateRows(doc.getElementById(path === '/connections/' ? 'service-groups' : 'account-view'), path, words);
 }

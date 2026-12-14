@@ -1549,7 +1549,7 @@ body:has(.sidekick-consent:not([hidden])) .availability-toast { display: none; }
 /* Living light (owner 2026-11-16) ------------------------------------------------------------
    The page has no ground of its own: /living-light.js paints the app's moving stage behind it.
    Page-wide bands are see-through so the light runs the whole page. Cards and controls are glass
-   (var(--card)). Whatever floats over text (the header, sheets, menus, toasts, the consent bar)
+   (var(--card)). Whatever floats over text (the header, sheets, menus, toasts)
    is the denser glass with a blur, so words scrolling behind never show through.
    No borders and no shadows: faces and spacing separate things. */
 .site-header { -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
@@ -1560,6 +1560,15 @@ body:has(.sidekick-consent:not([hidden])) .availability-toast { display: none; }
   backdrop-filter: var(--glass-blur);
   border-color: transparent;
   box-shadow: none;
+}
+/* The floating notice can cover text even where backdrop blur is unavailable.
+   The landing page moves its notice into the normal flow. */
+body:has(.signin-sheet:not([hidden])) > .sidekick-consent { display: none; }
+.signin-sheet .signin-inner, body > .sidekick-consent { background: var(--on-ink); }
+body > .sidekick-consent {
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+  overflow-y: auto;
 }
 @media (max-width: 700px) {
   .cta-bar:not([hidden]) { background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
