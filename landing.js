@@ -12,6 +12,20 @@
   var REDUCED = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   if (!REDUCED) document.documentElement.classList.add('js');
 
+  // Only the directory and public examples. The sign-in sheet and account identity belong to auth.js.
+  if (document.querySelector('body.use-page')) {
+    var language;
+    try { language = localStorage.getItem('crws.language'); } catch {}
+    if (!['ko', 'en', 'ja'].includes(language)) {
+      var preferences = navigator.languages?.length ? navigator.languages : [navigator.language || 'ko'];
+      language = preferences.some(tag => /^ko\b|[-_]KR\b/i.test(tag)) ? 'ko' : preferences[0].split('-')[0];
+    }
+    if (language === 'en' || language === 'ja') {
+      import('./use-copy.js').then(copy => copy.localizeUsePage(language))
+        .catch(() => { /* Keep the Korean page usable when the dictionary is offline. */ });
+    }
+  }
+
   // The supplied character loops share the page's existing motion preference.
   // Posters stay visible until playback succeeds, including without JavaScript.
   var characterPreference = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');

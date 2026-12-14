@@ -517,6 +517,7 @@
     renderCatalogCopy(subscribed);
     renderItems();
     renderUsageRatios();
+    loadTrialEntry();
 
     // The header's account slot is /auth.js's: it reads the same bearer.
     $('account-line').hidden = authenticated;
@@ -537,6 +538,21 @@
         : '';
       setLine($('checkout-status'), status);
     }
+  }
+
+  // The first trial (#8848, owner 2026-12-13: on the web too): one line under the intro for a signed-in account the
+  // server still lets claim it (/trial-claim.js asks GET /v1/billing/trial/claim and draws nothing otherwise). Asked once
+  // per signed-in account (render() calls it on every draw); signing out clears it.
+  let trialSession = null;
+  function loadTrialEntry() {
+    const box = $('trial-claim');
+    if (!box) return;
+    if (!state.token) { trialSession = null; box.hidden = true; box.replaceChildren(); return; }
+    if (trialSession?.token === state.token || !window.SidekickTrialClaim) return;
+    const session = { token: state.token };
+    trialSession = session;
+    const isCurrent = () => trialSession === session && session.token === auth.token();
+    window.SidekickTrialClaim.mount(box, { api, isCurrent, classes: { row: 'form-row', note: 'form-status' } }).catch(() => {});
   }
 
   // 빈 안내 칸은 그리지 않는다: 글자가 없으면 칸째 숨긴다(소유자 2026-11-10).

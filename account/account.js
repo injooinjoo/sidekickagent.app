@@ -87,7 +87,7 @@
   // `notice` is what /auth.js said while the page was starting (a session that
   // ended, a dropped connection), kept so the gate can still say it. `account` and
   // `ai` are this load's two answers the AI card is drawn from, whichever comes first.
-  const state = { seq: 0, notice: null, account: null, ai: null, tickets: null, creditsBusy: false };
+  const state = { seq: 0, notice: null, account: null, ai: null, tickets: null, creditsBusy: false, trialAsked: null };
   // 사용량: the period shown, its last good answer and when it came, the 30-second timer, and `ask`, which makes an
   // answer to an older question (another period, an earlier refresh) count for nothing.
   const usage = { period: 'current', data: null, updatedAt: 0, timer: null, busy: false, ask: 0, unavailable: false };
@@ -194,6 +194,7 @@
 
   function showGate(message, isError) {
     state.seq += 1;
+    showTrial(false);
     entry.reset();
     showEntryOnly(false);
     renderFreeLlm(null);
@@ -415,8 +416,10 @@
       fill($('credits-actions'), [el('a', { className: 'account-button secondary', href: '/membership/', text: '요금제 보기' })]);
       $('credits-actions').hidden = false;
       setStatus('credits-status', '', false);
+      showTrial(true);
       return;
     }
+    showTrial(false);
     const title = credits.daily ? '오늘 사용량' : '이번 달 사용량';
     rows.push([title, `${credits.usedPercent}%`]);
     if (credits.daily) rows.push(['다음 충전', koreanTime(credits.nextRefill) || '매일 오전 9시']);
@@ -439,6 +442,30 @@
     fill($('credits-actions'), [el('a', { className: 'account-button secondary', href: '/membership/#topup', text: '추가 충전 보기' })]);
     $('credits-actions').hidden = false;
     setStatus('credits-status', '', false);
+  }
+
+  // The first trial (#8848, owner 2026-12-13: on the web too): where the plan includes no usage, an account the server
+  // still lets claim it gets the phone-code way in under the card (/trial-claim.js). Asked once per boot; the 30-second
+  // refresh keeps the form while the plan stays eligible. Granted, the card is read again.
+  function showTrial(on) {
+    const box = $('credits-trial');
+    if (!box) return;
+    if (!on) {
+      state.trialAsked = null;
+      box.hidden = true;
+      box.replaceChildren();
+      return;
+    }
+    if (state.trialAsked || !window.SidekickTrialClaim) return;
+    const seq = state.seq;
+    const session = { token: auth.token() };
+    state.trialAsked = session;
+    const isCurrent = () => state.trialAsked === session && session.token === auth.token();
+    window.SidekickTrialClaim.mount(box, {
+      api, isCurrent,
+      classes: { row: 'account-actions', button: 'account-button', note: 'account-note' },
+      onGranted: () => loadCredits(seq, true)
+    }).catch(() => {});
   }
 
   // `quiet` is the 30-second refresh beside 사용량: the card is redrawn only from a good answer, so it never blinks and
@@ -1148,6 +1175,7 @@
 
   async function boot() {
     const seq = ++state.seq;
+    showTrial(false);
     // state.keepEntry: the account has just entered (/account/entry.js); its '이제 크루즈를 쓸 수 있어요' stays above the cards.
     if (!state.keepEntry) { entry.reset(); showEntryOnly(false); }
     state.keepEntry = false;

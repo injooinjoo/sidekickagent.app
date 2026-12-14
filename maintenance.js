@@ -3,7 +3,7 @@
 
   // While a release cuts over, the API is a writer-free responder
   // (infra/maintenance/server.py): every request answers 503 with Retry-After
-  // and {"detail": "Crews is briefly in maintenance for a release. ..."},
+  // and {"detail": "crws is briefly in maintenance for a release. ..."},
   // and GET /health answers 200 {"status": "maintenance", "writer": "disabled"}.
   // This file is the one place the site recognises that, says so in a small
   // notice ("잠깐 정비하고 있어요"), and checks /health again until it ends.

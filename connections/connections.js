@@ -23,7 +23,7 @@
   const POLL_MS = 15000;
   const WAIT_MS = 240000;
   const KINDS = ['ai_engine', 'service', 'external_account', 'browser_login', 'store', 'notification', 'claude_code', 'free_api', 'device'];
-  // 무료 API 키 (owner 2026-10-26, FREE-5): the person's own free-tier keys. Crews uses them first, inside their free
+  // 무료 API 키 (owner 2026-10-26, FREE-5): the person's own free-tier keys. crws uses them first, inside their free
   // quota. Connected through the managed key route; GET /integrations lists them as kind 'free_api' with
   // free_quota {limit, used, resets_at}. The same table as the app (apps/mobile/app/data/integrations.js FREE_API_SERVICES).
   const FREE_API_SERVICES = [
@@ -779,7 +779,7 @@
   function safeUrl(value) {
     try {
       const url = new URL(value);
-      // This is a service-provider login, never a Crews account/AI/checkout
+      // This is a service-provider login, never a crws account/AI/checkout
       // return door. The shared app-mode owner also guards later DOM changes.
       if (inApp() && ['sidekickagent.app', 'www.sidekickagent.app', window.location.hostname].includes(url.hostname)) return '';
       return url.protocol === 'https:' && !url.username && !url.password && !url.hash

@@ -451,7 +451,7 @@
 
   function sanitizeEngineChoice(value) {
     if (!value || typeof value !== 'object') return null;
-    // A provider's model run on Crews credits (named by `provider`) is Crews running, and that service is in use.
+    // A provider's model run on crws credits (named by `provider`) is crws running, and that service is in use.
     if (value.engine === 'sidekick') {
       const provider = String(value.provider || '');
       return { engine: 'sidekick', connectionId: '', provider: PROVIDER_ID.test(provider) ? provider : '' };
@@ -461,7 +461,7 @@
     return { engine: 'connected', connectionId: SAFE_ID.test(id) ? id : '', reconnect: value.status === 'needs_reconnect' };
   }
 
-  // Crews while a connected AI runs, or a connected AI back while Crews runs. Nothing is disconnected.
+  // crws while a connected AI runs, or a connected AI back while crws runs. Nothing is disconnected.
   async function selectEngine(engine, connection, controls) {
     if (state.busy || !state.user) return;
     const ticket = scopeTicket();
@@ -808,9 +808,9 @@
     else setStatus('connections-status', DISCONNECT_FAILED, true);
   }
 
-  // ---- 제공자: Crews, the connected providers, and + 연결하기 ----------------------------------------------------------
+  // ---- 제공자: crws, the connected providers, and + 연결하기 ----------------------------------------------------------
   //
-  // Owner, 2026-10-28 (v2, after a "Models" settings page): one card of rows. Crews (기본 제공) first -- it is what runs
+  // Owner, 2026-10-28 (v2, after a "Models" settings page): one card of rows. crws (기본 제공) first -- it is what runs
   // when nothing else does, never sold as an option -- then every provider the person connected, then "+ 연결하기". A row is
   // a black-and-white mark, the name and how it is connected; on the right only the circle that says which one runs (and
   // makes it run) and "···" with 다시 연결 and 연결 해제. A provider that is not connected is found only through
@@ -824,7 +824,7 @@
       .map((entry) => entry.provider);
   }
 
-  // The AI service running on Crews credits (owner 2026-10-27), when the server says one and its catalog lists it:
+  // The AI service running on crws credits (owner 2026-10-27), when the server says one and its catalog lists it:
   // that service's row is the one in use, not Crews AI's (the app's aiEngineListSections, #8581). '' otherwise.
   function creditsProvider() {
     const choice = state.engineChoice;
@@ -945,10 +945,10 @@
     ]);
   }
 
-  // What a service's row says while it runs on Crews credits; the same words as the app's AI list.
+  // What a service's row says while it runs on crws credits; the same words as the app's AI list.
   const CREDITS_IN_USE = '크루즈 크레딧 · 사용 중';
 
-  // A connection's row while its service runs on Crews credits: it says so and is marked, and pressing its circle
+  // A connection's row while its service runs on crws credits: it says so and is marked, and pressing its circle
   // still runs the service on this connection instead (as the app's row stays selectable).
   function markOnCredits(card, connection) {
     const label = card.querySelector('.provider-method');
@@ -961,7 +961,7 @@
     return card;
   }
 
-  // The service running on Crews credits when the person has no connection of it: its own row, marked, with nothing
+  // The service running on crws credits when the person has no connection of it: its own row, marked, with nothing
   // to disconnect.
   function creditsRow(id) {
     const name = connectionProviderName(id);

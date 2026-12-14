@@ -422,10 +422,10 @@
       "계속하면 만 14세 이상이며 {{terms}} 및 {{privacy}}에 동의하는 것으로 간주됩니다": "By continuing, you confirm that you are at least 14 years old and agree to the {{terms}} and {{privacy}}.",
       "가입과 로그인을 한 번에": "Sign up or sign in with your number",
       "이메일로 인증번호를 보내요": "We'll email you a verification code.",
-      "앱으로 로그인": "Sign in with the CRWS app",
-      "크루즈 앱에서 아래 숫자와 같은 숫자를 골라 승인해 주세요.": "In the CRWS app, select the number shown below to approve sign-in.",
+      "앱으로 로그인": "Sign in with the crws app",
+      "크루즈 앱에서 아래 숫자와 같은 숫자를 골라 승인해 주세요.": "In the crws app, select the number shown below to approve sign-in.",
       "앱에서 고를 숫자": "Number to select in the app",
-      "알림이 안 오면 크루즈 앱으로 이 큐알코드를 찍어 주세요.": "If you don't get a notification, scan this QR code with the CRWS app.",
+      "알림이 안 오면 크루즈 앱으로 이 큐알코드를 찍어 주세요.": "If you don't get a notification, scan this QR code with the crws app.",
       "인증번호로 로그인": "Sign in with a code",
       "로그인 요청 큐알코드": "Sign-in QR code",
       "새로 만들기": "New request",
@@ -466,10 +466,10 @@
       "계속하면 만 14세 이상이며 {{terms}} 및 {{privacy}}에 동의하는 것으로 간주됩니다": "続行すると、満14歳以上であり、{{terms}}と{{privacy}}に同意したものとみなされます。",
       "가입과 로그인을 한 번에": "新規登録もログインもここから",
       "이메일로 인증번호를 보내요": "メールで認証コードを送信します。",
-      "앱으로 로그인": "CRWSアプリでログイン",
-      "크루즈 앱에서 아래 숫자와 같은 숫자를 골라 승인해 주세요.": "CRWSアプリで下の数字と同じ数字を選び、ログインを承認してください。",
+      "앱으로 로그인": "crwsアプリでログイン",
+      "크루즈 앱에서 아래 숫자와 같은 숫자를 골라 승인해 주세요.": "crwsアプリで下の数字と同じ数字を選び、ログインを承認してください。",
       "앱에서 고를 숫자": "アプリで選ぶ数字",
-      "알림이 안 오면 크루즈 앱으로 이 큐알코드를 찍어 주세요.": "通知が届かない場合は、CRWSアプリでこのQRコードを読み取ってください。",
+      "알림이 안 오면 크루즈 앱으로 이 큐알코드를 찍어 주세요.": "通知が届かない場合は、crwsアプリでこのQRコードを読み取ってください。",
       "인증번호로 로그인": "認証コードでログイン",
       "로그인 요청 큐알코드": "ログイン用QRコード",
       "새로 만들기": "再リクエスト",
@@ -677,9 +677,12 @@
     // sheet. If this page is still in front this long after the app was asked for, the link
     // below it is the way back -- the only retry; the page never navigates to the app twice.
     const RETURN_LINK_DELAY_MS = 1500;
+    // The app's scheme for this attempt (crws 개명): an app that waits for the new name starts an attempt whose id the
+    // server marks `ah_crws…`; every other attempt -- an older app's -- returns to the old name as before. Only these two.
+    const appScheme = (id) => (/^ah_crws/.test(String(id || '')) ? 'crws' : 'sidekick');
     // Where an attempt that ended on this page sends the person back: the app takes it as a quiet cancel with a short
     // notice and nothing to exchange (webLoginHandoff.parseHandoffReturnError). It is the one link an ended page offers.
-    const ENDED_APP_ADDRESS = 'sidekick://auth/complete?error=expired';
+    const endedAppAddress = (id) => appScheme(id) + '://auth/complete?error=expired';
     let pending = null;
     let candidate = null; // bearer lives only in this page's memory
     let browser = null;
@@ -720,7 +723,7 @@
       choices.hidden = true;
       cancel.hidden = true;
       // Never an ended page with nothing to press: the one way on is back to the app, by the person's own tap.
-      back.href = ENDED_APP_ADDRESS;
+      back.href = endedAppAddress((pending && pending.id) || (input && input.handoff && input.handoff.id));
       back.hidden = false;
       say(message, true);
     }
@@ -1006,7 +1009,7 @@
           || expiry > Math.min(now + 60 + clockSkewSeconds, pending.expires_at, candidate.expiresAt)) throw { status: 410 };
       const url = new URL(answer.callback_url);
       const keys = Array.from(url.searchParams.keys()).sort();
-      if (url.protocol !== 'sidekick:' || url.hostname !== 'auth' || url.pathname !== '/complete'
+      if (url.protocol !== appScheme(pending.id) + ':' || url.hostname !== 'auth' || url.pathname !== '/complete'
           || url.username || url.password || url.port || url.hash || keys.join(',') !== 'code,state'
           || !PROOF.test(url.searchParams.get('code') || '') || url.searchParams.get('state') !== pending.state)
         throw { status: 400 };

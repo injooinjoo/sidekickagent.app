@@ -43,6 +43,7 @@
   <script src="/auth.js" defer></script>
   <script src="/account/ai-disclosure.js" defer></script>
   <script src="/account/entry.js" defer></script>
+  <script src="/trial-claim.js" defer></script>
   <script src="/account/account.js" defer></script>
   <script src="/living-light.js" defer></script>
 </head>
@@ -95,6 +96,8 @@
         <dl class="account-rows" id="credits-rows" hidden></dl>
         <progress class="usage-quota" id="credits-gauge" max="1" value="0" hidden></progress>
         <p class="account-note" id="credits-note" hidden></p>
+        <!-- First trial (#8848, owner 2026-12-13): on a plan with no included usage, only for an account that can still claim it (/trial-claim.js). -->
+        <div class="entry-code" id="credits-trial" hidden></div>
         <p class="account-status" id="credits-status" aria-live="polite">크레딧을 불러오고 있어요.</p>
         <div class="account-actions" id="credits-actions" hidden></div>
       </section>
