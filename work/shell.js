@@ -237,6 +237,13 @@ export function mountShell({ document, window, auth, ui, sky = mountWorkSky({ do
   // The head's title pill: the open conversation's employee (face, name · role), else its title; 오늘 on the home.
   function drawTitle() {
     const page = views.current();
+    // Browser history and tab previews must never include a message or account name.
+    if (ui) {
+      const label = t(page ? VIEWS[page].title : '내 일');
+      const tab = label + (document.documentElement.lang === 'ko' ? ' · 크루즈' : ' · crws');
+      if (document.title !== tab) document.title = tab;
+      if (page && views.frame.title !== label) views.frame.title = label;
+    }
     if (page) {
       title.replaceChildren(Object.assign(document.createElement('span'), { className: 'work-title-name', textContent: t(VIEWS[page].title) }));
       return;
