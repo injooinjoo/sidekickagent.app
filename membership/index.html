@@ -38,6 +38,7 @@
   <script src="/shell-embed.js"></script>
   <script src="/maintenance.js" defer></script>
   <script src="/auth.js" defer></script>
+  <script src="/trial-claim.js" defer></script>
   <script src="/membership/membership.js" defer></script>
   <script src="/living-light.js" defer></script>
 </head>
@@ -62,6 +63,8 @@
       <p class="promo-line" data-catalog="v3"><strong>Free</strong> · 가입하면 매일 기본 제공</p>
       <p class="promo-line" data-catalog="v4" hidden><strong>무료 체험 <span data-trial-days>7</span>일</strong>(앱에서 시작, 초대·승인 후)</p>
       <p class="promo-line" data-catalog="v5" data-needs-trial hidden><strong>무료 체험 Buddy 한 달의 <span data-trial-share>—</span>%</strong>(초대·승인 뒤 한 번, 기간 만료 없음)</p>
+      <!-- First trial (#8848, owner 2026-12-13: the web too): one line, only for a signed-in account the server still lets claim it (/trial-claim.js). -->
+      <div class="auth-panel" id="trial-claim" hidden></div>
     </section>
 
     <p class="checkout-status" id="checkout-status" aria-live="polite">안전한 결제 연결을 확인하고 있어요.</p>
@@ -276,7 +279,7 @@
       <p>원(KRW) 기준 월 정기결제이며, 서비스 제공기간은 결제 시점부터 1개월이에요. 해지 전까지 매월 자동 갱신돼요. 한 계정의 유료 멤버십은 한 곳에서만 유효해요.</p>
       <p data-catalog="v3">가입하면 결제수단 없이 Free 플랜으로 시작해요. Free는 매일 오전 9시에 기본 사용량이 다시 채워지고, 남은 사용량은 쌓이지 않아요.</p>
       <p data-catalog="v4" hidden>무료 체험은 앱에서 시작해요. 초대 코드나 운영자 승인을 받은 계정만 쓸 수 있고, 처음 사용한 날부터 <span data-trial-days>7</span>일 동안 매일 0시(한국 시간)에 체험 사용량이 다시 채워지며 남은 양은 쌓이지 않아요. 체험이 끝나면 구독해야 계속 일을 맡길 수 있고, 지난 대화와 결과물은 그대로 볼 수 있어요. 웹에서는 체험을 시작할 수 없어요.</p>
-      <p data-catalog="v5" data-needs-trial hidden>무료 체험은 초대 코드나 운영자 승인을 받은 계정에 Buddy 한 달 사용량의 <span data-trial-share>—</span>%를 한 번 드려요. 기간 만료나 매일·매달 다시 채우기는 없어요. 웹에서는 체험을 시작할 수 없어요.</p>
+      <p data-catalog="v5" data-needs-trial hidden>무료 체험은 초대 코드나 운영자 승인을 받은 계정에 Buddy 한 달 사용량의 <span data-trial-share>—</span>%를 한 번 드려요. 기간 만료나 매일·매달 다시 채우기는 없어요. 휴대폰 번호(010) 하나에 한 번이고, 앱이나 웹에서 번호를 인증하고 받을 수 있어요.</p>
       <p data-catalog="v4" hidden>저장 공간은 작업 파일과 결과물에 각각 같은 크기로 있어요. 체험이 끝나고 7일 뒤 작업 공간을 보관하고, 30일 뒤 체험 때 만든 파일을 지워요. 그 전에 구독하면 그대로 이어서 써요.</p>
       <p data-not-v5>매일 오전 9시에 전날 내 업무 공간이 켜져 있던 시간과 저장한 자료만큼 사용량에서 빠져요. 내 AI 계정으로 처리한 일은 사용량에서 빠지지 않아요.</p>
       <p data-catalog="v5" hidden>크루즈가 제공하는 AI와 업무 공간을 쓴 만큼 작업 크레딧에서 빠져요. 내 AI 계정을 연결하면 그 계정이 부담하는 AI 사용(API)은 작업 크레딧에서 빠지지 않아요. 크루즈 업무 공간(컴퓨팅)은 그때도 실제로 쓴 만큼 작업 크레딧에서 빠져요. 플랜 기본 저장 공간 안의 자료는 작업 크레딧에서 따로 빠지지 않아요.</p>

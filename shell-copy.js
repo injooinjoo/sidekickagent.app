@@ -37,6 +37,9 @@ export const controls = {
 export function translateControls(doc, path, lang, words) {
   if (!words || lang === 'ko') return;
   doc.documentElement.lang = lang;
+  if (path === '/account/' || path === '/membership/') {
+    translateTrial(doc.getElementById(path === '/account/' ? 'credits-trial' : 'trial-claim'), standaloneWords[lang]);
+  }
   const titleKey = path === '/membership/' ? '멤버십' : controls[path]?.['#page-title'];
   if (titleKey && words[titleKey]) doc.title = words[titleKey] + ' · crws';
   for (const [selector, key] of Object.entries(controls[path] || {})) {
@@ -108,7 +111,31 @@ export const standaloneWords = {
     "기본": "Default",
     "검색": "Search",
     "연결이 끊겼어요": "Disconnected",
-    "구독": "Subscription"
+    "구독": "Subscription",
+    "휴대폰 인증하고 무료 체험 받기": "Verify your number for a free trial",
+    "휴대폰 번호(010) 하나에 한 번 받을 수 있어요. 앱과 웹 어디서든 같아요.": "One trial per Korean mobile number (010), shared across the app and web.",
+    "오늘 체험이 마감됐어요. 내일 다시 받을 수 있어요": "Today's free trials are gone. You can get it tomorrow",
+    "이 번호로는 이미 체험을 받았어요": "This number has already received the free trial",
+    "이미 체험을 받은 계정이에요": "This account has already received the free trial",
+    "010 휴대폰 번호로 인증해야 받을 수 있어요": "Verify a Korean 010 mobile number to get it",
+    "지금은 무료 체험을 받을 수 없어요": "The free trial isn't available right now",
+    "휴대폰 번호를 다시 확인해 주세요. 010으로 시작하는 번호만 받을 수 있어요": "Please check the phone number. Only numbers starting with 010 work",
+    "인증번호를 너무 자주 요청했어요. 잠시 뒤에 다시 받아 주세요": "Too many code requests. Please try again shortly",
+    "인증번호가 맞지 않아요. 다시 입력해 주세요": "The code doesn't match. Please enter it again",
+    "인증번호의 시간이 지났어요. 새로 받아 주세요": "The code expired. Get a new one",
+    "여러 번 틀려서 이 인증번호는 더 쓸 수 없어요. 새로 받아 주세요": "Too many wrong tries. This code can't be used. Get a new one",
+    "연결이 잠시 불안정해요. 잠시 뒤 다시 시도해 주세요": "The connection is unstable. Please try again shortly",
+    "지금은 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요": "Couldn't do that right now. Please try again shortly",
+    "무료 체험을 받았어요.": "Your free trial has started.",
+    "앱에서 같은 계정으로 프로젝트를 하나 만든 뒤 받을 수 있어요": "Create a project in the app with this account first.",
+    "확인 중…": "Checking…",
+    "무료 체험 받기": "Start free trial",
+    "6자리": "6 digits",
+    "보내는 중…": "Sending…",
+    "인증번호 받기": "Get code",
+    "확인": "OK",
+    "번호 다시 입력": "Re-enter number",
+    "{{phone}}로 보낸 인증번호": "Code sent to {{phone}}"
   },
   "ja": {
     "앱과 같은 계정으로 로그인해 주세요.": "アプリと同じアカウントでログインしてください。",
@@ -164,7 +191,31 @@ export const standaloneWords = {
     "기본": "デフォルト",
     "검색": "検索",
     "연결이 끊겼어요": "接続が切れました",
-    "구독": "サブスクリプション"
+    "구독": "サブスクリプション",
+    "휴대폰 인증하고 무료 체험 받기": "携帯電話番号を認証して無料体験を始める",
+    "휴대폰 번호(010) 하나에 한 번 받을 수 있어요. 앱과 웹 어디서든 같아요.": "アプリとウェブを合わせて、韓国の携帯電話番号（010）1つにつき1回ご利用いただけます。",
+    "오늘 체험이 마감됐어요. 내일 다시 받을 수 있어요": "本日の無料体験は終了しました。明日また受け取れます",
+    "이 번호로는 이미 체험을 받았어요": "この番号ではすでに無料体験を受け取っています",
+    "이미 체험을 받은 계정이에요": "このアカウントはすでに無料体験を受け取っています",
+    "010 휴대폰 번호로 인증해야 받을 수 있어요": "韓国の010携帯番号で認証すると受け取れます",
+    "지금은 무료 체험을 받을 수 없어요": "現在、無料体験は受け取れません",
+    "휴대폰 번호를 다시 확인해 주세요. 010으로 시작하는 번호만 받을 수 있어요": "電話番号をもう一度確認してください。010で始まる番号だけ受け取れます",
+    "인증번호를 너무 자주 요청했어요. 잠시 뒤에 다시 받아 주세요": "認証番号のリクエストが多すぎます。しばらくしてからもう一度受け取ってください",
+    "인증번호가 맞지 않아요. 다시 입력해 주세요": "認証番号が違います。もう一度入力してください",
+    "인증번호의 시간이 지났어요. 새로 받아 주세요": "認証番号の有効時間が過ぎました。新しく受け取ってください",
+    "여러 번 틀려서 이 인증번호는 더 쓸 수 없어요. 새로 받아 주세요": "何度も間違えたため、この認証番号は使えません。新しく受け取ってください",
+    "연결이 잠시 불안정해요. 잠시 뒤 다시 시도해 주세요": "接続が一時的に不安定です。しばらくしてからもう一度お試しください",
+    "지금은 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요": "今は処理できませんでした。しばらくしてからもう一度お試しください",
+    "무료 체험을 받았어요.": "無料体験が始まりました。",
+    "앱에서 같은 계정으로 프로젝트를 하나 만든 뒤 받을 수 있어요": "同じアカウントでアプリにログインし、先にプロジェクトを作成してください。",
+    "확인 중…": "確認中…",
+    "무료 체험 받기": "無料体験を始める",
+    "6자리": "6桁",
+    "보내는 중…": "送信中…",
+    "인증번호 받기": "認証番号を受け取る",
+    "확인": "確認",
+    "번호 다시 입력": "番号を入力し直す",
+    "{{phone}}로 보낸 인증번호": "{{phone}} に送信した認証コード"
   }
 };
 
@@ -206,6 +257,23 @@ export function translateStandalone(doc, path, lang) {
     guide.parentElement.replaceChildren(before, guide, after);
   }
   if (path !== '/ai/') translateRows(doc.getElementById(path === '/connections/' ? 'service-groups' : 'account-view'), path, words);
+}
+
+// The trial controller replaces the form at each step. Leave input values, focus and submit handlers intact.
+function translateTrial(box, words) {
+  if (!box || !words) return;
+  function update() {
+    for (const node of box.querySelectorAll('strong, p, label, button')) {
+      const key = node.textContent;
+      if (Object.hasOwn(words, key) && words[key] !== key) node.textContent = words[key];
+      const code = /^(010-\*{4}-\d{4})로 보낸 인증번호$/.exec(key);
+      if (code) node.textContent = words['{{phone}}로 보낸 인증번호'].replace('{{phone}}', code[1]);
+    }
+    const code = box.querySelector('#trial-code');
+    if (code) code.placeholder = words['6자리'];
+  }
+  update();
+  new MutationObserver(update).observe(box, { childList: true, subtree: true });
 }
 
 function translateRows(container, path, words) {

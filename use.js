@@ -1,4 +1,4 @@
-/* /use/<slug>/ — the scroll story. The phone stays put (position: sticky) and
+/* /use/<slug>/ — the scroll story. On wide screens the phone stays put and
  * the step nearest the middle of the viewport decides which state of the same
  * run it shows: the team forming, the one question, the first task, then the
  * confirmation and the report. Screens are built from the same scenario
@@ -32,37 +32,54 @@
     head.appendChild(el('span', 'badge work', '새 프로젝트'));
     return head;
   }
+  function draw(target, step, animate) {
+    var scene = SCENES[step];
+    var thread = el('div', 'thread-screen');
+    var head = scene.head ? el('div', 'thread-head') : projectHeader();
+    if (scene.head) demo.threadHead(head, role);
+    target.replaceChildren(head, thread);
+    if (animate) demo.playMessages(timeline, thread, scene.messages, 250, role);
+    else demo.renderFinished(thread, scene.messages, role);
+  }
+
   function show(step) {
     if (step === current) return;
     current = step;
-    timeline.cancel();
+    if (REDUCED) { draw(screen, step, false); return; }
     var phone = screen.parentNode;
-    var scene = SCENES[step] || SCENES[4];
-    function swap() {
-      screen.replaceChildren();
-      var thread = el('div', 'thread-screen');
-      if (scene.head) {
-        var head = el('div', 'thread-head');
-        demo.threadHead(head, role);
-        screen.appendChild(head);
-      } else {
-        screen.appendChild(projectHeader());
-      }
-      screen.appendChild(thread);
-      if (REDUCED) demo.renderFinished(thread, scene.messages, role);
-      else demo.playMessages(timeline, thread, scene.messages, 250, role);
-      phone.classList.remove('fade');
-    }
-    if (REDUCED) { swap(); return; }
     phone.classList.add('fade');
-    setTimeout(swap, 280);
+    // A newer scroll selection must cancel the fade callback as well as the messages.
+    timeline.run([[280, function () {
+      draw(screen, step, true);
+      phone.classList.remove('fade');
+    }]]);
   }
+
   var items = Array.prototype.slice.call(steps.querySelectorAll('.story-step'));
+  var narrow = window.matchMedia('(max-width: 860px)');
+  var inline = false;
   function pick() {
+    // In a single column the sticky phone would cover the text sliding underneath.
+    if (narrow.matches && !inline) {
+      timeline.cancel();
+      screen.parentNode.classList.remove('fade');
+      current = 0;
+      items.forEach(function (item, i) {
+        var example = el('div', 'role-phone');
+        example.setAttribute('aria-hidden', 'true');
+        draw(example, i + 1, false);
+        item.appendChild(example);
+      });
+      inline = true;
+    } else if (!narrow.matches && inline) {
+      items.forEach(function (item) { item.querySelector('.role-phone').remove(); });
+      inline = false;
+    }
     var mid = window.innerHeight / 2, best = 1, bestDist = Infinity;
     items.forEach(function (item, i) {
       var rect = item.getBoundingClientRect();
-      var dist = Math.abs(rect.top + rect.height / 2 - mid);
+      // A tall inline example can put the previous step's center closer than its own.
+      var dist = inline ? Math.max(rect.top - mid, mid - rect.bottom, 0) : Math.abs(rect.top + rect.height / 2 - mid);
       if (dist < bestDist) { bestDist = dist; best = i + 1; }
     });
     items.forEach(function (item, i) {
@@ -70,7 +87,7 @@
       item.classList.toggle('active', active);
       if (active) item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current');
     });
-    show(best);
+    if (!inline) show(best);
   }
   var ticking = false;
   window.addEventListener('scroll', function () { if (!ticking) { ticking = true; (window.requestAnimationFrame || setTimeout)(function () { ticking = false; pick(); }); } }, { passive: true });

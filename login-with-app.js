@@ -1,5 +1,5 @@
 // '앱으로 로그인' on /login/: the website opens a login request for the typed phone number, so the server pushes that
-// person's Crews app, and shows the request as a QR code too for when no push arrives; the app approves (owner
+// person's crws app, and shows the request as a QR code too for when no push arrives; the app approves (owner
 // decisions on #6028: 11-20 "push the app, approve there, the web gets in"; QR, approve/deny only, two minutes).
 // The sign-in sheet's '앱으로 로그인' link leaves a one-tab marker (SidekickAuth.takeAppLoginStart); with it /login/ opens
 // the phone field at once and makes this the main button (#7150). The number goes only in the start request's body.
@@ -7,7 +7,7 @@
 // The page sends an S256 challenge and a state (POST /auth/push-login/start), draws the answer's request id as a QR
 // code, and asks POST /auth/push-login/check with the verifier until the app has answered. The QR holds only the
 // short one-time request id inside the app link -- never the state, the verifier, a token or a session. An approved
-// check carries a 30-day Crews session, adopted exactly as a code sign-in's (SidekickAuth.adoptSignIn): the same
+// check carries a 30-day crws session, adopted exactly as a code sign-in's (SidekickAuth.adoptSignIn): the same
 // stored session, header and return path. The state and the verifier live in this page's memory only -- never in a
 // URL, storage or a log -- and a session is taken only from the check answer of this page's own request (login
 // CSRF, #3688). A request lives two minutes; then '새로 만들기' opens a new one.
@@ -45,10 +45,10 @@
       "시간이 지났어요. 새로 만들거나 인증번호로 로그인해 주세요.": "This request expired. Start a new request or sign in with a code.",
       "요청이 취소됐어요.": "Request canceled.",
       "이 브라우저에는 다른 계정이 로그인돼 있어요. 로그아웃한 뒤 다시 시도해 주세요.": "Another account is signed in to this browser. Sign out and try again.",
-      "크루즈에 연결하지 못했어요. 인터넷 연결을 확인하거나 잠시 뒤 다시 시도해 주세요.": "Couldn't connect to CRWS. Check your internet connection or try again later.",
+      "크루즈에 연결하지 못했어요. 인터넷 연결을 확인하거나 잠시 뒤 다시 시도해 주세요.": "Couldn't connect to crws. Check your internet connection or try again later.",
       "휴대폰 번호 뒤 8자리를 입력하면 앱으로 알림을 보내요.": "Enter the last 8 digits of your mobile number to get a notification in the app.",
       "보안 확인이 끝나면 앱으로 알림을 보낼 수 있어요. 잠시 뒤 다시 눌러 주세요.": "Wait for the security check to finish, then try again to send the notification.",
-      "번호를 넣고 앱으로 로그인을 누르면 휴대폰으로 알림이 가요": "Enter your number and select Sign in with the CRWS app to get a notification on your phone.",
+      "번호를 넣고 앱으로 로그인을 누르면 휴대폰으로 알림이 가요": "Enter your number and select Sign in with the crws app to get a notification on your phone.",
       "남은 시간 {{time}}": "Time left {{time}}"
     },
     "ja": {
@@ -56,10 +56,10 @@
       "시간이 지났어요. 새로 만들거나 인증번호로 로그인해 주세요.": "時間切れです。再度リクエストするか、認証コードでログインしてください。",
       "요청이 취소됐어요.": "リクエストがキャンセルされました。",
       "이 브라우저에는 다른 계정이 로그인돼 있어요. 로그아웃한 뒤 다시 시도해 주세요.": "このブラウザでは別のアカウントでログインしています。ログアウトしてからもう一度お試しください。",
-      "크루즈에 연결하지 못했어요. 인터넷 연결을 확인하거나 잠시 뒤 다시 시도해 주세요.": "CRWSに接続できませんでした。インターネット接続を確認するか、しばらくしてからもう一度お試しください。",
+      "크루즈에 연결하지 못했어요. 인터넷 연결을 확인하거나 잠시 뒤 다시 시도해 주세요.": "crwsに接続できませんでした。インターネット接続を確認するか、しばらくしてからもう一度お試しください。",
       "휴대폰 번호 뒤 8자리를 입력하면 앱으로 알림을 보내요.": "携帯電話番号の下8桁を入力すると、アプリに通知が届きます。",
       "보안 확인이 끝나면 앱으로 알림을 보낼 수 있어요. 잠시 뒤 다시 눌러 주세요.": "セキュリティ確認が完了するとアプリに通知を送信できます。しばらくしてからもう一度押してください。",
-      "번호를 넣고 앱으로 로그인을 누르면 휴대폰으로 알림이 가요": "番号を入力して「CRWSアプリでログイン」を押すと、スマートフォンに通知が届きます。",
+      "번호를 넣고 앱으로 로그인을 누르면 휴대폰으로 알림이 가요": "番号を入力して「crwsアプリでログイン」を押すと、スマートフォンに通知が届きます。",
       "남은 시간 {{time}}": "残り時間 {{time}}"
     }
   };
