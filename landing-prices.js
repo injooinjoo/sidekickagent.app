@@ -22,6 +22,48 @@
     try { return new URL(row.getAttribute('href'), 'https://sidekickagent.app').searchParams.get('plan') || ''; } catch (_) { return ''; }
   }
 
+  // Keep product IDs in links. Display labels, ratios and limits follow /membership/.
+  function fillDetails(catalog) {
+    const rows = new Map(catalog.plans.filter(Boolean).map(plan => [plan.id, plan]));
+    const label = id => {
+      const name = rows.get(id)?.label;
+      return typeof name === 'string' && /^[A-Za-z][A-Za-z ]{0,23}$/.test(name) ? name : null;
+    };
+    const v5 = catalog.schema_version === 'membership_catalog.v5' || catalog.catalog_version === 'v5';
+    const trial = catalog.trial;
+    const share = trial?.base_plan_percent;
+    const buddy = label('birdie');
+    document.querySelectorAll('a.plan-row').forEach(row => {
+      const id = planOf(row);
+      const plan = rows.get(id);
+      if (!plan) return;
+      const name = row.querySelector('.plan-row-name b');
+      if (label(id)) name.firstChild.textContent = label(id) + (name.querySelector('em') ? ' ' : '');
+      const parts = [];
+      if (id === 'free') {
+        if (v5 && buddy && Number.isSafeInteger(trial?.credits) && trial.credits > 0 &&
+            trial.expires_days === null && trial.periodic_grant === 0 &&
+            Number.isFinite(share) && share > 0 && Number.isInteger(share * 10)) {
+          parts.push(`${buddy} 한 달 사용량의 ${share}% 1회 제공`);
+        } else if (!v5 && catalog.catalog_version === 'v4') {
+          const days = plan.trial?.days;
+          if (Number.isInteger(days) && days > 0 && days < 100) parts.push(`${days}일 무료`);
+        } else if (!v5 && (!catalog.catalog_version || catalog.catalog_version === 'v3')) {
+          parts.push('매일 기본 제공');
+        }
+      } else if (id === 'sparrow') {
+        parts.push('가볍게 시작하기');
+      } else {
+        const base = id === 'birdie' ? label('sparrow') : buddy;
+        const multiple = plan.usage_multiple;
+        if (base && Number.isSafeInteger(multiple) && multiple > 0) parts.push(`${base} 대비 ${multiple}배 사용량`);
+      }
+      const limit = plan.concurrent_run_limit;
+      if (Number.isSafeInteger(limit) && limit > 0) parts.push(`동시에 ${limit}개`);
+      if (parts.length) row.querySelector('.plan-row-name small').textContent = parts.join(' · ');
+    });
+  }
+
   function fill(plans) {
     document.querySelectorAll('a.plan-row').forEach((row) => {
       const slot = row.querySelector('.plan-row-price');
@@ -60,6 +102,7 @@
       const plans = { ...(listed || {}) };
       Object.keys(charged || {}).forEach((id) => { if (positiveWon(charged[id]) !== null) plans[id] = charged[id]; });
       fill(plans);
+      if (listed) fillDetails(catalog);
     })
     .catch(() => { /* the rows keep "멤버십에서 확인" */ });
 })();
