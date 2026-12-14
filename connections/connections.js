@@ -396,7 +396,7 @@
         id: `ai:${id}`, kind: 'ai_engine', serviceId: provider, source: 'ai', connectionId: id,
         name: providerName(provider, listed),
         method: row.auth_method === 'oauth' ? 'oauth' : row.auth_method === 'credential' ? 'api_key' : 'login',
-        status: row.status === 'connected' && row.readiness === 'ready' ? 'connected' : 'expired',
+        status: row.status === 'connected' ? 'connected' : 'expired',
         keyHint: '', accountLabel: '', detail: model ? `지금 모델 ${model}` : '',
         webManageable: true, connect: { type: 'ai' },
         // A key that is the whole credential can be changed here; a gateway also needs its address, and a keyless

@@ -56,7 +56,7 @@
   /* Living light (owner 2026-11-16): the page has no ground of its own. /living-light.js paints the
      app's moving stage behind everything; --stage-ground is what shows without WebGL. Surfaces are
      glass, never borders or shadows. --glass-strong is for what floats over text (sheets, dialogs). */
-  --stage-ground: hsl(16 80% 82%);
+  --stage-ground: #F4EEDF;
   --glass-strong: rgba(255, 255, 255, 0.78);
   --glass-blur: blur(22px) saturate(1.4);
   --header-h: 64px;
@@ -132,7 +132,7 @@
     --header-bg: rgba(18, 24, 32, 0.5);
     --bar-bg: rgba(18, 24, 32, 0.64);
     --glow: rgba(255, 255, 255, 0.06);
-    --stage-ground: hsl(16 52% 13%);
+    --stage-ground: #16223A;
     --glass-strong: rgba(18, 24, 32, 0.8);
     --day-bg: rgba(18, 24, 32, 0.5);
   }
@@ -144,27 +144,10 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--stage-ground); }
-/* The living light's canvas (/living-light.js): fixed behind every page, never in the way. */
-.stage-light { position: fixed; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; pointer-events: none; }
-/* The scroll light (/scroll-light.js, owner 2026-11-22): the landing's ground instead of the living light.
-   The owner's 24 palettes follow the scroll; the script only writes --sl-0 … --sl-4 ("r g b") and the
-   drift --sl-dx/--sl-dy. The palette's 3rd colour is the ground, the other four are very large soft lights
-   that fade to their own colour at alpha 0 (never through grey). The grain canvas keeps them from banding.
-   --stage-ground on a scroll page is the first scene's ground, so nothing flashes before the script runs. */
-.scroll-light {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none; contain: strict;
-  background-color: rgb(var(--sl-2));
-  background-image:
-    radial-gradient(ellipse 90% 70% at calc(8% + var(--sl-dx)) calc(4% + var(--sl-dy)), rgb(var(--sl-0) / 0.9), rgb(var(--sl-0) / 0.42) 48%, rgb(var(--sl-0) / 0) 100%),
-    radial-gradient(ellipse 85% 80% at calc(96% - var(--sl-dx)) calc(34% + var(--sl-dy)), rgb(var(--sl-1) / 0.85), rgb(var(--sl-1) / 0.4) 48%, rgb(var(--sl-1) / 0) 100%),
-    radial-gradient(ellipse 85% 70% at calc(14% - var(--sl-dy)) calc(94% - var(--sl-dx)), rgb(var(--sl-3) / 0.85), rgb(var(--sl-3) / 0.4) 48%, rgb(var(--sl-3) / 0) 100%),
-    radial-gradient(ellipse 80% 70% at calc(90% + var(--sl-dy)) calc(100% - var(--sl-dx)), rgb(var(--sl-4) / 0.8), rgb(var(--sl-4) / 0.36) 48%, rgb(var(--sl-4) / 0) 100%);
-}
-.scroll-light-grain { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-:root[data-stage="scroll"] { --stage-ground: #EAD3DE; }
-@media (prefers-color-scheme: dark) {
-  :root[data-stage="scroll"] { --stage-ground: #35272E; }
-}
+/* Public text has no chat bubbles. Keep a translucent app ground between text and sky. */
+body.site-sky { background: transparent; }
+.site-sky .work-sky, .site-sky::after { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.site-sky::after { content: ""; background: var(--on-sky-scrim, color-mix(in srgb, var(--stage-ground) 65%, transparent)); }
 body {
   margin: 0;
   font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", Roboto, sans-serif;
@@ -1547,10 +1530,10 @@ body:has(.sidekick-consent:not([hidden])) .availability-toast { display: none; }
 .product-story .start .goal-chips li:nth-child(n+3) { display: block; }
 .product-story .start .goal-chips li .goal-chip { background: transparent; color: var(--ink); border: 1px solid var(--line); }
 .product-story .start .goal-chips li:first-child svg { color: var(--ink); }
-.product-story .footer { max-width: none; padding: 64px max(24px, calc((100vw - 1160px) / 2)); background: var(--dark); color: #ece9e2; }
+.product-story .footer { max-width: none; padding: 64px max(24px, calc((100vw - 1160px) / 2)); background: var(--dark); color: var(--ink); }
 .product-story .footer .foot-brand p, .product-story .footer .foot-brand small,
-.product-story .footer .biz, .product-story .footer .foot-col a { color: var(--dark-muted); }
-.product-story .footer .foot-col h4, .product-story .footer .foot-col a:hover { color: #ece9e2; }
+.product-story .footer .biz, .product-story .footer .foot-col a { color: var(--muted); }
+.product-story .footer .foot-col h4, .product-story .footer .foot-col a:hover { color: var(--ink); }
 @media (max-width: 700px) {
   .product-story .safety .approval-stage { width: 100%; margin: 0; min-height: 0; padding: 20px 20px 120px; }
   .product-story .safety-policy { text-align: left; padding-inline: 24px; }

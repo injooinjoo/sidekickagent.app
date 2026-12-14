@@ -58,7 +58,11 @@ export function registerPanels(document, start) {
   return () => panelHosts.delete(document);
 }
 
-export function mountShell({ document, window, auth, ui }) {
+export function mountWorkSky({ document, window, auth }) {
+  return mountSky({ document, window, api: (path) => auth.api(path, { cache: 'no-store' }) });
+}
+
+export function mountShell({ document, window, auth, ui, sky = mountWorkSky({ document, window, auth }) }) {
   const { listRow, sectionGroup, t } = ui ?? { listRow: domRow, sectionGroup: domGroup, t: (key) => key };
   const main = document.querySelector('main.work-shell');
   const layout = document.getElementById('work-layout');
@@ -138,8 +142,6 @@ export function mountShell({ document, window, auth, ui }) {
   main.append(scrim);
   main.dataset.shell = '';
   document.body.dataset.shell = '';
-  // The app's window sky behind the shell (decision 35), with its weather from our /sky/now.
-  const sky = mountSky({ document, window, api: (path) => auth.api(path, { cache: 'no-store' }) });
 
   const views = mountViews({ document, window, layout, t, onChange: () => {
     layout.dataset.view = views?.current() ? 'page' : state.openThread ? 'thread' : 'home';
@@ -387,6 +389,8 @@ export function mountShell({ document, window, auth, ui }) {
   return { list, toggle, draw, sky, views };
 }
 
-if (typeof window !== 'undefined' && !document.getElementById('crws-work') && window.SidekickAuth && !document.documentElement.classList.contains('in-app')) {
-  mountShell({ document, window, auth: window.SidekickAuth });
+if (typeof window !== 'undefined' && !document.getElementById('crws-work') && window.SidekickAuth) {
+  const args = { document, window, auth: window.SidekickAuth };
+  if (document.documentElement.classList.contains('in-app')) mountWorkSky(args);
+  else mountShell(args);
 }
