@@ -1,7 +1,6 @@
 /* Real app captures on the landing (#6793): the moments, the trust sample and nothing else.
  * Each picture is a crop of the release build's own simulator capture (assets/landing-app/build.py), the dark
- * crop under a dark system. The stage around it (cloud palette, padding) stays in styles.css; this file only
- * frames the screen like the phone it came from and keeps it inside its column. */
+ * crop under a dark system. */
 .product-story .app-shot { display: block; width: 100%; max-width: 380px; margin: 0 auto; }
 .product-story .app-shot img { display: block; width: 100%; height: auto; border-radius: 24px; background: #f4f1f4; box-shadow: 0 18px 48px rgba(22, 27, 34, 0.16); }
 .product-story .moment-stage > .moment-cap { max-width: 380px; margin: 0 auto var(--space-3, 12px); }
@@ -22,7 +21,7 @@
   background: color-mix(in srgb, var(--on-ink) 94%, transparent);
 }
 .product-story:not(.past-entry) .site-header {
-  position: absolute; width: 100%; min-height: 60px; padding: 0 4%;
+  position: fixed; width: 100%; min-height: 60px; padding: 0 4%;
   background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none;
 }
 .product-story:has(.is-signed-in) #show-apps { display: none; }
@@ -77,7 +76,7 @@
   .product-story .home #hero { justify-content: flex-start; padding: 72px 20px 96px; }
   .product-story .home #hero:has(#availability-toast:not([hidden])) { padding-top: 154px; }
   .product-story:not(.past-entry) .site-header { padding: 0 20px; }
-  .product-story:not(.past-entry):has(#availability-toast:not([hidden])) .site-header { top: 94px; }
+  .product-story:not(.entry-pinned):has(#availability-toast:not([hidden])) .site-header { position: absolute; top: 94px; }
   #availability-toast { inset: 0 0 auto; width: 100%; height: 94px; border-radius: 0; box-shadow: none; padding: 10px 16px 10px 22px; background: var(--sunken); gap: 20px; }
   #availability-toast a, #hero:has(#availability-toast:not([hidden])) #show-apps { display: none; }
   #availability-toast .app-downloads { display: flex; margin: 4px 0 0; justify-content: start; gap: 8px; }
@@ -98,13 +97,28 @@
 .past-entry .site-header { background: var(--on-ink); padding: 0 4%; min-height: 60px; }
 .product-story .site-header .nav { display: flex; margin-left: auto; gap: 16px; }
 .past-entry .site-header .brand img { width: 124px; height: auto; }
-.past-entry .site-header::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); width: 28px; height: 28px; background: url("/assets/sidekick-mark.svg") center/contain no-repeat; }
 .product-story #account-pill:not(.is-signed-in) { min-height: 36px; border: 0; border-radius: 99px; background: #0061D5; color: #fff; }
 .product-story .home #moments { padding-top: 32px; background: color-mix(in srgb, var(--on-ink) 86%, transparent); }
 #moments .sec-head { text-align: center; }
 #moments .section-h { font-size: clamp(28px, 2.8vw, 40px); line-height: 1.2; letter-spacing: -.04em; }
 #moments .section-p { margin: 16px auto 0; max-width: 720px; font-size: 18px; line-height: 1.5; }
-#moments .entry-preview { display: block; max-width: 1048px; margin: 36px auto 0; }
+#moments .preview-track { position: relative; max-width: 1050px; margin: 36px auto 0; transform-origin: center bottom; }
+.entry-preview { display: block; border-radius: 24px; overflow: hidden; }
+.entry-preview video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; opacity: 0; pointer-events: none; }
+.preview-track.playing video { opacity: 1; }
+.preview-toggle { position: absolute; bottom: 14px; right: 14px; width: 44px; height: 44px; background: var(--on-ink); color: var(--ink); border: 0; border-radius: 50%; cursor: pointer; }
+.entry-roll { display: inline-block; }
+.product-story.entry-scrolled .site-header { background: var(--on-ink); }
+.entry-scrolled .site-header::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); width: 28px; height: 28px; background: url("/assets/sidekick-mark.svg") center/contain no-repeat; }
+@media (prefers-reduced-motion: no-preference) {
+  .entry-preview video, #hero .entry-more, .product-story .site-header { transition: opacity .24s ease, background-color .24s ease; }
+  .entry-scrolled #hero .entry-more:not(:focus-visible) { opacity: 0; pointer-events: none; }
+  .entry-scrolled .site-header::after { animation: enter-mark .24s ease-out; }
+  @keyframes enter-mark { from { opacity: 0; transform: translateX(-50%) scale(.8); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preview-track video, .preview-toggle { display: none; }
+}
 .entry-preview img { display: block; width: 100%; height: auto; border-radius: 24px; }
 @media (min-width: 701px) { #moments .section-h br { display: none; } }
 
@@ -114,6 +128,30 @@
   .product-story .site-header .nav a { font-size: 13px; }
   .product-story .site-header .brand img { width: 105px; }
   .product-story .site-header #account-pill { padding: 0 12px; min-height: 36px; }
-  .past-entry .site-header::after { display: none; }
+  .entry-scrolled .site-header::after { display: none; }
   #hero #show-apps { top: auto; bottom: 10px; right: 12px; padding: 0 8px; font-size: 12px; }
+}
+
+/* Alternating full-width backgrounds, with the actual app capture beside its explanation. */
+.product-story .home #moments { overflow: clip; padding-bottom: 0; }
+#moments::before, #moments .moment-stage::before, #moments .moment-stage::after { content: none; }
+#moments .moment-list { gap: 0; margin-top: 64px; }
+#moments .moment { position: relative; isolation: isolate; padding-block: clamp(48px, 6vw, 88px); }
+#moments .moment:nth-child(odd)::before { content: ""; position: absolute; inset: 0 -50vw; background: var(--on-ink); z-index: -1; }
+#moments .moment-stage { background: transparent; overflow: visible; padding: 0; margin: 0; width: auto; }
+#moments .moment-cap, #moments .moment-when { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; }
+#moments .moment-copy h3 { font-size: clamp(25px, 2.8vw, 40px); line-height: 1.2; letter-spacing: -.04em; }
+#moments .moment-copy > p:last-child { line-height: 1.55; }
+@media (min-width: 901px) {
+  #moments .moment { grid-template-columns: 1fr 1fr; }
+  #moments .moment-copy { max-width: 540px; order: 2; }
+  #moments .moment:nth-child(even) .moment-copy { order: 0; justify-self: start; }
+}
+@media (max-width: 900px) {
+  #moments .moment .moment-copy { justify-self: center; text-align: center; }
+  #moments .moment-list { margin-top: 40px; }
+}
+@media (max-width: 700px) {
+  .product-story .home #moments { padding-inline: 20px; }
+  #moments .preview-track { max-width: 390px; }
 }

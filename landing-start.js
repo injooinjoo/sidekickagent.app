@@ -44,13 +44,73 @@
       hero.after(panel);
     }
   }, { once: true });
-  function updateHeader() {
-    document.body.classList.toggle('past-entry', window.scrollY >= hero.offsetHeight - 60);
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow = window.matchMedia('(max-width: 700px)');
+  const track = document.querySelector('.preview-track');
+  const preview = track.querySelector('video');
+  const toggle = track.querySelector('button');
+  let visible = false;
+  let paused = false;
+  function updatePreview() {
+    if (!visible || document.hidden || reduced.matches || paused) {
+      preview.pause();
+      return;
+    }
+    const src = narrow.matches ? '/assets/landing-app/office-m.mp4' : '/assets/landing-app/office.mp4';
+    if (preview.getAttribute('src') !== src) {
+      track.classList.remove('playing');
+      preview.src = src;
+    }
+    preview.muted = true;
+    preview.play().catch(() => {
+      if (preview.paused && !paused) track.classList.remove('playing');
+    });
   }
-  window.addEventListener('scroll', updateHeader, { passive: true });
-  window.addEventListener('resize', updateHeader);
-  updateHeader();
-  const reflect = () => apps.setAttribute('aria-expanded', String(!notice.hidden));
+  preview.addEventListener('playing', () => {
+    track.classList.add('playing');
+    toggle.hidden = false;
+  });
+  preview.addEventListener('error', () => {
+    track.classList.remove('playing');
+    toggle.hidden = true;
+  });
+  toggle.addEventListener('click', () => {
+    paused = !paused;
+    toggle.textContent = paused ? '▶' : 'Ⅱ';
+    toggle.setAttribute('aria-label', paused ? '미리보기 재생' : '미리보기 일시 정지');
+    updatePreview();
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= .25;
+      updatePreview();
+    }, { threshold: .25 }).observe(track);
+  }
+  document.addEventListener('visibilitychange', updatePreview);
+  // Measure the unscaled box so reversing direction follows the same curve.
+  function updateScroll() {
+    const top = track.getBoundingClientRect().bottom - track.offsetHeight;
+    const past = window.scrollY >= hero.offsetHeight - 60;
+    const progress = Math.min(1, Math.max(0, (innerHeight - top) / (innerHeight * .65)));
+    const pinned = window.scrollY >= notice.offsetHeight;
+    document.body.classList.toggle('past-entry', past);
+    // Pin the navigation as the mobile app notice leaves the viewport.
+    document.body.classList.toggle('entry-pinned', pinned);
+    document.body.classList.toggle('entry-scrolled', window.scrollY > 120);
+    track.style.transform = reduced.matches || narrow.matches ? '' : 'scale(' + (.9 + .1 * progress) + ')';
+  }
+  for (const query of [reduced, narrow]) query.addEventListener('change', () => {
+    updateScroll();
+    updatePreview();
+  });
+  window.addEventListener('scroll', updateScroll, { passive: true });
+  window.addEventListener('resize', updateScroll);
+  window.addEventListener('pageshow', updateScroll);
+  updateScroll();
+  const reflect = () => {
+    apps.setAttribute('aria-expanded', String(!notice.hidden));
+    updateScroll();
+  };
   new MutationObserver(reflect).observe(notice, { attributes: true, attributeFilter: ['hidden'] });
   apps.addEventListener('click', () => { notice.hidden = !notice.hidden; });
   const line = document.getElementById('entry-line');
@@ -58,19 +118,27 @@
   const examples = [['내 일을', '도와주는 AI 팀', '02-plan'], ['일정을', '정리하는 AI 팀', '09-remind'],
     ['영상을', '기획하는 AI 팀', '03-record'], ['자료를', '찾는 AI 팀', '08-explore']];
   let current = 0;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  function rotate() {
+  const roll = line.parentElement;
+  async function rotate() {
     if (document.hidden || reduced.matches || document.activeElement === field || document.body.classList.contains('past-entry')) return;
+    if (roll.animate) {
+      const exit = roll.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-.32em)' }],
+        { duration: 160, easing: 'ease-in', fill: 'forwards' });
+      await exit.finished;
+      exit.cancel();
+      if (document.hidden || reduced.matches || document.activeElement === field) return;
+    }
     current = (current + 1) % examples.length;
     const [subject, title, image] = examples[current];
     const first = document.createElement('span');
     first.textContent = subject;
     line.replaceChildren(first, ' ' + title);
     icon.src = '/assets/product-story/' + image + '.jpg';
-    line.animate?.([{ opacity: 0 }, { opacity: 1 }], 300);
+    roll.animate?.([{ opacity: 0, transform: 'translateY(.32em)' }, { opacity: 1, transform: 'none' }],
+      { duration: 240, easing: 'ease-out' });
   }
   let timer;
-  window.addEventListener('pageshow', () => { timer = setInterval(rotate, 4000); });
+  window.addEventListener('pageshow', () => { timer = setInterval(rotate, 3000); });
   window.addEventListener('pagehide', () => { field.value = ''; clearInterval(timer); });
   if (!auth) return;
   function sync() {
