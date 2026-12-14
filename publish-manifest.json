@@ -13,11 +13,11 @@
       "bytes": 18,
       "sha256": "f462a1a3a4e1374b29d19f66b5566c5a8ca3ddbbb67a14c1741884ff300a229c"
     },
-    "_next/static/57405bbe658561a5b89ef6ba0bd26db37880179b/_buildManifest.js": {
+    "_next/static/b61267e10e6f1ddbddfbf11dfb652ff853b4192d/_buildManifest.js": {
       "bytes": 439,
       "sha256": "8e02a75da00e987962f69febfc0e6e24b8e83858177d6174208702329a3646a2"
     },
-    "_next/static/57405bbe658561a5b89ef6ba0bd26db37880179b/_ssgManifest.js": {
+    "_next/static/b61267e10e6f1ddbddfbf11dfb652ff853b4192d/_ssgManifest.js": {
       "bytes": 80,
       "sha256": "678f6ce2cb80b1fe72fc67e7412be6e2ab6ada083111b64f7c40d35e3cba5e00"
     },
@@ -1158,8 +1158,8 @@
       "sha256": "bb8cf5192990d6bbff8643458f35c57a5d063e0f43db67da3a287078b91a9a3f"
     },
     "index.html": {
-      "bytes": 40443,
-      "sha256": "eb87cec0a4cc64dc71fa998beaf7a6bcda8b97ddf033a42db05ec28d38640850"
+      "bytes": 40744,
+      "sha256": "ab02989df360b7f76bb758e98de4b5ea215fef1a1965200dcbbc5efe110622e6"
     },
     "invite/index.html": {
       "bytes": 11061,
@@ -1190,12 +1190,12 @@
       "sha256": "246ae17f6626f9a95f9af7ef72404f2055d320f3a364ef859e9ace95cc58850a"
     },
     "landing-shots.css": {
-      "bytes": 8529,
-      "sha256": "7f65f522b22a40fc6325392f5e1255634e0ea414ca8637c521947dd7da95b486"
+      "bytes": 11042,
+      "sha256": "9c64c21f9aa749fd5ae9d08ab7ebbbeeb28961b3a697c8b4f0917852338ddb45"
     },
     "landing-start.js": {
-      "bytes": 5897,
-      "sha256": "20a5217af83b14ee65bcb0b38d3e6413caf58857f3f4693ddac379b4591bd2f6"
+      "bytes": 8736,
+      "sha256": "ae2f45e9e0fb20b542aa3b102a344e684db82f8f4b64df64982a2782a900adf3"
     },
     "landing-titles.js": {
       "bytes": 1325,
@@ -1411,11 +1411,11 @@
     },
     "work/__next._tree.txt": {
       "bytes": 646,
-      "sha256": "b1f2148c57a703fa8178a06ee5cd6d9ba2cf78d06a5b80d4d15f7ab001379112"
+      "sha256": "99c9491e303ccef53d522249f5bd040da5551bd33480398f8948b6fbd926c07a"
     },
     "work/__next.work.__PAGE__.txt": {
       "bytes": 54475,
-      "sha256": "7981406b81b597a5ca38fca8aa6a54004bf7989375d257312de4cd94d7d92e49"
+      "sha256": "2b2554be0f45bfd358820b62353b85d48162de1e588ea9fe4f82ad85eacc28f3"
     },
     "work/approval-decision.js": {
       "bytes": 13364,
@@ -1615,11 +1615,11 @@
     },
     "work/index.html": {
       "bytes": 70723,
-      "sha256": "72a09dbf76fe3bca6a7b2cfd2d8fd655827c91bf03f0d38572bdb9dc2d29e057"
+      "sha256": "1831402aad5c62fe4d32c86c95058d40fec63c31ce256b6b96581ee6cc4237cf"
     },
     "work/index.txt": {
       "bytes": 55390,
-      "sha256": "4c78cc26c1be18c0a43b1f5f5474370aed233259af1752d655d6219c0755f276"
+      "sha256": "2c64fa857fb78c84a32d43272c92eafa3ca22feb70bd8970bf989fb87d4436f9"
     },
     "work/live-state.js": {
       "bytes": 6598,
@@ -1712,5 +1712,5 @@
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/sidekick",
-  "source_sha": "57405bbe658561a5b89ef6ba0bd26db37880179b"
+  "source_sha": "b61267e10e6f1ddbddfbf11dfb652ff853b4192d"
 }

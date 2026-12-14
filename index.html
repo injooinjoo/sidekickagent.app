@@ -66,7 +66,7 @@
       <a href="/demo/">가입 없이 둘러보기</a>
     </aside>
     <div class="hero-copy">
-      <h1 id="hero-h"><img class="h1-mark" src="/assets/sidekick-mark.svg" width="64" height="64" alt=""><span>크루즈<img class="entry-face" src="/assets/product-story/01-idea.jpg" width="60" height="60" alt="">,</span><br><span id="entry-line"><span>내 일을</span> 도와주는 AI 팀</span> <img class="entry-face" id="entry-icon" src="/assets/product-story/02-plan.jpg" width="60" height="60" alt=""></h1>
+      <h1 id="hero-h"><img class="h1-mark" src="/assets/sidekick-mark.svg" width="64" height="64" alt=""><span>크루즈<img class="entry-face" src="/assets/product-story/01-idea.jpg" width="60" height="60" alt="">,</span><br><span class="entry-roll"><span id="entry-line"><span>내 일을</span> 도와주는 AI 팀</span> <img class="entry-face" id="entry-icon" src="/assets/product-story/02-plan.jpg" width="60" height="60" alt=""></span></h1>
       <p class="lead">유튜브부터 블로그까지. 하고 싶은 일을 고르면 첫 결과를 준비해요.</p>
       <form id="entry-login" action="/login/" class="ph-no-capture">
         <label for="entry-value">로그인 또는 계정 만들기</label>
@@ -90,12 +90,16 @@
         <h2 class="section-h" id="moments-h">기능을 찾지 말고, <br>지금 상황을 말해 주세요</h2>
         <p class="section-p">팀이 다음 할 일을 준비해 와요. 올리기·보내기처럼 되돌리기 어려운 일은 먼저 물어봐요.</p>
       </div>
-      <a href="#film" class="entry-preview" aria-label="크루즈 앱 소개 영상으로 이동">
-        <picture>
-          <source media="(max-width: 700px)" srcset="/assets/landing-app/office-poster-m.jpg" width="640" height="1146">
-          <img src="/assets/landing-app/office-poster.jpg" width="1280" height="714" alt="크루즈 앱의 사무실 홈" loading="lazy">
-        </picture>
-      </a>
+      <div class="preview-track">
+        <a href="#film" class="entry-preview" aria-label="크루즈 앱 소개 영상으로 이동">
+          <picture>
+            <source media="(max-width: 700px)" srcset="/assets/landing-app/office-poster-m.jpg" width="640" height="1146">
+            <img src="/assets/landing-app/office-poster.jpg" width="1280" height="714" alt="크루즈 앱의 사무실 홈" loading="lazy">
+          </picture>
+          <video muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>
+        </a>
+        <button class="preview-toggle" type="button" hidden aria-label="미리보기 일시 정지">Ⅱ</button>
+      </div>
       <ol class="moment-list">
         <li class="moment cloud-dried-rose" data-reveal>
           <div class="moment-copy">
