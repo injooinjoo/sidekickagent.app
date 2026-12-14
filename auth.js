@@ -1223,7 +1223,7 @@
   // session; the app hand-off supplies its own pair (see "The code doors").
   door.call = (path, body) => api(path, { method: 'POST', body: JSON.stringify(body) });
   door.signedIn = adoptSignIn;
-  const hooks = { onSignedIn: null, onSignedOut: null, onNotice: null };
+  const hooks = { onSignedIn: null, onSignedOut: null, onDismiss: null, onNotice: null };
   let sheetOpener = null;
   let toastTimer = null;
   let expiryTimer = null;
@@ -1840,10 +1840,11 @@
     return true;
   }
 
-  function close() {
+  function close({ signedIn = false } = {}) {
     invalidateWebLogin();
     const sheet = $('signin-sheet');
     if (!sheet || sheet.hidden) return;
+    if (!signedIn) hooks.onDismiss?.();
     sheet.classList.remove('is-open');
     document.body.style.overflow = '';
     if (phoneFirstPage()) releaseDoors();
@@ -1893,7 +1894,7 @@
   }
 
   async function finishSignIn() {
-    close();
+    close({ signedIn: true });
     session.checked = Boolean(session.user && session.user.id);
     if (session.checked) {
       const verifiedToken = session.token;
@@ -3325,6 +3326,7 @@
     }
     hooks.onSignedIn = options.onSignedIn || null;
     hooks.onSignedOut = options.onSignedOut || null;
+    hooks.onDismiss = options.onDismiss || null;
     hooks.onNotice = options.onNotice || null;
     bindHeader();
     renderHeader();
