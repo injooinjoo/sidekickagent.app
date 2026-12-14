@@ -650,7 +650,13 @@
   var starts = Array.prototype.slice.call(document.querySelectorAll('[data-start]'));
   var auth = window.SidekickAuth;
   if (starts.length && auth && projectStart) {
-    var wanted = false;
+    var waitingForSignIn = false;
+    var requestToken = null;
+    function cancelStart() { waitingForSignIn = false; }
+    function signInToStart() {
+      waitingForSignIn = true;
+      auth.open();
+    }
     var readies = Array.prototype.slice.call(document.querySelectorAll('[data-start-ready]'));
     var bar = document.getElementById('cta-bar');
     var showReady = function (near) {
@@ -675,22 +681,35 @@
       if (holder && holder.parentElement && startNote.parentElement !== holder.parentElement) holder.insertAdjacentElement('afterend', startNote);
     };
     var startProject = projectStart.projectStarter({
-      api: auth.api,
-      go: function (url) { window.location.assign(url); },
+      api: function (path, init) {
+        if (requestToken !== auth.token()) throw new Error('session changed');
+        return auth.api(path, init);
+      },
+      go: function (url) {
+        if (requestToken !== auth.token()) throw new Error('session changed');
+        window.location.assign(url);
+      },
       onState: function (state, error) {
         var busy = state === 'pending';
         starts.forEach(function (link, index) {
           if (labels[index]) link.firstChild.nodeValue = busy ? projectStart.START_PENDING + ' ' : labels[index];
           if (busy) link.setAttribute('aria-disabled', 'true'); else link.removeAttribute('aria-disabled');
         });
-        if (busy) { if (startNote) startNote.textContent = ''; return; }
+        if (busy) {
+          requestToken = auth.token();
+          if (startNote) startNote.textContent = '';
+          return;
+        }
+        var stale = requestToken !== auth.token();
+        requestToken = null;
+        if (stale) return;
         var status = error && error.status;
         if (status === 401 || status === 423) {
           // The same as every other web page: a session that ended signs out
           // here; a signed-out start reopens the sign-in sheet and goes on after it.
           auth.signOut({ server: false, silent: true });
           say(lastStart, status === 423 ? auth.DELETION_PENDING_COPY : auth.EXPIRED_COPY);
-          if (status === 401) auth.open();
+          if (status === 401) signInToStart();
           return;
         }
         say(lastStart, projectStart.startFailureCopy(error));
@@ -700,15 +719,23 @@
       if (useCase) startProject(useCase);
       else showReady(link);
     };
-    auth.init({ onSignedIn: function () { if (wanted) begin(lastStart); } });
+    auth.init({
+      onDismiss: cancelStart,
+      onSignedOut: cancelStart,
+      onSignedIn: function (user, info) {
+        if (!waitingForSignIn) return;
+        cancelStart();
+        if (!info || !info.otherTab) begin(lastStart);
+      }
+    });
     starts.forEach(function (link) {
       link.addEventListener('click', function (event) {
         event.preventDefault();
-        wanted = true;
+        if (requestToken) return;
         lastStart = link;
         trackGoal(link.getAttribute('data-start'), 'use_page_start');
         if (auth.token()) begin(link);
-        else auth.open();
+        else signInToStart();
       });
     });
     // On a phone the start button stays in thumb reach once the first one has
