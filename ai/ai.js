@@ -187,10 +187,7 @@
     projectId: '',
     catalog: [],
     connections: [],
-    // The engine choice (D79 POLISH): 'sidekick' runs on Crews AI while the connection stays saved, from
-    // /workspaces/ai-engine-targets' `ai_engine` and PUT /ai-engine-connections/active; with `provider`, that one AI
-    // service runs on Crews credits (owner 2026-10-27). null otherwise: the list then picks by whether an AI is
-    // connected, as before.
+    // GET and PUT /ai-engine-connections/active name the engine that will run in this scope.
     engineChoice: null,
     // The one connection being made in the panel: its provider, method and,
     // for an account login, the flow the server started.
@@ -367,13 +364,14 @@
     return workspaces;
   }
 
-  function methodsOf(row) {
+  // held: the account login the page the app opens leaves out of the ways to connect, kept for 다시 연결 only (below).
+  function methodsOf(row, held = {}) {
     const entries = [];
     const seen = new Set();
     const add = (entry) => {
       if (!METHOD_KINDS.includes(entry.kind) || seen.has(entry.kind)) return;
       if (entry.kind === 'cloud' && !CLOUD_FIELDS[row.id]) return;
-      if (entry.kind === 'account' && entry.forApps !== true && appLoginOnly()) return;
+      if (entry.kind === 'account' && entry.forApps !== true && appLoginOnly()) { held.account = held.account || entry; return; }
       seen.add(entry.kind);
       entries.push(entry);
     };
@@ -408,11 +406,14 @@
       if (row.connection_ready === false) return;
       const endpointRequired = row.endpoint_required === true;
       if (endpointRequired !== (row.connection_type === 'gateway')) return;
-      const methods = methodsOf(row);
+      const held = {};
+      const methods = methodsOf(row, held);
       if (!methods.length) return;
       seen.add(row.id);
+      // reconnectAccount: in the page the app opens, a login already made is made again the same way (owner 2026-12-07
+      // "기존 연결은 유지"); it is never offered as a new connection there (methods, the + 연결하기 list).
       providers.push({ id: row.id, name: providerName(row.id, row), featured: row.featured === true, endpointRequired, methods,
-        accountLogin: offersAccountLogin(row) });
+        accountLogin: offersAccountLogin(row), reconnectAccount: held.account || null });
     });
     return providers;
   }
@@ -427,17 +428,8 @@
 
   // The account's connections only. An employee's own AI (agent_id) belongs to one project's employee and is managed in
   // the app; the list here is the AI every project runs on.
-  //
-  // A connection saved in a way the server no longer offers (owner 2026-10-14) needs reconnecting even while the server
-  // lists it `connected`: the server runs no new work on it (ai_engine_binding.binding_kind_retired), and the app reads it
-  // the same way (aiEngineConnectionRetired, #8581). That is an account login of a service whose catalog row offers none,
-  // or a Claude setup token, which no catalog offers. A service the catalog does not describe keeps the server's status.
   function sanitizeConnections(value) {
     if (!Array.isArray(value)) return [];
-    const catalog = state.catalog || [];
-    const retired = (row) => row.auth_method === 'setup_token'
-      || (['oauth', 'account', 'redirect_pkce', 'device_code', 'subscription'].includes(row.auth_method)
-        && catalog.some((provider) => provider.id === row.provider && provider.accountLogin === false));
     const seen = new Set();
     const connections = [];
     value.forEach((row) => {
@@ -451,7 +443,7 @@
         provider,
         method: CONNECTION_METHODS[row.auth_method] || '연결',
         kind: row.auth_method === 'oauth' || row.auth_method === 'cloud' ? row.auth_method : 'credential',
-        connected: row.status === 'connected' && row.readiness === 'ready' && !retired(row)
+        connected: row.status === 'connected'
       });
     });
     return connections;
@@ -466,7 +458,7 @@
     }
     if (value.engine !== 'connected') return null;
     const id = String(value.connection_id || '');
-    return { engine: 'connected', connectionId: SAFE_ID.test(id) ? id : '' };
+    return { engine: 'connected', connectionId: SAFE_ID.test(id) ? id : '', reconnect: value.status === 'needs_reconnect' };
   }
 
   // Crews while a connected AI runs, or a connected AI back while Crews runs. Nothing is disconnected.
@@ -592,8 +584,6 @@
       const targets = await api('/workspaces/ai-engine-targets', { method: 'GET' });
       if (seq !== state.seq || state.pageActive === false) return;
       workspaces = sanitizeWorkspaces(targets);
-      // D79 POLISH: the server says `ai_engine` only while the person chose Crews AI (their connection stays saved).
-      state.engineChoice = sanitizeEngineChoice(targets && targets.ai_engine);
     } catch (error) {
       if (seq !== state.seq) return;
       if (error.status === 401) { signOutHere(STATUS_COPY[401]); return; }
@@ -642,6 +632,7 @@
     $('handoff-step').hidden = true;
     $('provider-list').replaceChildren($('sidekick-ai-card'));
     state.connections = [];
+    state.engineChoice = null;
     $('providers-step').hidden = true;
     $('connect-aside').hidden = true;
     setStatus('connections-status', '', false);
@@ -673,13 +664,15 @@
     }
     setStatus('workspace-status', '연결 정보를 불러오고 있어요.', false);
     try {
-      const [catalog, connections] = await Promise.all([
+      const [catalog, connections, active] = await Promise.all([
         api(`/ai-engine-providers?${scopeQuery()}`, { method: 'GET' }),
-        api(`/ai-engine-connections?${scopeQuery()}`, { method: 'GET' })
+        api(`/ai-engine-connections?${scopeQuery()}`, { method: 'GET' }),
+        api(`/ai-engine-connections/active?${scopeQuery()}`, { method: 'GET' })
       ]);
       if (seq !== state.seq) return;
       state.catalog = sanitizeCatalog(catalog);
       state.connections = sanitizeConnections(connections);
+      state.engineChoice = sanitizeEngineChoice(active);
     } catch (error) {
       if (seq !== state.seq) return;
       showFailure(error, 'workspace-status');
@@ -741,9 +734,13 @@
     const ticket = scopeTicket();
     const read = ++state.connectionRead;
     try {
-      const connections = await api(`/ai-engine-connections?${scopeQuery()}`, { method: 'GET' });
+      const [connections, active] = await Promise.all([
+        api(`/ai-engine-connections?${scopeQuery()}`, { method: 'GET' }),
+        api(`/ai-engine-connections/active?${scopeQuery()}`, { method: 'GET' })
+      ]);
       if (!scopeCurrent(ticket) || read !== state.connectionRead || (flow && !ownsFlow(flow))) return;
       state.connections = sanitizeConnections(connections);
+      state.engineChoice = sanitizeEngineChoice(active);
       renderProviders();
     } catch (error) {
       if (!scopeCurrent(ticket) || read !== state.connectionRead || (flow && !ownsFlow(flow))) return;
@@ -835,31 +832,15 @@
     return id && state.catalog.some((provider) => provider.id === id) ? id : '';
   }
 
-  // Crews runs while no AI of the person's is connected, or while they chose it (D79 POLISH: the connection stays). A
-  // connection that was lost is not Crews being chosen: while it stands in for the person's AI (lostConnection), the
-  // Crews row is not marked. Nor is it while one service runs on Crews credits: that service's row is.
   function sidekickInUse() {
-    if (state.engineChoice && state.engineChoice.engine === 'sidekick') return !creditsProvider();
-    return !state.connections.some((connection) => connection.connected) && !lostConnection();
+    return state.engineChoice?.engine === 'sidekick' && !creditsProvider();
   }
 
-  // The person's AI when it is a lost connection (the server lists it as `needs_reconnect`): with no working connection and
-  // Crews not chosen, the one they chose if it is lost, else the first lost one. null otherwise.
-  function lostConnection() {
-    const choice = state.engineChoice;
-    if ((choice && choice.engine === 'sidekick') || state.connections.some((connection) => connection.connected)) return null;
-    const lost = state.connections.filter((connection) => !connection.connected);
-    return (choice && choice.connectionId && lost.find((connection) => connection.id === choice.connectionId)) || lost[0] || null;
-  }
-
-  // The connection the person's work runs on now, or null while Crews does: the one they chose, else -- the owner's rule,
-  // the person's own working connection first -- their most recently made or changed working connection, which is the
-  // first connected row (the server lists them newest first, the order it picks by).
+  // A lost selection must never move the checkmark to another working connection.
   function activeConnection() {
-    if ((state.engineChoice && state.engineChoice.engine === 'sidekick') || sidekickInUse()) return null;
     const choice = state.engineChoice;
-    const working = state.connections.filter((connection) => connection.connected);
-    return (choice && choice.connectionId && working.find((connection) => connection.id === choice.connectionId)) || working[0] || null;
+    if (choice?.engine !== 'connected' || choice.reconnect) return null;
+    return state.connections.find((item) => item.connected && item.id === choice.connectionId) || null;
   }
 
   // The provider's mark, for a provider that has one published (PROVIDER_LOGOS); null for any other. It is decoration:
@@ -885,9 +866,16 @@
     return picture;
   }
 
-  // The way a connection is made again: the method it was made with.
+  // The way a connection is made again: the method it was made with. An account login stays a login, also in the page the
+  // app opens (reconnectAccount), and never turns into a key form unasked; only a login the server offers no more at all
+  // (retired, sanitizeConnections) is made again another way.
   function reconnectMethod(provider, connection) {
     const kind = connection.kind === 'oauth' ? 'account' : connection.kind === 'cloud' ? 'cloud' : 'api_key';
+    if (kind === 'account') {
+      const login = provider.methods.find((method) => method.kind === 'account') || provider.reconnectAccount;
+      if (login) return login;
+      if (provider.accountLogin !== false) return null;
+    }
     return provider.methods.find((method) => method.kind === kind)
       || provider.methods.find((method) => method.kind === 'free')
       || provider.methods[0] || null;

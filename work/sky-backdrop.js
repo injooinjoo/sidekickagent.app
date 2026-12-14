@@ -1,7 +1,6 @@
 // The web /work/ shell's background: the app's '사무실 창밖 하늘' (design system decision 35, #7339), not a web look of its own.
 // Every rule and number is the app's, copied by scripts/site_sky_data.mjs into ./sky/ (do not edit those copies):
-//   colour   data/stageSky.stageSkyFrame: the real sun altitude for the device time zone's approximate place (no location
-//            permission), night / dawn-dusk / morning / midday blended in OKLab, a 240 s breath; dark = the night sky.
+//   colour   data/stageSky.stageSkyFrame: the real sun altitude for the app’s time-zone table, night / dawn-dusk / morning / midday blended in OKLab, a 240 s breath; dark = the night sky.
 //   weather  GET /sky/now (the server route the app calls: Apple WeatherKit behind our key, 0.1° cell), every 30 minutes
 //            while the page shows; data/stageWeather knobs (cloud amount, rain/snow/fog as saturation and contrast,
 //            gentle particles, lightning) blended over STAGE_WEATHER.blendSec. No answer = a clear, sun-only sky.
@@ -12,11 +11,11 @@
 // Reduced motion draws one still frame (no clock, no particles). Without WebGL the three sky colours are a CSS gradient.
 // The only lines here that are not copies: the app's small glue around them (AmbientLight's layer drift, skyFrame's
 // frame assembly, the weather hook's coordinates), rewritten for the browser with the same numbers.
-import { hexToOklab, oklabToHex } from './sky/stage-color.js';
+import { hexToOklab, oklabToHex, oklabToRgb, parseCssColor, contrastRatio, compositeOver } from './sky/stage-color.js';
 import { deviceTimeZone, stageSkyConfig, stageSkyCoords, stageSkyFrame } from './sky/stage-sky.js';
 import { stageWeatherColours, stageWeatherFlash, weatherParticleXform } from './sky/stage-weather.js';
 import { setStageWeatherAnswer, stageWeatherKnobsNow, subscribeStageWeather } from './sky/stage-weather-store.js';
-import { onSkyText } from './sky/on-sky-text.js';
+import { onSkySamples, onSkyText } from './sky/on-sky-text.js';
 import { STAGE_STAR_CATALOG } from './sky/stage-star-catalog.js';
 import { ON_SKY_INKS, STAGE_SKY, STAGE_SKY_FPS, STAGE_WEATHER } from './sky/sky-values.js';
 import { SKY_FIELD_GLSL, SKY_TEXTURE_SIZE } from './sky/sky-shader.js';
@@ -27,7 +26,7 @@ const WEATHER_EVERY_MS = 30 * 60 * 1000;
 const TAU = Math.PI * 2;
 const round1 = (value) => Math.round(value * 10) / 10;
 
-/** The device's approximate place: the app's time-zone table, never a location permission. */
+/** The device's approximate place: the app's time-zone table, fallback when permission is absent. */
 export function skyPlace(nowMs = Date.now()) {
   const zone = deviceTimeZone(nowMs);
   return { zone, coords: stageSkyCoords(zone) };
@@ -38,6 +37,39 @@ export function skyNowPath({ zone, coords }) {
   const query = new URLSearchParams({ lat: String(round1(coords.lat)), lon: String(round1(coords.lon)) });
   if (zone.timeZone) query.set('tz', zone.timeZone);
   return `/sky/now?${query}`;
+}
+
+// Use the site's existing light and dark declarations, including the shared generated tokens.
+export function applyScheme(mode) {
+  document.documentElement.dataset.scheme = mode === 'dark' || mode === 'light' ? mode : 'system';
+  const sheets = new Set(document.styleSheets);
+  for (const sheet of sheets) {
+    if (sheet.href && new URL(sheet.href).origin !== location.origin) continue;
+    let rules;
+    try { rules = sheet.cssRules; } catch { continue; }
+    for (const rule of rules) {
+      if (rule instanceof CSSImportRule && rule.styleSheet) sheets.add(rule.styleSheet);
+      if (!(rule instanceof CSSMediaRule)) continue;
+      const original = rule.crwsMedia || rule.conditionText;
+      if (!['(prefers-color-scheme: dark)', '(prefers-color-scheme: light)'].includes(original)) continue;
+      rule.crwsMedia = original;
+      rule.media.mediaText = mode === 'dark' || mode === 'light' ? (original.includes(mode) ? 'all' : 'not all') : original;
+    }
+  }
+  window.dispatchEvent(new Event('crws-scheme'));
+}
+
+// Like useStageWeather, never initiate a permission prompt. Only the rounded cell leaves the page.
+export async function weatherPlace(navigator, place) {
+  try {
+    if ((await navigator.permissions?.query({ name: 'geolocation' }))?.state !== 'granted') return place;
+    const { coords } = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(
+      resolve, reject, { enableHighAccuracy: false, maximumAge: 6 * 60 * 60 * 1000, timeout: 2000 }));
+    if (Number.isFinite(coords.latitude) && Number.isFinite(coords.longitude)) {
+      return { zone: place.zone, coords: { lat: coords.latitude, lon: coords.longitude } };
+    }
+  } catch { /* Private browsing and unsupported permission queries use the time zone. */ }
+  return place;
 }
 
 /** The sky now, as the app's skyFrame.currentSkyFrame draws it. */
@@ -198,6 +230,19 @@ function drawOverlay(ctx, frame, sec, width, height, art, still) {
 }
 
 /** Colour every [data-on-sky] word by the app's on-sky rule for its own band of the window. */
+// Public pages use fixed text inks. Apply the minimum veil by height, leaving clear bands untouched.
+export function pageScrim(frame, ink, ground) {
+  const stops = [];
+  for (let i = 0; i <= 8; i++) {
+    const samples = onSkySamples(frame, [(i - 1) / 8, (i + 1) / 8], STAGE_SKY).map(oklabToRgb);
+    let level = 0;
+    while (level < 100 && samples.some(sample =>
+      contrastRatio(ink, compositeOver({ rgb: ground, alpha: level / 100 }, sample)) < 4.5)) level += 5;
+    stops.push(`color-mix(in srgb, var(--stage-ground) ${level}%, transparent)`);
+  }
+  return `linear-gradient(${stops.join(', ')})`;
+}
+
 export function paintOnSky(document, window, frame) {
   const height = window.innerHeight || 1;
   for (const node of document.querySelectorAll('[data-on-sky]')) {
@@ -220,7 +265,16 @@ export function mountSky({ document, window, api, now = () => Date.now() }) {
   const media = (query) => window.matchMedia?.(query) || { matches: false, addEventListener() {} };
   const darkQuery = media('(prefers-color-scheme: dark)');
   const stillQuery = media('(prefers-reduced-motion: reduce)');
-  const scheme = () => (darkQuery.matches ? 'dark' : 'light');
+  const syncScheme = () => {
+    let mode;
+    try { mode = window.localStorage.getItem('crws.scheme'); } catch { /* system */ }
+    applyScheme(mode);
+  };
+  syncScheme();
+  const scheme = () => {
+    const mode = document.documentElement.dataset.scheme;
+    return mode === 'system' ? (darkQuery.matches ? 'dark' : 'light') : mode;
+  };
   const field = document.createElement('canvas');
   field.className = 'work-sky';
   field.setAttribute('aria-hidden', 'true');
@@ -257,7 +311,15 @@ export function mountSky({ document, window, api, now = () => Date.now() }) {
       frameAt = t;
       const hex = frame.colours.slice(0, 3).map((lab) => oklabToHex(lab));
       // Under the canvas (and instead of it without WebGL): the same three colours, top to bottom.
-      document.documentElement.style.background = `linear-gradient(${hex[0]}, ${hex[1]} ${Math.round(frame.horizon * 100)}%, ${hex[2]})`;
+      document.documentElement.style.backgroundAttachment = 'fixed';
+      document.documentElement.style.backgroundImage = `linear-gradient(${hex[0]}, ${hex[1]} ${Math.round(frame.horizon * 100)}%, ${hex[2]})`;
+      const theme = document.querySelector('meta[name="theme-color"]');
+      if (theme) theme.content = hex[0];
+      if (document.body.classList.contains('site-sky')) {
+        const style = window.getComputedStyle(document.documentElement);
+        const rgb = name => parseCssColor(style.getPropertyValue(name)).rgb;
+        document.body.style.setProperty('--on-sky-scrim', pageScrim(frame, rgb('--muted'), rgb('--stage-ground')));
+      }
       paintOnSky(document, window, frame);
     }
     const { width, height, perPoint } = size();
@@ -277,23 +339,34 @@ export function mountSky({ document, window, api, now = () => Date.now() }) {
   };
   const start = () => {
     window.cancelAnimationFrame(raf);
-    if (stopped) return;
-    if (stillQuery.matches) draw(true);
-    else raf = window.requestAnimationFrame(loop);
+    if (stopped || document.hidden) return;
+    draw(true);
+    if (!stillQuery.matches) raf = window.requestAnimationFrame(loop);
   };
-  const redraw = () => { frameAt = 0; if (stillQuery.matches) draw(true); };
+  const redraw = () => { frameAt = 0; if (!stopped && stillQuery.matches) draw(true); };
 
+  let lastRead = -Infinity;
   const readWeather = async () => {
+    if (stopped || document.hidden || now() - lastRead < WEATHER_EVERY_MS) return;
+    lastRead = now();
+    const place = await weatherPlace(window.navigator, skyPlace(lastRead));
+    if (stopped) return;
     let answer = null;
-    try { answer = await api(skyNowPath(skyPlace(now()))); } catch { answer = null; }
-    setStageWeatherAnswer(answer, STAGE_WEATHER, now());
+    try { answer = await api(skyNowPath(place)); } catch { /* clear sky */ }
+    // A still frame has no animation loop to finish the weather blend.
+    if (!stopped) setStageWeatherAnswer(answer, STAGE_WEATHER, now() - (stillQuery.matches ? STAGE_WEATHER.blendSec * 1000 : 0));
   };
+  const resume = () => { start(); readWeather(); };
+  const storage = event => { if (event.key === 'crws.scheme' || event.key === null) syncScheme(); };
+  document.addEventListener('visibilitychange', resume);
+  window.addEventListener('crws-scheme', redraw);
+  window.addEventListener('storage', storage);
   const offWeather = subscribeStageWeather(redraw);
   field.addEventListener('sky-texture', redraw);
   window.addEventListener('resize', redraw);
   darkQuery.addEventListener?.('change', redraw);
   stillQuery.addEventListener?.('change', start);
-  const weatherTimer = window.setInterval(() => { if (document.visibilityState !== 'hidden') readWeather(); }, WEATHER_EVERY_MS);
+  const weatherTimer = window.setInterval(readWeather, WEATHER_EVERY_MS);
   readWeather();
   start();
   return {
@@ -303,6 +376,13 @@ export function mountSky({ document, window, api, now = () => Date.now() }) {
       stopped = true;
       window.cancelAnimationFrame(raf);
       window.clearInterval(weatherTimer);
+      document.removeEventListener('visibilitychange', resume);
+      window.removeEventListener('crws-scheme', redraw);
+      window.removeEventListener('storage', storage);
+      window.removeEventListener('resize', redraw);
+      darkQuery.removeEventListener?.('change', redraw);
+      stillQuery.removeEventListener?.('change', start);
+      field.removeEventListener('sky-texture', redraw);
       offWeather();
     },
   };
