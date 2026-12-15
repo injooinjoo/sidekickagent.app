@@ -70,7 +70,7 @@ export function membershipLabels(doc, t) {
     const promo = line.closest('.promo-line');
     let template;
     if (promo) {
-      template = number.hasAttribute('data-trial-days') ? t('무료 체험 {{days}}일') : t('무료 체험 Buddy 한 달의 {{share}}%');
+      template = number.hasAttribute('data-trial-days') ? t('무료 체험 {{days}}일') : t('무료 체험 Buddy 한 달의 {{share}}%').replace('Buddy', 'Birdie');
       const note = line.nextSibling;
       if (note?.nodeType === 3) note.data = t(note.data);
     } else {

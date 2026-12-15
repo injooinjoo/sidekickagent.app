@@ -97,7 +97,9 @@ function translateNotice(line, t) {
     slots[slot] = node;
     return '{{' + slot + '}}';
   }).join('');
-  const translated = t(key);
+  // The shared trial translation still uses the previous plan name.
+  const translated = line.hasAttribute('data-needs-trial')
+    ? t(key.replace('Birdie', 'Buddy')).replace('Buddy', 'Birdie') : t(key);
   if (translated === key) return;
   for (const link of line.querySelectorAll('a')) link.textContent = t(link.textContent);
   const parts = translated.split(/{{(\w+)}}/);

@@ -27,8 +27,9 @@
   const POLL_MIN_MS = 1000;
   const POLL_MAX_MS = 5000;
   const REQUEST_ID = /^pl_[A-Za-z0-9_-]{32}$/;
-  // The app link the QR carries (controller default; the app side, #6059, opens it and shows the approval sheet).
-  const APP_LINK_PREFIX = 'sidekick://web-login/';
+  // The app link the QR carries (controller default; the app side, #6059, opens it and shows the approval sheet). The app's
+  // new scheme crws:// (#9148; builds 554+ register it and still read the old sidekick:// the same way).
+  const APP_LINK_PREFIX = 'crws://web-login/';
   const COPY = {
     denied: '앱에서 로그인을 거절했어요.',
     expired: '시간이 지났어요. 새로 만들거나 인증번호로 로그인해 주세요.',
