@@ -28,7 +28,7 @@
   // site: no header menu, no account slot or its menu (which reaches /ai/), no
   // wordmark link home, and no link to /, /membership/, /ai/, /account/ or /use/
   // anywhere. What stays: the policy text, links among the four policy pages,
-  // mailto links, and references outside sidekickagent.app that the policy
+  // mailto links, and references outside our site that the policy
   // itself cites. App Review reads a policy page opened from the app as part of
   // the app, and a web checkout or web AI-account login two taps away from it
   // is steering (owner decision 2026-09-29/30). The same goes for words: what a
@@ -47,7 +47,7 @@
   // page keeps its header and footer.
   var MODE_KEY = 'sidekick_in_app';
   var POLICY_PATHS = ['/privacy/', '/terms/', '/support/', '/delete-account/'];
-  var SITE_HOSTS = ['sidekickagent.app', 'www.sidekickagent.app'];
+  var SITE_HOSTS = ['crws.ai', 'www.crws.ai', 'sidekickagent.app', 'www.sidekickagent.app'];
   var CHROME = ['.nav', '.account-slot', '.account-menu', '[data-web-sale]'];
 
   function remembered() {

@@ -1,4 +1,4 @@
-// Loaded only for signed-out visitors. The web contract test checks each pair
+// Shared by standalone membership and the profile dialog. The web contract test checks each pair
 // against the English and Japanese app dictionaries.
 import { plans, standaloneWords, translatePlanCards, translateStandalone as translatePage } from '../shell-copy.js';
 import { membershipLabels } from '../work/shell-views.js';
@@ -35,6 +35,8 @@ export const labels = {
   "지금은 구독을 시작할 수 없어요.": ["Subscriptions are unavailable right now.","現在は登録できません。"],
   "구독 상태를 확인하지 못해 결제를 열지 않았어요. 잠시 뒤 이 페이지를 다시 열어 주세요.": ["We couldn’t verify your subscription, so checkout didn’t open. Reopen this page in a moment.","登録状況を確認できなかったため、決済画面を開きませんでした。しばらくしてからこのページを開き直してください。"],
   "이미 App Store에서 구독 중이에요. 한 계정의 구독은 한 곳에서만 유지돼서 웹에서는 결제할 수 없어요. 구독 관리는 App Store에서 해요.": ["You already subscribe through the App Store. Each account can subscribe in only one place. Manage your subscription in the App Store.","すでにApp Storeで登録済みです。1つのアカウントで契約できるのは1か所のみです。App Storeで登録を管理してください。"],
+  "이용권으로 쓰고 있어요. 운영팀이 제공한 이용권이라 청구되는 금액이 없어요. 이용권 플랜은 운영팀이 바꿔요.": ["You’re using a pass provided by our team. You won’t be charged. Our team manages changes to your plan.","運営チームが提供した利用券をご利用中です。料金はかかりません。プランの変更は運営チームが行います。"],
+  "{{plan}} · 현재 플랜": ["{{plan}} · Current plan","{{plan}} · 現在のプラン"],
   "이미 다른 곳에서 구독 중이라 웹에서는 결제할 수 없어요. 구독한 곳에서 관리해 주세요.": ["You already subscribe elsewhere. Manage your subscription where you signed up.","他のサービスで登録済みのため、ウェブでは決済できません。登録先で管理してください。"],
   "현재 구독": ["Current subscription","現在のサブスクリプション"],
   "해지하기": ["Cancel subscription","解約する"],
@@ -119,6 +121,11 @@ export function translateStandalone(doc, path, lang) {
   // The payment controller redraws these after the public catalog and checkout
   // configuration arrive. Only replace the known signed-out labels.
   function update(node) {
+    if (node.id === 'page-title' && Object.hasOwn(plans, node.dataset.grantPlan)) {
+      const title = t('{{plan}} · 현재 플랜').replace('{{plan}}', t(plans[node.dataset.grantPlan]));
+      if (node.textContent !== title) node.textContent = title;
+      return;
+    }
     const name = plans[node.dataset.buy];
     if (name && node.textContent === name + ' 선택') node.textContent = t('{{plan}} 선택').replace('{{plan}}', t(name));
     if (node.id === 'page-title' && node.textContent === '내 업무에 맞는 플랜을 선택하세요') node.textContent = t(node.textContent);

@@ -102,6 +102,7 @@ export function mountViews({ document, window, layout, t = key => key, onChange 
   frame.addEventListener('crws-view-ready', () => { started = true; });
   function resetFrame() {
     started = false;
+    section.removeAttribute('data-ai-fallback');
     standalone.remove();
     frame.style.removeProperty('display');
   }
@@ -177,6 +178,7 @@ export function mountViews({ document, window, layout, t = key => key, onChange 
       standalone.href = url.href;
       standalone.textContent = t(VIEWS[open].title);
       section.append(standalone);
+      if (open === 'ai') section.setAttribute('data-ai-fallback', '');
       return;
     }
     let path = '';

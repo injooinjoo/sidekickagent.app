@@ -26,6 +26,7 @@ export const controls = {
   },
   '/ai/': {
     '.ai-intro a[href="/connections/"]': '서비스 연결',
+    '#providers-heading': '내 AI', '#account-catalog-heading': '내 AI',
     '#signin-line': '앱과 같은 계정으로 로그인해 주세요.',
     '#page-title': 'AI 연결', '#signin-heading': '로그인', '#account-connected-title': '연결됨',
     '#connect-aside-heading': '연결하기', '#connect-open': '연결하기',
@@ -49,6 +50,13 @@ export function translateControls(doc, path, lang, words) {
       node.placeholder = words[key];
       node.setAttribute('aria-label', words[key]);
     } else node.textContent = words[key];
+  }
+  if (path === '/ai/') {
+    const name = doc.getElementById('sidekick-ai-name');
+    if (name) name.textContent = 'crws AI';
+    doc.getElementById('sidekick-ai-select')?.setAttribute('aria-label', 'crws AI');
+    const who = doc.querySelector('#ai-who strong');
+    if (who) who.textContent = doc.defaultView?.SidekickAuth?.account()?.methodLabel || '';
   }
   if (path === '/ai/') translateRows(doc.querySelector('main'), path, standaloneWords[lang]);
   const search = doc.getElementById('service-search');
@@ -109,6 +117,7 @@ export const standaloneWords = {
     "동의하고 켜기": "Agree and enable",
     "괜찮아요": "No thanks",
     "기본": "Default",
+    "내 AI": "Your AI",
     "검색": "Search",
     "연결이 끊겼어요": "Disconnected",
     "구독": "Subscription",
@@ -189,6 +198,7 @@ export const standaloneWords = {
     "동의하고 켜기": "同意して有効にする",
     "괜찮아요": "大丈夫です",
     "기본": "デフォルト",
+    "내 AI": "自分のAI",
     "검색": "検索",
     "연결이 끊겼어요": "接続が切れました",
     "구독": "サブスクリプション",

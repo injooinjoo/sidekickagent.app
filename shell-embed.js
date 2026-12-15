@@ -50,6 +50,8 @@
       window.top.location.assign(url.href);
     });
     if (view === 'membership') {
+      // The profile dialog has no work-view renderer. Translate the full plan cards here.
+      if (window.frameElement.closest('.crws-profile')) localizePage(window.parent.document.documentElement.lang);
       // Before the page's own handlers (capture): the payment step goes to the top window, as above.
       document.addEventListener('click', function (event) {
         var button = event.target && event.target.closest ? event.target.closest('[data-buy], [data-buy-item]') : null;
@@ -74,16 +76,22 @@
   function localizeStandalone() {
     // Use the same preference as /work/. Do not send language or provider data between tabs.
     var language;
-    try { language = window.localStorage.getItem('crws.language'); } catch (_) {}
-    if (!['en', 'ja', 'ko'].includes(language)) {
-      var preferences = navigator.languages || [navigator.language || 'ko'];
-      language = preferences.some(tag => /^ko\b|[-_]KR\b/i.test(tag)) ? 'ko' : preferences[0]?.split('-')[0];
-    }
+    var preferences = navigator.languages?.length ? navigator.languages : [navigator.language || 'ko'];
+    var korean = preferences.some(tag => /^ko\b|[-_]KR\b/i.test(tag));
+    try {
+      language = window.localStorage.getItem('crws.language');
+      if (korean && language === 'en' && window.localStorage.getItem('crws.language.explicit') !== 'en') language = 'ko';
+    } catch (_) {}
+    if (!['en', 'ja', 'ko'].includes(language)) language = korean ? 'ko' : preferences[0].split('-')[0];
+    localizePage(language);
+  }
+
+  function localizePage(language) {
     if (language === 'en' || language === 'ja') {
       document.addEventListener('DOMContentLoaded', function () {
         const module = view === 'membership' ? import('/membership/copy.js') : import('/shell-copy.js');
         module.then(function (copy) {
-          copy.translateStandalone(document, direct.pathname, language);
+          copy.translateStandalone(document, window.location.pathname, language);
         }).catch(function () { /* The original Korean controls remain usable offline. */ });
       }, { once: true });
     }

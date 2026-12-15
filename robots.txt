@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sidekickagent.app/sitemap.xml
+Sitemap: https://crws.ai/sitemap.xml

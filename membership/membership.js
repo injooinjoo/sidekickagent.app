@@ -333,6 +333,7 @@
     pending: '구독 상태를 확인하고 있어요.',
     unconfirmed: '구독 상태를 확인하지 못해 결제를 열지 않았어요. 잠시 뒤 이 페이지를 다시 열어 주세요.',
     apple: '이미 App Store에서 구독 중이에요. 한 계정의 구독은 한 곳에서만 유지돼서 웹에서는 결제할 수 없어요. 구독 관리는 App Store에서 해요.',
+    grant: '이용권으로 쓰고 있어요. 운영팀이 제공한 이용권이라 청구되는 금액이 없어요. 이용권 플랜은 운영팀이 바꿔요.',
     elsewhere: '이미 다른 곳에서 구독 중이라 웹에서는 결제할 수 없어요. 구독한 곳에서 관리해 주세요.'
   };
 
@@ -342,6 +343,11 @@
     const membership = state.membership;
     if (!membership) return 'unconfirmed';
     if (membership.subscription_state === 'APPLE_ACTIVE') return 'apple';
+    // /membership/status omits the purchase source for an internal pass.
+    // Match mobile membershipIsGrant without ever granting checkout permission.
+    if (!state.subscription?.active && membership.can_purchase_on_web === false
+        && Object.hasOwn(PLANS, membership.plan_id) && ['active', 'cancel_at_period_end', 'grace'].includes(membership.status)
+        && membership.purchase_source === null && ['NONE', 'APPLE_EXPIRED', 'WEB_EXPIRED'].includes(membership.subscription_state)) return 'grant';
     if (membership.can_purchase_on_web !== true) return 'elsewhere';
     return null;
   }
@@ -465,6 +471,7 @@
     document.querySelectorAll('[data-signed-in-only]').forEach((node) => { node.hidden = !authenticated; });
     const subscribed = Boolean(state.subscription && state.subscription.active);
     const purchaseBlock = webPurchaseBlock();
+    const grantPlan = purchaseBlock === 'grant' ? state.membership.plan_id : '';
 
     planCards.forEach((card) => {
       const id = card.dataset.plan;
@@ -484,7 +491,7 @@
       const button = host ? {} : card.querySelector('[data-buy]');
       const open = publicCheckoutReady() && plan.sold && !priceMismatch(id);
       const ready = publicCheckoutReady() && plan.sold && amount !== null && !subscribed && !state.busy;
-      const current = subscribed && state.subscription.plan_id === id;
+      const current = grantPlan ? grantPlan === id : subscribed && state.subscription.plan_id === id;
       // 구독 중이면 다른 플랜 카드의 버튼은 "바꾸기" 다. 견적을 받은 카드만
       // 결제 문구가 되고, 해지를 예약한 구독은 바꿀 수 없다 — 다음 달에 끝나는
       // 구독 위에 새 금액을 올리는 것은 사람이 원한 적 없는 일이다.
@@ -496,7 +503,8 @@
       // 까닭(판매 닫힘·테스트 모드·다른 곳의 구독)은 위쪽 안내 한 줄(#checkout-status)만 말한다 —
       // 그래서 버튼은 그때 비활성일 뿐 글자는 그대로다(소유자 2026-11-10).
       // 로그아웃 상태에서는 누르면 로그인 화면이 열리고, 끝나면 이 구매가 이어진다.
-      button.hidden = current;
+      if (grantPlan) button.hidden = true;
+      else button.hidden = current;
       if (!authenticated) {
         button.disabled = !open || state.busy;
         button.textContent = `${plan.name} 선택`;
@@ -512,9 +520,9 @@
         id, label: button.textContent, disabled: button.disabled, hidden: button.hidden, select: () => choosePlan(card),
       });
       card.classList.toggle('is-current', current);
-      card.classList.toggle('is-selected', !current && state.requestedPlan === id);
+      card.classList.toggle('is-selected', !grantPlan && !current && state.requestedPlan === id);
     });
-    renderCatalogCopy(subscribed);
+    renderCatalogCopy(subscribed || Boolean(grantPlan));
     renderItems();
     renderUsageRatios();
     loadTrialEntry();
@@ -525,11 +533,13 @@
     if (authenticated) setLine($('auth-status'), '');
     renderSubscription();
     const heading = $('page-title');
-    const label = subscribed ? '구독 관리' : '내 업무에 맞는 플랜을 선택하세요';
-    if (!window.crwsRender?.(heading, 'planHeading', { subscribed, label })) heading.textContent = label;
+    if (grantPlan) heading.dataset.grantPlan = grantPlan;
+    else delete heading.dataset.grantPlan;
+    const label = grantPlan ? PLANS[grantPlan].name + ' · 현재 플랜' : subscribed ? '구독 관리' : '내 업무에 맞는 플랜을 선택하세요';
+    if (!window.crwsRender?.(heading, 'planHeading', { subscribed, label, grantPlan })) heading.textContent = label;
 
     if (!$('checkout-status').dataset.pinned) {
-      const status = testModeHere()
+      const status = grantPlan ? WEB_PURCHASE_BLOCK_COPY.grant : testModeHere()
         ? '지금은 테스트 모드라 이 주소에서는 결제할 수 없어요. 준비가 끝나면 바로 열려요.'
         : !publicCheckoutReady()
         ? '지금은 구독을 시작할 수 없어요.'

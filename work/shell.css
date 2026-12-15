@@ -98,7 +98,10 @@ body[data-shell] { --header-h: 0px; }
   box-sizing: border-box; height: 100vh; overflow-y: auto;
   display: flex; flex-direction: column; gap: 16px; padding: 20px 16px 34px; border-radius: 0; background: transparent;
 }
-.work-sidebar-brand { display: flex; align-items: center; min-height: 28px; padding: 0 4px; flex: none; }
+.work-sidebar-brand {
+  display: flex; align-items: center; align-self: flex-start; min-height: 44px; padding: 0 4px; flex: none;
+  background: transparent; border: 0; cursor: pointer;
+}
 .work-sidebar-brand img { display: block; width: auto; height: 22px; }
 /* Clipped, not removed: the pickers still answer a keyboard's or a script's choice the way they always did. */
 .work-shell[data-shell] > .work-picker > :not(.work-sidebar):not(.work-sidebar-search):not(.work-sidebar-brand):not(.work-sidebar-label) {

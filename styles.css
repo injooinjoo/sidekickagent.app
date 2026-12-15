@@ -1725,3 +1725,27 @@ body > .sidekick-consent {
   .product-story .moments { padding-inline: 20px; }
   .moment-actions { flex-direction: column; }
 }
+
+/* Shared feedback for public pages, sign-in, embedded settings and the work shell.
+   Individual scale/translate leave existing positioning transforms intact. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, a[href], summary, [role="button"], input, textarea, select) {
+    transition: scale var(--dur-fast) var(--ease-out), translate var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast);
+  }
+  :is(button, a[href], summary, [role="button"]):not(:disabled, [aria-disabled="true"], .work-scrim):active {
+    scale: .97;
+    transition-duration: 70ms;
+  }
+  :is(.signin-sheet, .account-menu, .auth-toast, .otp-block, details[open] > :not(summary)):not([hidden]) {
+    animation: crws-show var(--dur-fast) var(--ease-out);
+  }
+  .signin-sheet > :first-child { animation: crws-enter var(--dur-base) var(--ease-out); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :where(button, a[href], summary, [role="button"]):not(:disabled, [aria-disabled="true"], .work-scrim):hover {
+    translate: 0 -1px;
+  }
+}
+@keyframes crws-show { from { opacity: 0; } }
+@keyframes crws-enter { from { opacity: 0; translate: 0 6px; } }

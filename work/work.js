@@ -223,14 +223,14 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
       if (!view.text && !view.unsupported && !files?.length && !cards.drawn) continue;
       const row = document.createElement('li');
       row.className = 'work-message';
-      // Only the known roles control layout. Message text never becomes HTML or a URL.
+      // Only the known roles control layout. Never insert message HTML. The web renderer checks each link.
       if (message.s === 'user') row.dataset.role = 'user';
       if (['result', 'system', 'progress'].includes(message.s)) row.dataset.kind = message.s;
       const author = document.createElement('strong');
       author.textContent = view.author;
       row.append(author);
       if (view.text) {
-        const content = ui ? ui.message(view.text) : document.createElement('p');
+        const content = ui ? ui.message(view.text, message.s) : document.createElement('p');
         if (!ui) content.textContent = view.text;
         row.append(content);
       }
