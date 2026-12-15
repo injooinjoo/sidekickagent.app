@@ -169,7 +169,7 @@
   // The way back to the app (owner, 2026-10-04). The one address the page leaves for the app by: the app's own scheme and
   // one fixed path, and after a connection the catalog's id of the provider that was connected. Nothing else is ever put
   // in it -- no code, token, workspace or account.
-  const APP_RETURN_URL = 'sidekick://ai/return';
+  const APP_RETURN_URL = 'crws://ai/return'; // the app's new scheme (#9148); builds 554+ register it
   const RETURN_HINT = '앱이 열리지 않으면 크루즈 앱을 직접 열어 주세요.';
   // The Korean subject particle follows how a name is said. These are the names the page knows that end in a consonant
   // sound (Grok, Qwen, Copilot, Portal, Bedrock, Mistral); every other name takes 가.

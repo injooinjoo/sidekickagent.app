@@ -211,7 +211,8 @@
       if (!row || !Object.prototype.hasOwnProperty.call(PLANS, row.id)) return;
       const price = positiveWon(row.price && row.price.web_krw);
       const usageMultiple = positiveMultiple(row.usage_multiple);
-      const label = typeof row.label === 'string' && /^[A-Za-z][A-Za-z ]{0,23}$/.test(row.label) ? row.label : null;
+      const catalogLabel = typeof row.label === 'string' && /^[A-Za-z][A-Za-z ]{0,23}$/.test(row.label) ? row.label : null;
+      const label = v5 && row.id === 'birdie' && catalogLabel === 'Buddy' ? PLANS.birdie.label : catalogLabel;
       const storageMb = Number.isInteger(row.storage_mb) && row.storage_mb > 0 ? row.storage_mb : null;
       const runLimit = Number.isInteger(row.concurrent_run_limit) && row.concurrent_run_limit > 0 ? row.concurrent_run_limit : null;
       if (price) plans[row.id] = { price, usageMultiple, label, storageMb, runLimit };
