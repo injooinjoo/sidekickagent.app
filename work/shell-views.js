@@ -39,13 +39,9 @@ export function frameAddress(name, query = '') {
   return VIEWS[name].path + (query ? `?${query}` : '');
 }
 
-// This page's own address with the view named (or none), keeping only the shell's project.
-export function shellAddress(search, name) {
-  const params = new URLSearchParams(search);
-  const kept = new URLSearchParams();
-  if (name) kept.set('view', name);
-  if (params.get('project')) kept.set('project', params.get('project'));
-  return `/work/${kept.toString() ? `?${kept}` : ''}`;
+// Only the view name belongs in a shareable address.
+export function shellAddress(_search, name) {
+  return name ? '/work/?' + new URLSearchParams({ view: name }) : '/work/';
 }
 
 // Only the membership page's own labels. The live trial and pack numbers are
@@ -112,7 +108,7 @@ export function mountViews({ document, window, layout, t = key => key, onChange 
   section.append(frame);
   layout.append(section);
 
-  // What the page was opened with: work.js may already have rewritten the address (?project=) before this module ran.
+  // What the page was opened with: work.js may already have cleaned the address before this module ran.
   const opened = window.performance?.getEntriesByType?.('navigation')?.[0]?.name || window.location.href;
   let asked = viewFromSearch(window.location.search);
   if (!asked.name) {
@@ -142,7 +138,7 @@ export function mountViews({ document, window, layout, t = key => key, onChange 
     show(name, query);
   }
 
-  // work.js writes the chosen project into the address (?project=); the open view stays named beside it.
+  // Project selection clears the query. Restore only the open view.
   function keepAddress() {
     if (!open || new URLSearchParams(window.location.search).get('view') === open) return;
     window.history.replaceState(window.history.state, '', shellAddress(window.location.search, open));

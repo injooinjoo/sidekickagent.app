@@ -17,6 +17,16 @@
     other: '지금은 시작하지 못했어요. 잠시 후 다시 눌러 주세요.'
   });
 
+  // A project is a selection, never a credential. Consume the handoff once in this tab.
+  var HANDOFF = 'crws.pendingProject';
+  function takeProject() {
+    try {
+      var id = window.sessionStorage.getItem(HANDOFF);
+      window.sessionStorage.removeItem(HANDOFF);
+      return id;
+    } catch (_) { return null; }
+  }
+
   function startFailureCopy(error) {
     var status = error && error.status;
     if (error && error.network) return START_FAILED.network;
@@ -40,7 +50,8 @@
         .then(function (answer) {
           var id = answer && typeof answer.workspace_id === 'string' ? answer.workspace_id : '';
           if (!id) throw { status: 500 };
-          options.go('/work/?' + new URLSearchParams({ project: id }).toString());
+          try { window.sessionStorage.setItem(HANDOFF, id); } catch (_) { /* use the account's recent project */ }
+          options.go('/work/');
         })
         .catch(function (error) {
           pending = null;
@@ -51,6 +62,6 @@
   }
 
   window.SidekickProjectStart = Object.freeze({
-    WEB_STARTS: WEB_STARTS, WEB_START_LABELS: WEB_START_LABELS, START_PENDING: START_PENDING, projectStarter: projectStarter, startFailureCopy: startFailureCopy
+    takeProject: takeProject, WEB_STARTS: WEB_STARTS, WEB_START_LABELS: WEB_START_LABELS, START_PENDING: START_PENDING, projectStarter: projectStarter, startFailureCopy: startFailureCopy
   });
 })();

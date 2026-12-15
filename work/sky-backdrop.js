@@ -1,6 +1,6 @@
 // The web /work/ shell's background: the app's '사무실 창밖 하늘' (design system decision 35, #7339), not a web look of its own.
 // Every rule and number is the app's, copied by scripts/site_sky_data.mjs into ./sky/ (do not edit those copies):
-//   colour   data/stageSky.stageSkyFrame: the real sun altitude for the app’s time-zone table, night / dawn-dusk / morning / midday blended in OKLab, a 240 s breath; dark = the night sky.
+//   colour   data/stageSky.stageSkyFrame: the real sun altitude for the app’s time-zone table, night / dawn-dusk / morning / midday blended in OKLab, a 240 s breath.
 //   weather  GET /sky/now (the server route the app calls: Apple WeatherKit behind our key, 0.1° cell), every 30 minutes
 //            while the page shows; data/stageWeather knobs (cloud amount, rain/snow/fog as saturation and contrast,
 //            gentle particles, lightning) blended over STAGE_WEATHER.blendSec. No answer = a clear, sun-only sky.
@@ -60,9 +60,11 @@ export function applyScheme(mode) {
 }
 
 // Like useStageWeather, never initiate a permission prompt. Only the rounded cell leaves the page.
-export async function weatherPlace(navigator, place) {
+export async function weatherPlace(navigator, place, onPermission) {
   try {
-    if ((await navigator.permissions?.query({ name: 'geolocation' }))?.state !== 'granted') return place;
+    const permission = await navigator.permissions?.query({ name: 'geolocation' });
+    onPermission?.(permission);
+    if (permission?.state !== 'granted') return place;
     const { coords } = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(
       resolve, reject, { enableHighAccuracy: false, maximumAge: 6 * 60 * 60 * 1000, timeout: 2000 }));
     if (Number.isFinite(coords.latitude) && Number.isFinite(coords.longitude)) {
@@ -72,12 +74,11 @@ export async function weatherPlace(navigator, place) {
   return place;
 }
 
-/** The sky now, as the app's skyFrame.currentSkyFrame draws it. */
-export function skyFrameAt(nowMs, scheme) {
+/** Use the shared solar cycle even when the controls use a dark theme. */
+export function skyFrameAt(nowMs) {
   return stageSkyFrame({
     ms: nowMs,
     coords: skyPlace(nowMs).coords,
-    scheme,
     config: SKY_CONFIG,
     breathSec: nowMs / 1000,
     positionStepMs: STAGE_SKY.positionMs,
@@ -271,10 +272,6 @@ export function mountSky({ document, window, api, now = () => Date.now() }) {
     applyScheme(mode);
   };
   syncScheme();
-  const scheme = () => {
-    const mode = document.documentElement.dataset.scheme;
-    return mode === 'system' ? (darkQuery.matches ? 'dark' : 'light') : mode;
-  };
   const field = document.createElement('canvas');
   field.className = 'work-sky';
   field.setAttribute('aria-hidden', 'true');
@@ -286,7 +283,7 @@ export function mountSky({ document, window, api, now = () => Date.now() }) {
   const art = sprites(document);
   const overlayCtx = overlay.getContext('2d');
   const started = now();
-  let frame = skyFrameAt(started, scheme());
+  let frame = skyFrameAt(started);
   let frameAt = 0;
   let drawnAt = 0;
   let raf = 0;
@@ -307,7 +304,7 @@ export function mountSky({ document, window, api, now = () => Date.now() }) {
   const draw = (still) => {
     const t = now();
     if (t - frameAt >= STAGE_SKY.colourMs || still) {
-      frame = skyFrameAt(t, scheme());
+      frame = skyFrameAt(t);
       frameAt = t;
       const hex = frame.colours.slice(0, 3).map((lab) => oklabToHex(lab));
       // Under the canvas (and instead of it without WebGL): the same three colours, top to bottom.
@@ -346,17 +343,52 @@ export function mountSky({ document, window, api, now = () => Date.now() }) {
   const redraw = () => { frameAt = 0; if (!stopped && stillQuery.matches) draw(true); };
 
   let lastRead = -Infinity;
+  let weatherTimer;
+  let weatherRead = 0;
+  let permission;
+  let granted;
+  const changePlace = () => {
+    const next = permission?.state === 'granted';
+    if (next === granted) return;
+    granted = next;
+    // A hidden tab waits for resume, but must discard its old location and pending answer now.
+    weatherRead++;
+    lastRead = -Infinity;
+    readWeather();
+  };
   const readWeather = async () => {
     if (stopped || document.hidden || now() - lastRead < WEATHER_EVERY_MS) return;
     lastRead = now();
-    const place = await weatherPlace(window.navigator, skyPlace(lastRead));
-    if (stopped) return;
+    window.clearTimeout(weatherTimer);
+    weatherTimer = window.setTimeout(() => { lastRead = -Infinity; readWeather(); }, WEATHER_EVERY_MS);
+    const read = ++weatherRead;
+    const place = await weatherPlace(window.navigator, skyPlace(lastRead), status => {
+      if (stopped || read !== weatherRead) return;
+      permission?.removeEventListener?.('change', changePlace);
+      permission = status;
+      granted = status?.state === 'granted';
+      permission?.addEventListener?.('change', changePlace);
+    });
+    if (stopped || read !== weatherRead) return;
     let answer = null;
     try { answer = await api(skyNowPath(place)); } catch { /* clear sky */ }
     // A still frame has no animation loop to finish the weather blend.
-    if (!stopped) setStageWeatherAnswer(answer, STAGE_WEATHER, now() - (stillQuery.matches ? STAGE_WEATHER.blendSec * 1000 : 0));
+    if (!stopped && read === weatherRead) setStageWeatherAnswer(answer, STAGE_WEATHER, now() - (stillQuery.matches ? STAGE_WEATHER.blendSec * 1000 : 0));
   };
-  const resume = () => { start(); readWeather(); };
+  // Some browsers report the new permission on focus without firing a change event.
+  const checkPermission = async () => {
+    if (stopped || document.hidden || !permission) return;
+    const read = weatherRead;
+    try {
+      const current = await window.navigator.permissions.query({ name: 'geolocation' });
+      if (stopped || read !== weatherRead || (current.state === 'granted') === granted) return;
+      permission.removeEventListener?.('change', changePlace);
+      permission = current;
+      changePlace();
+    } catch { /* Keep the normal refresh interval. */ }
+  };
+  const resume = () => { start(); readWeather(); checkPermission(); };
+  window.addEventListener('focus', checkPermission);
   const storage = event => { if (event.key === 'crws.scheme' || event.key === null) syncScheme(); };
   document.addEventListener('visibilitychange', resume);
   window.addEventListener('crws-scheme', redraw);
@@ -366,7 +398,6 @@ export function mountSky({ document, window, api, now = () => Date.now() }) {
   window.addEventListener('resize', redraw);
   darkQuery.addEventListener?.('change', redraw);
   stillQuery.addEventListener?.('change', start);
-  const weatherTimer = window.setInterval(readWeather, WEATHER_EVERY_MS);
   readWeather();
   start();
   return {
@@ -375,7 +406,9 @@ export function mountSky({ document, window, api, now = () => Date.now() }) {
     stop() {
       stopped = true;
       window.cancelAnimationFrame(raf);
-      window.clearInterval(weatherTimer);
+      window.clearTimeout(weatherTimer);
+      window.removeEventListener('focus', checkPermission);
+      permission?.removeEventListener?.('change', changePlace);
       document.removeEventListener('visibilitychange', resume);
       window.removeEventListener('crws-scheme', redraw);
       window.removeEventListener('storage', storage);

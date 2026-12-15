@@ -27,7 +27,7 @@ export function mountTeam({ document, host, ui, request, current, failed = () =>
     node.append(...children.filter(Boolean));
     return node;
   };
-  const state = { scope: null, employees: [], openedId: '', persona: null, identity: null, voices: [], saving: false };
+  const state = { scope: null, pending: null, employees: [], openedId: '', persona: null, identity: null, voices: [], saving: false };
   const status = el('p', { className: 'team-status' });
   status.setAttribute('role', 'status');
   const list = el('ul', { className: 'team-list' });
@@ -56,17 +56,18 @@ export function mountTeam({ document, host, ui, request, current, failed = () =>
 
   function drawDetail() {
     const employee = opened();
+    const loading = Boolean(state.pending);
     detail.hidden = !employee;
     if (ui) return ui.employee(detail, employee, {
-      revision: state.persona?.soulSha, saving: state.saving, identity: state.identity && stateLine(state.identity.state),
+      revision: state.persona?.soulSha, loading, saving: state.saving, identity: state.identity && stateLine(state.identity.state),
       voice: employee && voiceField(employee), unsupported: [TEAM_UNSUPPORTED, AVATAR_REASON],
       save: edits => saveEmployee(employee, edits),
     });
     if (!employee) return detail.replaceChildren();
-    const name = el('input', { id: 'team-name', value: employee.name, maxLength: 80, required: true, autocomplete: 'off' });
-    const role = el('input', { id: 'team-role', value: employee.role, maxLength: 200, autocomplete: 'off' });
+    const name = el('input', { id: 'team-name', disabled: loading || state.saving, value: employee.name, maxLength: 80, required: true, autocomplete: 'off' });
+    const role = el('input', { id: 'team-role', disabled: loading || state.saving, value: employee.role, maxLength: 200, autocomplete: 'off' });
     const save = el('button', { type: 'submit', className: 'work-button', textContent: state.saving ? '저장하는 중' : '저장' });
-    const sync = () => { save.disabled = state.saving || !name.value.trim(); };
+    const sync = () => { save.disabled = loading || state.saving || !name.value.trim(); };
     name.addEventListener('input', sync);
     sync();
     const form = el('form', { className: 'team-edit' },
@@ -90,7 +91,7 @@ export function mountTeam({ document, host, ui, request, current, failed = () =>
   function voiceField(employee) {
     const line = employee.voice ? `${t('목소리')}: ${voiceLine(employee.voice)}` : t(voiceLine(null));
     if (!state.voices.length) return el('p', { className: 'team-voice', textContent: line });
-    const pick = el('select', { id: 'team-voice', disabled: state.saving });
+    const pick = el('select', { id: 'team-voice', disabled: Boolean(state.pending) || state.saving });
     if (!employee.voice) pick.append(el('option', { value: '', textContent: t(voiceLine(null)), selected: true, disabled: true }));
     pick.append(...state.voices.map((voice) => el('option', { value: voice.id, textContent: voiceLine(voice),
       selected: voice.id === employee.voice?.id })));
@@ -106,13 +107,14 @@ export function mountTeam({ document, host, ui, request, current, failed = () =>
   const quietly = (promise) => promise.catch(() => null);
 
   // The criteria, the identity and (once) the voices are read side by side and drawn together.
-  async function readOpened(captured, id) {
+  async function readOpened(captured, id, pending) {
     const [persona, identity, voices] = await Promise.all([
       readPersona(captured, id),
       quietly(request(captured, identityPath(id, captured))).then((body) => identityFromResponse(body, id)),
       state.voices.length ? state.voices : quietly(request(captured, VOICES_PATH)).then(voicesFromResponse),
     ]);
-    if (!live(captured) || state.openedId !== id) return;
+    if (!live(captured) || state.pending !== pending) return;
+    state.pending = null;
     state.voices = voices;
     takeIdentity(identity);
     if (persona !== undefined) takePersona(persona);
@@ -136,9 +138,12 @@ export function mountTeam({ document, host, ui, request, current, failed = () =>
   }
 
   async function reloadPersona(captured, id) {
+    const pending = {};
+    state.pending = pending;
     const persona = await readPersona(captured, id);
-    if (!live(captured) || state.openedId !== id || persona === undefined) return;
-    takePersona(persona);
+    if (!live(captured) || state.pending !== pending) return;
+    state.pending = null;
+    if (persona !== undefined) takePersona(persona);
     drawList();
     drawDetail();
   }
@@ -152,22 +157,27 @@ export function mountTeam({ document, host, ui, request, current, failed = () =>
 
   function openEmployee(id) {
     if (state.saving) return;
-    Object.assign(state, { openedId: id, persona: null, identity: null });
+    // A → B → A can leave two reads for A in flight. Only the last one owns the editor.
+    Object.assign(state, { pending: {}, openedId: id, persona: null, identity: null });
     status.textContent = '';
     drawList();
     drawDetail();
-    readOpened(state.scope, id);
+    readOpened(state.scope, id, state.pending);
   }
 
   async function saveVoice(employee, voiceId) {
     const captured = state.scope;
-    if (state.saving || !captured || !live(captured) || !voiceId || voiceId === employee.voice?.id) return;
+    if (state.pending || state.saving || !captured || !live(captured) || employee !== opened() || !voiceId || voiceId === employee.voice?.id) return;
     const save = voiceSave(employee.id, voiceId, captured);
     state.saving = true;
     status.textContent = t('저장하고 있어요.');
     try {
       const identity = identityFromResponse(await request(captured, save.path, { method: save.method, body: JSON.stringify(save.body) }), employee.id);
       if (!live(captured)) return;
+      if (identity?.voice?.id !== voiceId) {
+        status.textContent = t(SAVE_FAILED);
+        return;
+      }
       takeIdentity(identity);
       status.textContent = t(VOICE_SAVED);
     } catch (error) {
@@ -188,7 +198,7 @@ export function mountTeam({ document, host, ui, request, current, failed = () =>
 
   async function saveEmployee(employee, edits) {
     const captured = state.scope;
-    if (state.saving || !captured || !live(captured)) return;
+    if (state.pending || state.saving || !captured || !live(captured) || employee !== opened()) return;
     let save;
     try {
       save = employeeSave(employee, state.persona, edits, captured);
@@ -202,7 +212,13 @@ export function mountTeam({ document, host, ui, request, current, failed = () =>
     try {
       const answer = await request(captured, save.path, { method: save.method, body: JSON.stringify(save.body) });
       if (!live(captured)) return;
-      replace(savedEmployee(employee, answer));
+      const updated = savedEmployee(employee, answer);
+      if (updated === employee || (answer.workspace_id != null && answer.workspace_id !== captured.projectId) ||
+          typeof answer.name !== 'string' || !answer.name.trim() || (state.persona?.soulSha && !savedSoulSha(answer))) {
+        status.textContent = t(SAVE_FAILED);
+        return;
+      }
+      replace(updated);
       if (state.persona) state.persona = { ...state.persona, name: opened().name, role: opened().role, soulSha: savedSoulSha(answer) };
       status.textContent = t('저장했어요.');
     } catch (error) {
@@ -225,7 +241,7 @@ export function mountTeam({ document, host, ui, request, current, failed = () =>
   }
 
   async function show(captured) {
-    Object.assign(state, { scope: captured || null, employees: [], openedId: '', persona: null, identity: null, saving: false });
+    Object.assign(state, { scope: captured || null, pending: null, employees: [], openedId: '', persona: null, identity: null, saving: false });
     drawList();
     drawDetail();
     status.textContent = captured ? t('직원을 불러오고 있어요.') : '';

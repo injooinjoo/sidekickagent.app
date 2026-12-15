@@ -507,7 +507,7 @@
     }
     label('#login-methods-close', words['닫기']);
     doc.querySelector('#login-methods .options')?.setAttribute('aria-label', words['다른 방법으로 로그인']);
-    for (const name of ['Kakao', 'Naver', 'Google', 'Apple']) {
+    for (const name of Object.values(LOGIN_PROVIDER_NAMES)) {
       label('[data-login-option="' + name.toLowerCase() + '"]:not([aria-disabled="true"]) .door-label', provider(name));
     }
     label('#handoff-email', provider(words['이메일']));
@@ -571,6 +571,13 @@
   }
 
   let loginCopy;
+  // The one language the login page speaks: decided once (loadLoginCopy), and every line the page localizes --
+  // heading, status, buttons, consent, document title -- follows it. 'ko' is the page as written.
+  let loginLang = 'ko';
+  // How each provider is named outside Korean (the door labels and the heading of a sign-in under way).
+  const LOGIN_PROVIDER_NAMES = { kakao: 'Kakao', naver: 'Naver', google: 'Google', apple: 'Apple' };
+  // Set by the app's hand-off before its doors are bound: that sheet speaks the phone's language.
+  let loginForApp = false;
 
   const loginFlow = { generation: 0, resendAt: 0, timer: null };
   const door = { method: 'email', challengeId: null, sending: false, verifying: false, call: null, signedIn: null };
@@ -642,6 +649,7 @@
   // attempt. This is the same /token?grant_type=pkce body auth-js 2.108.2 uses;
   // no shared SDK storage or SIGNED_IN subscription can adopt a candidate.
   async function initAppHandoff(input) {
+    loginForApp = true;
     const ACTIVE = 'sidekick_web_app_handoff_active';
     const PREFIX = 'sidekick_web_app_handoff:';
     const FINISHED = 'sidekick_web_app_handoff_finished:';
@@ -839,6 +847,7 @@
           authorize.searchParams.set('prompt', 'select_account');
           authorize.searchParams.set('hl', 'ko');
         }
+        loginMethodTitle(provider);
         say(SUPABASE_PROVIDERS[provider] + '로 이동하고 있어요.');
         window.location.assign(authorize.toString());
       } catch (error) { fail(error); }
@@ -862,6 +871,7 @@
         pending.oauth = { state: '', verifier, expires_at: Math.min(nowSeconds() + 300, pending.expires_at) };
         pending.phase = 'provider';
         persist();
+        loginMethodTitle(provider);
         say(KOREAN_PROVIDERS[provider] + ' 로그인으로 이동하고 있어요.');
         const started = await request(API_ORIGIN + '/auth/oauth/' + provider + '/web/start', '',
           { return_to: 'app_handoff', attempt: pending.id, code_challenge: challenge });
@@ -876,7 +886,7 @@
           // Not this attempt's end: the door says it is not ready, and the person picks another.
           pending.oauth = null;
           pending.phase = 'choosing';
-          try { persist(); markUnavailable(button); choices.hidden = false; say(KOREAN_UNAVAILABLE_COPY); }
+          try { persist(); markUnavailable(button); choices.hidden = false; loginMethodTitle(null); say(KOREAN_UNAVAILABLE_COPY); }
           catch (failure) { fail(failure); }
         } else fail(error);
       } finally { busy = false; }
@@ -912,6 +922,7 @@
       await checkBrowser();
       pending.phase = 'exchanging';
       persist(); // A lost response or reload must start a fresh attempt.
+      loginMethodTitle(pending.provider);
       say('선택한 계정을 확인하고 있어요.');
       if (Object.hasOwn(KOREAN_PROVIDERS, pending.provider)) {
         // The backend's own code, bound to this attempt and to the verifier only this tab holds.
@@ -1937,13 +1948,20 @@
       ? formatPhone('010' + value.replace(/\D/g, '')) : value;
   }
 
-  function loadLoginCopy() {
-    let lang = readLocal('crws.language');
+  // The website's own language choice (crws.language) belongs to the website. The sheet the app opens follows the
+  // device, as the app does, so a Korean phone gets a Korean sheet even if this browser once chose English on the site.
+  function loginLanguage() {
+    let lang = loginForApp ? '' : readLocal('crws.language');
     if (!['ko', 'en', 'ja'].includes(lang)) {
       const preferences = window.navigator?.languages || [window.navigator?.language || 'ko'];
       lang = preferences.some(tag => /^ko\b|[-_]KR\b/i.test(tag)) ? 'ko' : preferences[0]?.split('-')[0];
     }
-    if (lang !== 'en' && lang !== 'ja') return;
+    return lang === 'en' || lang === 'ja' ? lang : 'ko';
+  }
+
+  function loadLoginCopy() {
+    const lang = loginLang = loginLanguage();
+    if (lang === 'ko') return;
     if (LOGIN_RECEIVER) {
       document.documentElement.lang = lang;
       document.title = loginWords[lang]['시작하기'] + ' · crws';
@@ -1998,6 +2016,26 @@
     byId('login-edit').textContent = phone ? '번호 수정' : '이메일 수정';
     loginCopy?.step();
     paintCodeCells(); updateLoginControls();
+  }
+
+  // While a provider sign-in is under way the heading names the way in the person chose (Apple로 로그인), in the
+  // page's one language; null puts the start heading back when the doors are offered again.
+  function loginMethodTitle(provider) {
+    const title = byId('handoff-title');
+    if (!title || !phoneFirstPage()) return;
+    if (!provider) {
+      if (!title.dataset.loginMethod) return;
+      delete title.dataset.loginMethod;
+      title.textContent = '휴대폰 번호로\n간편하게 시작해요';
+      loginCopy?.step();
+      return;
+    }
+    const name = loginLang === 'ko' ? SUPABASE_PROVIDERS[provider] || KOREAN_PROVIDERS[provider] : LOGIN_PROVIDER_NAMES[provider];
+    if (!name) return;
+    const phrase = loginLang === 'ko' ? '{{provider}}로 로그인' : loginWords[loginLang]['{{provider}}로 로그인'];
+    title.textContent = phrase.replace('{{provider}}', () => name);
+    title.lang = loginLang;
+    title.dataset.loginMethod = provider;
   }
 
   function abandonLoginCode(step) {
@@ -2193,6 +2231,7 @@
     if (!LOGIN_RECEIVER) return;
     const node = document.getElementById('handoff-status');
     if (node) { node.textContent = message; node.setAttribute('role', failed ? 'alert' : 'status'); }
+    if (failed) loginMethodTitle(null);
     const back = document.getElementById('handoff-return');
     if (back) { back.hidden = true; back.removeAttribute('href'); }
     const choices = document.getElementById('handoff-choices');
@@ -2312,6 +2351,7 @@
       }
       webAttempt.phase = 'exchanging';
       persistWebAttempt();
+      loginMethodTitle(webAttempt.provider_intent);
       webSay('선택한 계정을 확인하고 있어요.');
       // Kakao and Naver: the backend's one-time code, opened only with this tab's attempt and verifier
       // (korean_oauth.assert_web_login_binding). Google and Apple: Supabase's code, traded for a Crews session.
@@ -2416,11 +2456,12 @@
         // Google's own screens in Korean: Google documents `hl`, and Supabase passes it on.
         url.searchParams.set('hl', 'ko');
       }
+      loginMethodTitle(provider);
       showSocialStatus(SUPABASE_PROVIDERS[provider] + '로 이동하고 있어요.', false);
       window.location.assign(url.toString());
       leaving = true;
     } catch (_) {
-      if (generation === webGeneration) { invalidateWebLogin(); showSocialStatus(SOCIAL_FAILED_COPY, true); }
+      if (generation === webGeneration) { invalidateWebLogin(); loginMethodTitle(null); showSocialStatus(SOCIAL_FAILED_COPY, true); }
     } finally { if (leaving) holdWebStart(); else webStarting = false; }
   }
 
@@ -2465,6 +2506,7 @@
         return_path: validWebReturnPath(here) ? here : DEFAULT_RETURN_PATH };
       persistWebAttempt(true);
       await checkWebSource();
+      loginMethodTitle(provider);
       showSocialStatus(KOREAN_PROVIDERS[provider] + ' 로그인으로 이동하고 있어요.', false);
       const started = await webRequest('/auth/oauth/' + provider + '/web/start', '',
         { return_to: 'web', attempt: webAttempt.id, code_challenge: challenge });
@@ -2478,6 +2520,7 @@
     } catch (error) {
       if (generation === webGeneration) {
         invalidateWebLogin();
+        loginMethodTitle(null);
         if (error && error.status === 503) { markUnavailable(button); showSocialStatus(KOREAN_UNAVAILABLE_COPY, true); }
         else showSocialStatus(SOCIAL_FAILED_COPY, true);
       }

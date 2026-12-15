@@ -22,6 +22,13 @@ const START_TIMEOUT = 60_000;
 export const THREAD_EVENT = 'work:thread';
 
 export function mountWorkPage({ auth, document, window, mergeVersionedMessageFields, canonicalMessageSequence, errorCopy, ui }) {
+  // Keep old bookmarks usable, but remove their project hint before authentication or any reads.
+  const entry = new URL(window.location.href);
+  let requested = window.SidekickProjectStart?.takeProject?.() || entry.searchParams.get('project');
+  if (entry.searchParams.has('project')) {
+    entry.searchParams.delete('project');
+    window.history.replaceState(window.history.state, '', entry.pathname + entry.search + entry.hash);
+  }
   const $ = (name) => document.getElementById(`work-${name}`);
   const nodes = {
     status: $('status'), refresh: $('refresh'), signIn: $('sign-in'), layout: $('layout'),
@@ -440,9 +447,8 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     state.threads = [];
     drawHome(null);
     pickedOptions(nodes.threads, [], '대화 선택');
-    // The chosen project stays in the address, so a reload or a shared tab opens the same one.
-    const address = state.projectId ? `?${new URLSearchParams({ project: state.projectId })}` : '';
-    window.history.replaceState(null, '', window.location.pathname + address);
+    // This history entry survives reload. Copying the URL carries no project or account id.
+    window.history.replaceState({ ...window.history.state, crwsProject: state.projectId }, '', window.location.pathname);
     if (state.projectId) await readProject();
     else notice('');
   }
@@ -461,6 +467,10 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     const token = auth.token();
     nodes.refresh.hidden = !token;
     if (!token) {
+      if (window.history.state?.crwsProject) {
+        const { crwsProject, ...rest } = window.history.state;
+        window.history.replaceState(rest, '');
+      }
       nodes.signIn.hidden = false;
       notice('');
       return;
@@ -490,7 +500,8 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
   async function openProjects() {
     pickedOptions(nodes.projects, state.projects, '프로젝트 선택', pickerGroups(state.projects));
     nodes.layout.hidden = false;
-    const asked = new URLSearchParams(window.location.search).get('project');
+    const asked = requested || window.history.state?.crwsProject;
+    requested = null;
     const project = state.projects.find((item) => item.id === asked) || state.projects.find((item) => item.recent) ||
       state.projects[0];
     nodes.projects.value = project.id;
