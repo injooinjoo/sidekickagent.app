@@ -65,8 +65,7 @@ export function mountGoalsPanel({ root, document, ui, request, errorCopy = () =>
   const drawGoals = (notice = '') => goalTree.show(treeRoots(state.tree), state.scope, notice);
   const goalTree = (ui?.goalTree || mountGoalTree)({ section: goalSection, document, save: saveGoal });
 
-  function rhythmForm(row) {
-    const rhythm = rhythmOf(row);
+  function rhythmForm(row, rhythm = rhythmOf(row)) {
     const id = (name) => `goals-${row.id}-${name}`;
     const kind = make('select', { id: id('kind') },
       ...RECURRENCE_KINDS.map((value) => make('option', { value, textContent: t(KIND_LABELS[value]), selected: value === rhythm.kind })));
@@ -85,6 +84,10 @@ export function mountGoalsPanel({ root, document, ui, request, errorCopy = () =>
       timeField.hidden = kind.value === 'manual';
       weekdayField.hidden = kind.value !== 'weekly';
       dayField.hidden = kind.value !== 'monthly';
+      kind.disabled = state.saving;
+      time.disabled = state.saving || timeField.hidden;
+      weekday.disabled = state.saving || weekdayField.hidden;
+      monthDay.disabled = state.saving || dayField.hidden;
     };
     kind.addEventListener('change', sync);
     sync();
@@ -100,14 +103,14 @@ export function mountGoalsPanel({ root, document, ui, request, errorCopy = () =>
     return form;
   }
 
-  function drawRoutines() {
+  function drawRoutines(draft) {
     const scope = state.scope;
     const rowsById = new Map(state.rows.map((row) => [row.id, row]));
     const views = routineViews(state.rows, scope, formatTime);
     if (ui) return ui.routines(routineSection, {
       views, notice: state.notice, saving: state.saving, copy: COPY,
       edit: (id) => { if (scope === state.scope) { state.editing = id; state.notice = ''; drawRoutines(); } },
-      editing: state.editing, form: state.editing && rowsById.has(state.editing) ? rhythmForm(rowsById.get(state.editing)) : null,
+      editing: state.editing, form: state.editing && rowsById.has(state.editing) ? rhythmForm(rowsById.get(state.editing), draft) : null,
     });
     const items = views.map((view) => {
       const runs = view.runs.length
@@ -122,7 +125,7 @@ export function mountGoalsPanel({ root, document, ui, request, errorCopy = () =>
         make('p', { className: 'goals-facts', textContent: facts }),
         view.pauseReason ? make('p', { className: 'goals-pause', textContent: view.pauseReason }) : null,
         runs);
-      if (view.editable && state.editing === view.id) item.append(rhythmForm(rowsById.get(view.id)));
+      if (view.editable && state.editing === view.id) item.append(rhythmForm(rowsById.get(view.id), draft));
       else if (view.editable) {
         const edit = make('button', { type: 'button', className: 'work-button work-secondary', textContent: t('리듬 바꾸기'), disabled: state.saving });
         edit.addEventListener('click', () => { state.editing = view.id; state.notice = ''; drawRoutines(); });
@@ -178,6 +181,7 @@ export function mountGoalsPanel({ root, document, ui, request, errorCopy = () =>
   }
 
   async function saveRhythm(row, rhythm) {
+    if (state.saving || state.editing !== row.id || !state.rows.includes(row)) return;
     const generation = state.generation;
     const scope = state.scope;
     let body;
@@ -185,17 +189,18 @@ export function mountGoalsPanel({ root, document, ui, request, errorCopy = () =>
       body = rhythmPreviewBody(row, rhythm, scope, zone);
     } catch {
       state.notice = '입력한 내용을 다시 확인해 주세요.';
-      drawRoutines();
+      drawRoutines(rhythm);
       return;
     }
     state.saving = true;
-    drawRoutines();
+    state.notice = '';
+    drawRoutines(rhythm);
     try {
       const preview = await previewRoutine(write, body);
       if (!current(generation, scope)) return;
       const saved = await saveRoutine(write, row.id, rhythmSaveBody(body, preview, row));
       if (!current(generation, scope)) return;
-      if (saved?.id !== row.id) throw new Error('invalid_saved_routine');
+      if (saved?.id !== row.id || !routineViews([saved], scope, formatTime).length) throw new Error('invalid_saved_routine');
       state.rows = state.rows.map((item) => (item.id === row.id ? saved : item));
       state.saving = false;
       state.editing = '';
@@ -211,7 +216,7 @@ export function mountGoalsPanel({ root, document, ui, request, errorCopy = () =>
       }
       if (error?.status === 401 || error?.status === 423) onAuthLost(error);
       state.notice = errorCopy(error, COPY.saveFailed) || COPY.saveFailed;
-      drawRoutines();
+      drawRoutines(rhythm);
     }
   }
 
@@ -223,6 +228,9 @@ export function mountGoalsPanel({ root, document, ui, request, errorCopy = () =>
       const tree = await patchGoal(write, node.id, body);
       if (!current(generation, scope)) return null;
       const roots = treeRoots(tree);
+      if (!roots.some(root => root.id === node.id || root.children.some(child => child.id === node.id))) {
+        throw new Error('invalid_saved_goal');
+      }
       state.tree = tree;
       return { roots, notice: COPY.goalSaved };
     } catch (error) {

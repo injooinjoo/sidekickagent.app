@@ -19,7 +19,7 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); line-height: 1.18; letter-spa
 .step-heading, .summary-title { display: flex; align-items: flex-start; gap: 11px; }
 .step-heading h2, .summary-title h2 { margin: 0; font-size: 19px; letter-spacing: -.025em; }
 .step-heading p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
-.step-number { flex: 0 0 auto; width: 27px; height: 27px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--ink); color: white; font-size: 12px; font-weight: 800; }
+.step-number { flex: 0 0 auto; width: 27px; height: 27px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--ink); color: var(--on-ink); font-size: 12px; font-weight: 800; }
 .option-list { display: flex; flex-direction: column; gap: 10px; }
 .option-card { width: 100%; min-height: 76px; padding: 17px 19px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--ink); display: flex; align-items: flex-start; gap: 14px; text-align: left; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
 .option-card:hover:not(:disabled) { border-color: #bdb6aa; }
@@ -27,7 +27,7 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); line-height: 1.18; letter-spa
 .option-card.is-selected { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink), 0 2px 8px rgba(40,34,28,.07); }
 .option-card.is-disabled { background: var(--sunken); color: var(--soft); cursor: not-allowed; }
 .radio-mark { flex: 0 0 auto; width: 22px; height: 22px; margin-top: 1px; border: 2px solid #cfc9be; border-radius: 50%; }
-.is-selected .radio-mark { border: 6px solid var(--ink); background: white; }
+.is-selected .radio-mark { border: 6px solid var(--ink); background: var(--on-ink); }
 .is-disabled .radio-mark { border-color: #e2dcd0; }
 .option-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .option-copy strong { font-size: 16px; }
@@ -71,12 +71,12 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); line-height: 1.18; letter-spa
 form { margin-top: 10px; }
 label { display: block; margin-bottom: 5px; color: #5d574f; font-size: 12px; font-weight: 750; }
 .form-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
-input { min-width: 0; min-height: 44px; padding: 0 11px; border: 1px solid #d9d2c7; border-radius: 11px; background: white; color: var(--ink); }
+input { min-width: 0; min-height: 44px; padding: 0 11px; border: 1px solid #d9d2c7; border-radius: 11px; background: var(--on-ink); color: var(--ink); }
 .form-row button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 11px; background: #5f5a52; color: white; font-size: 12px; font-weight: 750; cursor: pointer; }
 .form-status { min-height: 18px; margin: 8px 0 0 !important; font-size: 12px; }
 .checkout-button, .cancel-button { width: 100%; min-height: 52px; border: 0; border-radius: 15px; font-weight: 800; cursor: pointer; }
-.checkout-button { background: var(--ink); color: white; font-size: 16px; box-shadow: 0 3px 10px rgba(40,34,28,.15); }
-.checkout-button:disabled { background: #b8b3ab; cursor: not-allowed; box-shadow: none; }
+.checkout-button { background: var(--ink); color: var(--on-ink); font-size: 16px; box-shadow: 0 3px 10px rgba(40,34,28,.15); }
+.checkout-button:disabled { background: var(--on-ink); color: var(--muted); cursor: not-allowed; box-shadow: none; }
 .cancel-button { min-height: 44px; border: 1px solid var(--line); background: white; color: #4f4a44; font-size: 13px; }
 /* Existing subscribers see their own state before they see a purchase button,
    because for them this page is a management screen, not a shop. */
@@ -156,7 +156,7 @@ input { min-width: 0; min-height: 44px; padding: 0 11px; border: 1px solid #d9d2
 .card-action { margin-top: auto; padding-top: 18px; }
 .plan-card .card-action { margin-top: 0; }
 .plan-card .card-action .checkout-button { margin: 0; min-height: 46px; padding: 6px 14px; border-radius: 999px;
-  color: var(--on-ink); font-size: 15px; line-height: 1.25; }
+  font-size: 15px; line-height: 1.25; }
 /* The price and its "/ 월" line stack, so four cards line up whatever the number's width. */
 .plan-price { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin: 18px 0 0; }
 .plan-price strong { color: var(--ink); font-size: clamp(26px, 2.6vw, 32px); letter-spacing: -.03em; white-space: nowrap; }
