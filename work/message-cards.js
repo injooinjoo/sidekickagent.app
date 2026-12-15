@@ -57,8 +57,11 @@ export function messageCards({ document, window, onReply, inlineSegments }) {
       item.dataset.state = card.state;
       const mark = Object.assign(document.createElement('span'), { className: 'work-tool-mark', textContent: card.service.charAt(0) });
       mark.setAttribute('aria-hidden', 'true');
-      const words = card.state === 'completed' || card.label === STATE_WORDS[card.state]
-        ? `${card.service} ${card.label}` : `${card.service} ${card.label} · ${STATE_WORDS[card.state]}`;
+      const status = STATE_WORDS[card.state];
+      const action = card.label === card.service || card.label.startsWith(`${card.service} `)
+        ? card.label : `${card.service} ${card.label}`;
+      const words = card.state === 'completed' || card.label === status || card.label.endsWith(` ${status}`)
+        ? action : `${action} · ${status}`;
       item.append(mark, Object.assign(document.createElement('span'), { textContent: words }));
       list.append(item);
     }
