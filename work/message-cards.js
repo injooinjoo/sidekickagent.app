@@ -43,7 +43,7 @@ export function toolCards(flow) {
   return cards;
 }
 
-export function messageCards({ document, window, onReply }) {
+export function messageCards({ document, window, onReply, inlineSegments }) {
   const createRenderer = window.SidekickA2ui?.createRenderer;
   let renderer = null;
 
@@ -72,7 +72,7 @@ export function messageCards({ document, window, onReply }) {
     if (!createRenderer || !surface || typeof surface !== 'object' || !catalogs.includes(surface.catalogId)) return [];
     renderer ||= createRenderer({ cards: CARDS, approval: APPROVAL });
     return [renderer.render(message, {
-      document,
+      document, inlineSegments: surface.catalogId === window.SidekickA2ui.RESULTS_CATALOG_ID ? inlineSegments : null,
       onAction: (intent) => { if (intent?.kind === 'reply' && text(intent.label)) onReply(text(intent.label, 200)); },
     })];
   }
