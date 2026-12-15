@@ -76,7 +76,7 @@
     const decisions = list(approval?.decision).filter((value) => Object.prototype.hasOwnProperty.call(DECISION_LABELS, value));
     const risks = new Set(list(approval?.risk_level));
 
-    function render(input, { document: doc = globalThis.document, onAction = null } = {}) {
+    function render(input, { document: doc = globalThis.document, inlineSegments, onAction = null } = {}) {
       const act = typeof onAction === 'function' ? onAction : null;
       const el = (tag, className, text) => {
         const node = doc.createElement(tag);
@@ -129,27 +129,43 @@
         return add(box, str(block.caption) && el('figcaption', 'a2ui-hint', str(block.caption)));
       }
 
+      // Use the app parser for result prose only. Keep links under the web HTTPS policy.
+      const tags = { bold: 'strong', italic: 'em', strike: 's', underline: 'u', code: 'code' };
+      function prose(tag, className, value) {
+        if (!inlineSegments || !value) return el(tag, className, value);
+        const node = el(tag, className);
+        for (const segment of inlineSegments(value)) {
+          const { kind, text, url } = segment;
+          if (kind === 'link') add(node, link(url, text));
+          else if (Object.hasOwn(tags, kind)) add(node, el(tags[kind], '', text));
+          else node.appendChild(doc.createTextNode(text));
+        }
+        return node;
+      }
+
+      const inline = value => value && inlineSegments ? prose('span', '', value) : value;
       const DRAW = {
-        paragraph: (b) => el('p', 'a2ui-text', str(b.text)),
-        small: (b) => el('p', 'a2ui-hint', str(b.text)),
-        lead: (b) => el('p', 'a2ui-lead', str(b.text)),
-        h1: (b) => el('h3', 'a2ui-heading', str(b.text)),
-        h2: (b) => el('h4', 'a2ui-heading', str(b.text)),
-        h3: (b) => el('h5', 'a2ui-heading', str(b.text)),
+        paragraph: (b) => prose('p', 'a2ui-text', str(b.text)),
+        small: (b) => prose('p', 'a2ui-hint', str(b.text)),
+        lead: (b) => prose('p', 'a2ui-lead', str(b.text)),
+        h1: (b) => prose('h3', 'a2ui-heading', str(b.text)),
+        h2: (b) => prose('h4', 'a2ui-heading', str(b.text)),
+        h3: (b) => prose('h5', 'a2ui-heading', str(b.text)),
         divider: () => el('hr', 'a2ui-divider'),
-        quote: (b) => add(el('blockquote', 'a2ui-quote', str(b.text)), str(b.cite) && el('cite', 'a2ui-hint', str(b.cite))),
+        quote: (b) => add(add(el('blockquote', 'a2ui-quote'), prose('span', '', str(b.text))), str(b.cite) && el('cite', 'a2ui-hint', str(b.cite))),
         code: (b) => add(el('pre', 'a2ui-code'), el('code', '', typeof b.source === 'string' ? b.source : '')),
         math: (b) => el('p', 'a2ui-text', [str(b.fallback) || str(b.tex), str(b.result)].filter(Boolean).join(' · ')),
         bullet_list: (b) => items('ul', b.items, (item) => {
           const children = list(item?.children).map(str).filter(Boolean);
-          return [str(item?.text), ...children].filter(Boolean).join(' — ');
+          const value = [str(item?.text), ...children].filter(Boolean).join(' — ');
+          return inline(value);
         }),
         ordered_list: (b) => {
-          const node = items('ol', b.items, (item) => str(item?.text));
+          const node = items('ol', b.items, (item) => inline(str(item?.text)));
           if (Number.isInteger(b.start) && b.start > 0) node.setAttribute('start', String(b.start));
           return node;
         },
-        checklist: (b) => items('ul', b.items, (item) => `${item?.done === true ? '완료' : '할 일'} · ${str(item?.text)}`),
+        checklist: (b) => items('ul', b.items, (item) => inline(`${item?.done === true ? '완료' : '할 일'} · ${str(item?.text)}`)),
         icon_items: (b) => items('ul', b.items, (item) => [str(item?.title), str(item?.body)].filter(Boolean).join(' — ')),
         text_chart: (b) => items('ul', b.rows, (row) => [str(row?.label), str(row?.display) || str(row?.value)].filter(Boolean).join(' ')),
         timeline: (b) => items('ol', b.items, (item) => [str(item?.at), str(item?.title), str(item?.body)].filter(Boolean).join(' · ')),
@@ -162,8 +178,8 @@
         },
         table: (b) => {
           const table = el('table', 'a2ui-table');
-          if (list(b.head).length) add(table, add(el('thead'), add(el('tr'), ...list(b.head).map((cell) => el('th', '', str(cell))))));
-          add(table, add(el('tbody'), ...list(b.rows).map((row) => add(el('tr'), ...list(row).map((cell) => el('td', '', str(cell) || '—'))))));
+          if (list(b.head).length) add(table, add(el('thead'), add(el('tr'), ...list(b.head).map((cell) => prose('th', '', str(cell))))));
+          add(table, add(el('tbody'), ...list(b.rows).map((row) => add(el('tr'), ...list(row).map((cell) => prose('td', '', str(cell) || '—'))))));
           return add(el('div', 'a2ui-table-wrap'), table, str(b.note) && el('p', 'a2ui-hint', str(b.note)));
         },
         chart: (b) => {

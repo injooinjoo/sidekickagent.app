@@ -212,7 +212,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
       const view = messageView(message);
       const files = filesByMessage.get(message);
       const reply = label => onReply(message, label);
-      const cards = ui?.surface(message, sources, reply) ?? messageCards({ document, window, onReply: reply })(message);
+      const cards = ui?.surface(message, sources, reply) ?? messageCards({ document, window, inlineSegments: ui?.inlineSegments, onReply: reply })(message);
       if (!view.text && !view.unsupported && !files?.length && !cards.drawn) continue;
       const row = document.createElement('li');
       row.className = 'work-message';
