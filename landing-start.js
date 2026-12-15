@@ -40,7 +40,6 @@ globalThis.crwsHome = (() => {
     new MutationObserver(() => {
       if (!demo.hidden) translate(demo);
     }).observe(demo, { childList: true, subtree: true });
-    // The Korean pronunciation of Buddy is shared with the retired Birdie plan.
     // Keep the fallback independent of the sales name until the catalog answers.
     const fallback = document.querySelector('[href="/membership/?plan=birdie"] .plan-row-name small');
     if (fallback) fallback.textContent = t('멤버십에서 확인');

@@ -151,8 +151,17 @@ export function mountShell({ document, window, auth, ui, sky = mountWorkSky({ do
   const narrow = () => window.matchMedia(NARROW).matches;
 
   function setMenu(open) {
+    // Rewrapping a long thread on desktop changes the height above the reader.
+    // Follow the bottom only when already there, otherwise keep the same turn.
+    const reading = ui && !narrow() && layout.dataset.view === 'thread' && !layout.dataset.detail;
+    const atEnd = reading && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    const edge = reading && heading.getBoundingClientRect().bottom;
+    const anchor = reading && !atEnd && [...messages.children].find(row => row.getBoundingClientRect().bottom > edge + 32);
+    const top = anchor && anchor.getBoundingClientRect().top;
     main.toggleAttribute('data-menu-open', open);
     toggle.setAttribute('aria-expanded', String(open));
+    if (atEnd) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    else if (anchor) window.scrollBy({ top: anchor.getBoundingClientRect().top - top, behavior: 'instant' });
     if (ui && open) sky.redraw();
     if (open) (list.querySelector('[aria-current="true"]') || list.querySelector('button'))?.focus();
   }

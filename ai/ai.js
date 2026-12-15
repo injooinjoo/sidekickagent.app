@@ -492,7 +492,8 @@
     const person = auth.account();
     if (!person || !signedIn()) { node.hidden = true; node.replaceChildren(); return; }
     const detail = person.email || person.phone || person.name;
-    fill(node, [el('strong', { text: person.phrase }), detail ? el('span', { text: detail }) : null]);
+    const phrase = document.documentElement.lang === 'ko' ? person.phrase : person.methodLabel;
+    fill(node, [el('strong', { text: phrase }), detail ? el('span', { text: detail }) : null]);
     node.hidden = false;
   }
 
@@ -974,10 +975,13 @@
 
   function renderSidekickRow() {
     const inUse = sidekickInUse();
+    const name = $('sidekick-ai-name');
+    if (name) name.textContent = document.documentElement.lang === 'ko' ? '크루즈 AI' : 'crws AI';
     const select = $('sidekick-ai-select');
     select.className = inUse ? 'provider-use is-on' : 'provider-use';
     select.setAttribute('aria-pressed', inUse ? 'true' : 'false');
     select.disabled = inUse;
+    if (name) select.setAttribute('aria-label', name.textContent);
     if (!select.dataset.bound) {
       select.dataset.bound = '1';
       select.addEventListener('click', () => selectEngine('sidekick', null, [select]));

@@ -237,3 +237,19 @@ input { min-width: 0; min-height: 44px; padding: 0 11px; border: 1px solid #d9d2
 }
 
 .checkout-status:empty { display: none; }
+
+/* The shell title only says Membership. Keep the actual current plan visible. */
+html.in-shell #page-title[data-grant-plan] {
+  position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal;
+  font-size: 20px;
+}
+.intro:has([data-grant-plan]) > p,
+.intro:has([data-grant-plan]) ~ .plan-grid :is(.plan-head em, .card-action),
+.intro:has([data-grant-plan]) ~ .plan-grid .is-current .plan-price { display: none; }
+.intro:has([data-grant-plan]) + #checkout-status {
+  text-align: start; font-size: 14px; color: var(--ink);
+}
+.intro:has([data-grant-plan]) ~ .plan-grid .is-current { order: -1; }
+html.in-shell .sidekick-consent {
+  position: static; margin: var(--ds-space-lg) auto; max-width: 100%; box-sizing: border-box;
+}

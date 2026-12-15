@@ -4,7 +4,7 @@
 //   face(document, src, size)             EmployeeAvatar: the character's still on a glass circle (empty when unknown)
 //   listRow(document, row, onPick)        ListRow: face, name, StatusPill line (dot + words) and an UnreadDot
 //   sectionGroup(document, label, rows)   SectionHeader + the glass ListRow panel
-//   brand(document)                       the crws wordmark linking home (light and dark files, as the site header)
+//   brand(document)                       the crws wordmark closing the list (light and dark files, as the site header)
 //   moreMenu(document, profileViews)      right menu, with profile links on the static shell
 
 const PATHS = {
@@ -77,13 +77,22 @@ export function sectionGroup(document, label, rows) {
 }
 
 export function brand(document) {
-  const link = Object.assign(document.createElement('a'), { className: 'work-sidebar-brand', href: '/' });
+  const button = Object.assign(document.createElement('button'), { type: 'button', className: 'work-sidebar-brand' });
+  button.setAttribute('aria-label', '목록 닫기');
+  button.setAttribute('aria-controls', 'work-sidebar');
+  button.addEventListener('click', () => {
+    const toggle = document.getElementById('work-menu');
+    if (toggle?.getAttribute('aria-expanded') !== 'true') return;
+    toggle.click();
+    const target = toggle.getClientRects().length ? toggle : document.getElementById('crws-back');
+    target?.focus({ preventScroll: true });
+  });
   const picture = document.createElement('picture');
   const dark = Object.assign(document.createElement('source'), { srcset: '/assets/crws-wordmark-dark.svg' });
   dark.media = '(prefers-color-scheme: dark)';
-  picture.append(dark, Object.assign(document.createElement('img'), { src: '/assets/crws-wordmark.svg', alt: '크루즈 홈으로', width: 105, height: 22 }));
-  link.append(picture);
-  return link;
+  picture.append(dark, Object.assign(document.createElement('img'), { src: '/assets/crws-wordmark.svg', alt: '', width: 105, height: 22 }));
+  button.append(picture);
+  return button;
 }
 
 export function moreMenu(document, profileViews) {
