@@ -13,11 +13,11 @@
       "bytes": 18,
       "sha256": "f462a1a3a4e1374b29d19f66b5566c5a8ca3ddbbb67a14c1741884ff300a229c"
     },
-    "_next/static/20b79135b1d397bc8c8e84dd0743351eb1a5fb07/_buildManifest.js": {
+    "_next/static/3aea2db0bf8220ed38a3071a78f2b7d349cb5a60/_buildManifest.js": {
       "bytes": 439,
       "sha256": "8e02a75da00e987962f69febfc0e6e24b8e83858177d6174208702329a3646a2"
     },
-    "_next/static/20b79135b1d397bc8c8e84dd0743351eb1a5fb07/_ssgManifest.js": {
+    "_next/static/3aea2db0bf8220ed38a3071a78f2b7d349cb5a60/_ssgManifest.js": {
       "bytes": 80,
       "sha256": "678f6ce2cb80b1fe72fc67e7412be6e2ab6ada083111b64f7c40d35e3cba5e00"
     },
@@ -93,9 +93,9 @@
       "bytes": 21180,
       "sha256": "6dd92e1824dbfc29c72e0a0b303bcf325066d803bc8773edb40205f93c9cd43d"
     },
-    "_next/static/chunks/app/work/page-94a405e5409bcb9b.js": {
-      "bytes": 299885,
-      "sha256": "32bd8e495d0a517c16b8aa22fa2eac2efbab682b35ff4fc075fe8209c15f3cc4"
+    "_next/static/chunks/app/work/page-5ae52762ce5b2485.js": {
+      "bytes": 300995,
+      "sha256": "c6ff67bd818aa48e69c5e90ff825d64184f32dd9147418857f213ce62b8b9f8d"
     },
     "_next/static/chunks/framework-ba676f613cdaf4de.js": {
       "bytes": 218857,
@@ -1322,8 +1322,8 @@
       "sha256": "3fd4be04a7905eaea7b5e5fb005b8fd716ae8d2e95ca03c3561b9e4820772a63"
     },
     "shell-embed.js": {
-      "bytes": 7749,
-      "sha256": "72198331835b9dc5532ddc8e6a8a4de9e1ca7bddce68cbea6ffc8bb18a1b2586"
+      "bytes": 7822,
+      "sha256": "89106f1c0236e1b5fb537c37416682059d3e8edcb72a5f99fd892a36f5affd97"
     },
     "sitemap.xml": {
       "bytes": 1222,
@@ -1431,11 +1431,11 @@
     },
     "work/__next._tree.txt": {
       "bytes": 646,
-      "sha256": "3796170c9bde7fe17f431e473f46daf1fe6faceda13546258a12b6b7e5b3469b"
+      "sha256": "500afdc5fd13b61beb63ca6cc54ed6a03b05f2657d735f349912742cdd10f27c"
     },
     "work/__next.work.__PAGE__.txt": {
       "bytes": 73575,
-      "sha256": "bc7987e3ac309924d09eb51932339a7d76b1331800a5c0e75d8c6d5af10e49a7"
+      "sha256": "0334d12e06de9c2596a2665743a8edc7aca67fcd6c9808c4b5d86d3b3b835cee"
     },
     "work/approval-decision.js": {
       "bytes": 13364,
@@ -1467,7 +1467,7 @@
     },
     "work/home-lists.js": {
       "bytes": 2306,
-      "sha256": "51b1447a3596a79b6b7bf87ca66c186c0f46f219861794a8629e5f90e18ea752"
+      "sha256": "6430f544f7d1cb9699c0f84c84bab970b70b8d0aaaa7c73a961eb748865e9f47"
     },
     "work/home-panels.js": {
       "bytes": 7992,
@@ -1635,23 +1635,23 @@
     },
     "work/index.html": {
       "bytes": 92689,
-      "sha256": "48312dda782a2fc6812a659aba711b486c9bbaa652d3660c9f72a448ad50ce48"
+      "sha256": "b5f4417f5141947f5b74ad780a8f20440e1be3b7fea0551be11aaac844496b39"
     },
     "work/index.txt": {
       "bytes": 74390,
-      "sha256": "a084932065b5d95f3f056e306d39d23382149f01346cf448fa1b326e96c969f9"
+      "sha256": "d54a59568b2a336a46dce539dd8a7294bd203d6e048860dd1098fd0f9638e026"
     },
     "work/live-state.js": {
       "bytes": 6598,
       "sha256": "5039cdb34f38b545d7defc6d96947b87c9696cbe48fbd7dc1aa8e572831fccd3"
     },
     "work/message-cards.js": {
-      "bytes": 6387,
-      "sha256": "ed66778d846f369c0b62db90d9d92f87cc091e65befa189645ea22d8187b9d2e"
+      "bytes": 7335,
+      "sha256": "119882df9211c75aca0d1817e587eb9bd772723ac751cf6f48057c5b5c0c2295"
     },
     "work/message-view.js": {
-      "bytes": 2317,
-      "sha256": "b3215af934001be895c48347363556d5df25d799ad71dbb1ec154e35be5a6dc4"
+      "bytes": 2439,
+      "sha256": "b98b157395358ebec8da3b0e205e93ba52fdb9e1262c1716285b63da25984c88"
     },
     "work/shell-model.js": {
       "bytes": 8479,
@@ -1726,11 +1726,11 @@
       "sha256": "d834466ada50a3254c0f8af9381de58fe17a8fc9cc066340ccc199d41bfce811"
     },
     "work/work.js": {
-      "bytes": 25985,
-      "sha256": "02407b2e7a0817d3115e492724bbc6e23dac53e3b77b14586a62d705d4a04986"
+      "bytes": 26018,
+      "sha256": "5ed6843a0ed999e6d9d0ba8708d29195af56fb877259b2e35658056b1a0b9b6a"
     }
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/crws",
-  "source_sha": "20b79135b1d397bc8c8e84dd0743351eb1a5fb07"
+  "source_sha": "3aea2db0bf8220ed38a3071a78f2b7d349cb5a60"
 }

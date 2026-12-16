@@ -65,6 +65,26 @@ export function messageCards({ document, window, onReply, inlineSegments }) {
       item.append(mark, Object.assign(document.createElement('span'), { textContent: words }));
       list.append(item);
     }
+    // Fold only consecutive completed calls. Keep failures and active calls in their original positions.
+    const rows = Array.from(list.children);
+    for (let start = 0; start < rows.length;) {
+      if (cards[start].state !== 'completed') { start += 1; continue; }
+      let end = start + 1;
+      while (end < rows.length && cards[end].state === 'completed') end += 1;
+      if (end - start >= 4) {
+        const group = document.createElement('li');
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.className = 'work-tool';
+        summary.textContent = `${list.getAttribute('aria-label')} (${end - start}) ✓ ▾`;
+        const history = list.cloneNode(false);
+        rows[start].before(group);
+        history.append(...rows.slice(start, end));
+        details.append(summary, history);
+        group.append(details);
+      }
+      start = end;
+    }
     return [list];
   }
 
