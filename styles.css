@@ -1529,12 +1529,6 @@ body:has(.sidekick-consent:not([hidden])) .availability-toast { display: none; }
 .product-story .safety .trust-list b { font-size: 16px; line-height: 1.45; font-weight: 600; }
 .product-story .safety .trust-list p { margin: 4px 0 0; font-size: 13px; line-height: 1.65; }
 .product-story .safety-policy { max-width: 1160px; margin: 24px auto 0; text-align: right; color: var(--muted); font-size: 12px; }
-.product-story .start-form { max-width: 680px; margin: 32px auto 24px; }
-.product-story .start-input-row { display: flex; gap: 12px; align-items: center; padding: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
-.product-story .start-input-row input { min-width: 0; flex: 1; padding: 12px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 18px; }
-.product-story .start-input-row input::placeholder { color: var(--muted); }
-.product-story .start-input-row button { flex-shrink: 0; width: 48px; height: 48px; border: 0; border-radius: 10px; background: var(--ink); color: var(--on-ink); font: inherit; font-size: 24px; cursor: pointer; }
-.product-story .start-recommendation { min-height: 24px; margin: 12px 0 0; color: var(--muted); font-size: 13px; }
 .product-story .start .goal-chips li:nth-child(n+3) { display: block; }
 .product-story .start .goal-chips li .goal-chip { background: transparent; color: var(--ink); border: 1px solid var(--line); }
 .product-story .start .goal-chips li:first-child svg { color: var(--ink); }
