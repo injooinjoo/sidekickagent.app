@@ -15,6 +15,7 @@
     if (!stories || !roles.every(function (role) { var item = stories[role.slug]; return item && item.scenes.length === 3 && item.scenes.every(function (s) { return !s.draft; }); })) return;
     // Keep the generated /use/ links as the offline fallback. Only YouTube has a project preset.
     const picker = day.querySelector('.day-goals');
+    const closing = document.querySelector('#start .goal-chips');
     for (const [id, item] of Object.entries(stories)) {
       let link = links.find(a => a.dataset.goal === id);
       if (!link) {
@@ -28,9 +29,25 @@
       if (item.hero) {
         link.href = item.href;
         link.dataset.source = 'day_picker';
-        link.textContent = t(item.label);
+        const mark = D.el('img', 'service-mark');
+        mark.src = '/assets/landing-app/' + item.hero[2] + '.webp';
+        mark.alt = '';
+        mark.loading = 'lazy';
+        link.replaceChildren(brandPair(mark, item), t(item.label));
       }
       picker.append(link.parentElement);
+      const start = closing.querySelector('[data-goal="' + id + '"]');
+      if (start) {
+        if (item.hero) start.replaceChildren(...link.cloneNode(true).childNodes);
+        closing.append(start.parentElement);
+      } else if (item.hero) {
+        // No separate preset for ads or shorts. Open the matching brief, never submit it.
+        const row = link.parentElement.cloneNode(true);
+        const anchor = row.querySelector('a');
+        anchor.href = '?goal=' + id + '#day';
+        anchor.dataset.source = 'landing_closing';
+        closing.append(row);
+      }
     }
     var parameter = new URLSearchParams(location.search).get('goal');
     var goal = Object.hasOwn(stories, parameter) ? parameter : roles[0].slug;
@@ -46,13 +63,20 @@
         screen.appendChild(node);
       });
     }
+    function brandPair(primary, content) {
+      const marks = D.el('span', 'brand-pair');
+      const partner = crwsHome.partner(content.companion);
+      marks.append(primary);
+      if (partner) marks.append(partner);
+      return marks;
+    }
     function example(screen, content, index) {
       const scene = content.scenes[index];
       const head = D.el('div', 'thread-head');
       const face = D.el('img', 'avatar');
       face.alt = '';
-      face.src = '/assets/product-story/' + content.hero[2] + '.jpg';
-      head.append(face, D.el('b', '', content.agent), D.el('span', 'badge work',
+      face.src = '/assets/landing-app/' + content.hero[2] + '.webp';
+      head.append(brandPair(face, content), D.el('b', '', content.agent), D.el('span', 'badge work',
         ['업무 예시', '확인 요청', '결과 예시'][index]));
       screen.append(head);
       const cover = goal === 'youtube' || goal === 'shorts' || goal === 'instagram' || goal === 'store-cs';
@@ -60,7 +84,13 @@
         const art = document.getElementById('camp-art').content.cloneNode(true);
         const frame = art.querySelector('figure');
         frame.classList.toggle('portrait', goal === 'shorts');
-        frame.classList.toggle('product', goal === 'store-cs');
+        if (goal === 'store-cs') {
+          const product = D.el('img', 'lantern-product');
+          product.src = '/assets/landing-app/lantern.webp';
+          product.alt = '';
+          frame.replaceChildren(product, D.el('b', '', '노을 랜턴'));
+          frame.classList.add('product');
+        }
         if (index === 2 && goal === 'youtube') frame.append(D.el('strong', '', scene.rows[0]));
         if (goal === 'shorts') {
           frame.querySelector('svg').setAttribute('viewBox', '145 0 102 180');

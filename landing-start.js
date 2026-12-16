@@ -5,6 +5,11 @@ globalThis.crwsHome = (() => {
     stories: fetch('/day.json').then(r => r.ok ? r.json() : null).catch(() => null),
     t: (key, args) => key.replace(/{{(\w+)}}/g, (_, name) => args[name]),
     translate: () => {},
+    partner(key) {
+      const mark = key && document.getElementById('brand-' + key)?.content.firstElementChild.cloneNode(true);
+      if (mark?.alt) mark.alt = home.t(mark.alt);
+      return mark;
+    },
   };
   let lang;
   try { lang = localStorage.getItem('crws.language'); } catch {}
@@ -90,7 +95,7 @@ globalThis.crwsHome = (() => {
       preview.pause();
       return;
     }
-    const src = narrow.matches ? '/assets/landing-app/office-m.mp4' : '/assets/landing-app/office.mp4';
+    const src = narrow.matches ? '/assets/landing-app/orders-m.mp4' : '/assets/landing-app/orders.mp4';
     if (preview.getAttribute('src') !== src) {
       track.classList.remove('playing');
       preview.src = src;
@@ -174,12 +179,17 @@ globalThis.crwsHome = (() => {
         if (!manual && idle()) return;
       }
       current = (current + 1) % examples.length;
-      const [id, { hero: [subject, title, image] }] = examples[current];
+      const [id, { hero: [subject, title, image], companion }] = examples[current];
       const first = line.firstElementChild;
-      first.textContent = crwsHome.t(subject);
+      const partner = crwsHome.partner(companion);
+      icon.nextElementSibling?.remove();
+      if (partner) icon.after(partner);
+      const name = partner?.alt || partner?.getAttribute('aria-label');
+      // Keep the long Smart Store name on one line at 320px.
+      first.textContent = crwsHome.t(subject) + (name && companion !== 'coupang' ? ' · ' + name : '');
       line.replaceChildren(first, ' ' + crwsHome.t(title));
-      icon.src = '/assets/product-story/' + image + '.jpg';
-      document.getElementById('hero-h').setAttribute('aria-label', crwsHome.t('크루즈') + ', ' + line.textContent);
+      icon.src = '/assets/landing-app/' + image + '.webp';
+      document.getElementById('hero-h').setAttribute('aria-label', crwsHome.t('크루즈') + ', ' + line.textContent + (companion === 'coupang' ? ', ' + name : ''));
       if (manual) {
         hero.dispatchEvent(new CustomEvent('briefselected', { detail: id }));
       }

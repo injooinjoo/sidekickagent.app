@@ -16,7 +16,7 @@ button, input, select { font: inherit; }
 .service-head, .service-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .service-head { justify-content: space-between; }
 .service-actions { margin-top: 12px; }
-.service-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--ink); border-radius: 12px; background: var(--ink); color: var(--card); font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.service-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--ink); border-radius: 12px; background: var(--ink); color: var(--on-ink); font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
 .service-button.secondary { background: var(--card); color: var(--ink); border-color: var(--line); }
 .service-button:disabled { opacity: .5; cursor: not-allowed; }
 .service-group { margin: 24px 0; }

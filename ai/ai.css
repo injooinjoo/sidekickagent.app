@@ -11,10 +11,9 @@ button, input, select, textarea { font: inherit; }
 [hidden] { display: none !important; }
 
 body { background: var(--card); }
-/* The page is one flat surface (card = page). In dark that surface is the shared dark page colour (GitHub issue 3777). */
-@media (prefers-color-scheme: dark) { body { --card: var(--bg); } }
+@media (prefers-color-scheme: dark) { body { background: var(--bg); } }
 .ai-shell { --gray-line: color-mix(in srgb, var(--ink) 11%, var(--card)); --gray-fill: color-mix(in srgb, var(--ink) 4%, var(--card));
-  --gray-hover: color-mix(in srgb, var(--ink) 6%, var(--card)); --gray-text: color-mix(in srgb, var(--ink) 55%, var(--card));
+  --gray-hover: color-mix(in srgb, var(--ink) 6%, var(--card)); --gray-text: color-mix(in srgb, var(--ink) 82%, var(--card));
   max-width: 640px; margin: 0 auto; padding: var(--space-8) var(--space-4) 64px; }
 .ai-intro { margin-bottom: var(--space-4); }
 .ai-intro h1 { margin: 0; font-size: 26px; line-height: 1.25; letter-spacing: -.03em; }
@@ -35,7 +34,7 @@ body { background: var(--card); }
 .ai-status.is-error { position: relative; padding: 10px var(--space-3) 10px 38px; border: 1px solid var(--gray-line); border-radius: var(--radius-sm);
   background: var(--gray-fill); color: var(--ink-soft); }
 .ai-status.is-error::before { content: '!'; position: absolute; left: var(--space-3); top: 10px; width: 16px; height: 16px; border-radius: 50%;
-  background: var(--ink-soft); color: var(--card); font: 700 11px/16px ui-sans-serif, system-ui, sans-serif; text-align: center; }
+  background: var(--ink-soft); color: var(--on-ink); font: 700 11px/16px ui-sans-serif, system-ui, sans-serif; text-align: center; }
 
 /* The app opened this page with its own login (the first script in <head> sets this class, and /auth.js or a five-second
  * timer takes it off): until that is answered the page does not offer its sign-in button, only the sentence that says
@@ -59,7 +58,7 @@ html.ai-receiving #signin-line, html.ai-receiving #open-signin { display: none; 
 .app-login-notice[data-state="checking"]::before { content: ''; box-sizing: border-box; border: 2px solid var(--gray-line);
   border-top-color: var(--ink-soft); background: none; animation: ai-turn .9s linear infinite; }
 .app-login-notice[data-state="unread"] { background: var(--gray-fill); }
-.app-login-notice[data-state="unread"]::before { content: '!'; background: var(--ink-soft); color: var(--card); font-family: ui-sans-serif, system-ui, sans-serif; }
+.app-login-notice[data-state="unread"]::before { content: '!'; background: var(--ink-soft); color: var(--on-ink); font-family: ui-sans-serif, system-ui, sans-serif; }
 /* While the notice is up the browser does not hold the content still when the notice comes or grows (scroll anchoring would
  * keep what the page scrolled to where it was, under the notice): the content moves down with it instead. */
 html.has-app-login-notice { scroll-padding-top: var(--app-login-notice-h, 0px); overflow-anchor: none; }
@@ -91,9 +90,9 @@ html.has-app-login-notice { scroll-padding-top: var(--app-login-notice-h, 0px); 
 /* Buttons: a filled one for the main action, a white one with a thin border for the rest. Ink, not colour. */
 a.ai-button { text-decoration: none; }
 .ai-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--control-h); padding: 0 var(--space-4);
-  border: 1px solid var(--ink); border-radius: var(--radius-sm); background: var(--ink); color: var(--card);
+  border: 1px solid var(--ink); border-radius: var(--radius-sm); background: var(--ink); color: var(--on-ink);
   font-size: 14px; font-weight: 600; line-height: 1.3; cursor: pointer; white-space: nowrap; }
-.ai-button:hover { border-color: var(--ink-soft); background: var(--ink-soft); color: var(--card); }
+.ai-button:hover { border-color: var(--ink-soft); background: var(--ink-soft); color: var(--on-ink); }
 .ai-button.secondary, a.ai-button.secondary { border-color: var(--gray-line); background: var(--card); color: var(--ink); }
 .ai-button.secondary:hover { background: var(--gray-fill); color: var(--ink); }
 .ai-button.quiet { border-color: transparent; background: transparent; color: var(--ink-soft); }
@@ -179,13 +178,25 @@ textarea.ai-input { padding: 10px var(--space-3); min-height: 120px; resize: ver
 .picker-row:not(:has(img))::before { content: ''; flex: none; width: var(--space-5); }
 .picker-empty { margin: 0; padding: var(--space-4); color: var(--gray-text); font-size: 13px; }
 
-.connect-panel { padding: var(--space-4); border: 1px solid var(--gray-line); border-radius: var(--radius-md); background: var(--card); }
+.connect-panel { padding: var(--space-4); border: 1px solid var(--gray-line); border-radius: var(--radius-md); background: var(--on-ink); }
 .connect-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .connect-head h3 { margin: 0; font-size: 15px; font-weight: 700; }
 .connect-body { margin-top: var(--space-2); }
 .connect-form { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-3); }
 .connect-form > .ai-button { align-self: flex-start; }
 .connect-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+/* Keep the first action prominent and the two follow-ups together. */
+.device-code + .connect-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.device-code + .connect-actions > :first-child,
+.device-code + .connect-actions > :nth-child(4) { grid-column: 1 / -1; }
+.device-code + .connect-actions > :is(:nth-child(2), :nth-child(3)) {
+  background: var(--on-ink); color: var(--ink); border-color: var(--muted);
+  white-space: normal; padding-inline: var(--space-2);
+}
+.device-code + .connect-actions > :is(:nth-child(2), :nth-child(3)):hover {
+  background: var(--ink-soft); color: var(--on-ink);
+}
+.connect-panel .ai-note, .connect-panel .ai-status:not(.is-error) { color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
 .provider-detail { margin: var(--space-2) 0 0; color: var(--gray-text); font-size: 12.5px; line-height: 1.5; }
 /* The code the person has to get into the provider's page: large, in groups, and one tap selects all of it. The groups are
  * spans around the same text, so a selected or copied code is exactly the code (the spacing is only drawn here). */

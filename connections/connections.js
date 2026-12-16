@@ -172,7 +172,7 @@
     const copy = error.aborted ? '확인이 오래 걸렸어요. 다시 확인해 주세요.'
       : error.network ? auth.NETWORK_COPY
         : ['MANAGED_CONNECTION_VERIFY_FAILED', 'MCP_CONNECTION_VERIFY_FAILED', 'AI_ENGINE_CONNECTION_VERIFICATION_FAILED'].includes(code) ? '입력한 연결 정보로 확인하지 못했어요. 정보를 다시 확인해 주세요.'
-          : code === 'AI_ENGINE_CONNECTION_ANSWER_FAILED' ? '연결은 됐지만 AI가 테스트 답변을 하지 못했어요. 계정의 사용 한도를 확인한 뒤 다시 해 주세요.'
+          : code === 'AI_ENGINE_CONNECTION_ANSWER_FAILED' ? '테스트 답변을 받지 못해 연결을 저장하지 않았어요. 잠시 뒤 다시 시도해 주세요.'
             : code === 'MCP_CREDENTIAL_REQUIRED' ? '연결 정보를 입력해 주세요.'
               : ['HERMES_BUSY', 'HERMES_CONNECT_BUSY', 'HERMES_CONNECT_FINISHING'].includes(code) ? '다른 연결을 마무리하는 중이에요. 잠시 뒤 다시 시도해 주세요.'
                 : error.status === 428 && ENTRY_COPY[code] ? ENTRY_COPY[code]
