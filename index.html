@@ -17,14 +17,14 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.json" />
   <script src="/pwa.js" defer></script>
-  <meta name="description" content="유튜브, 블로그처럼 시작하고 싶은 일을 고르면 크루즈 AI 팀이 꾸려져 첫 결과까지 가져와요. 올리기·보내기 전에는 꼭 확인을 받아요." />
+  <meta name="description" content="대본과 썸네일 시안부터 쇼핑몰 문의 답변까지, 크루즈 AI 팀과 준비하세요." />
   <title>크루즈 — 고르면 움직이는 AI 팀</title>
   <link rel="canonical" href="https://crws.ai/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="크루즈" />
   <meta property="og:locale" content="ko_KR" />
   <meta property="og:title" content="크루즈, 내 일을 도와주는 AI 팀" />
-  <meta property="og:description" content="유튜브부터 블로그까지. 하고 싶은 일을 고르면 첫 결과를 준비해요." />
+  <meta property="og:description" content="영상 대본부터 주문 정리까지, 내 AI와 업무 도구를 연결해 팀에 맡겨 보세요." />
   <meta property="og:url" content="https://crws.ai/" />
   <meta property="og:image" content="https://crws.ai/assets/og-image.png?v=4130e0f5" />
   <meta property="og:image:type" content="image/png" />
@@ -33,7 +33,7 @@
   <meta property="og:image:alt" content="크루즈 로고와 네 명의 AI 직원, 내 일을 도와주는 AI 팀" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="크루즈, 내 일을 도와주는 AI 팀" />
-  <meta name="twitter:description" content="유튜브부터 블로그까지. 하고 싶은 일을 고르면 첫 결과를 준비해요." />
+  <meta name="twitter:description" content="영상 대본부터 주문 정리까지, 내 AI와 업무 도구를 연결해 팀에 맡겨 보세요." />
   <meta name="twitter:image" content="https://crws.ai/assets/og-image.png?v=4130e0f5" />
   <meta name="twitter:image:alt" content="크루즈 로고와 네 명의 AI 직원, 내 일을 도와주는 AI 팀" />
   <meta name="theme-color" content="#faf9f6" />
@@ -69,8 +69,12 @@
       <a href="/demo/">가입 없이 둘러보기</a>
     </aside>
     <div class="hero-copy">
-      <h1 id="hero-h"><img class="h1-mark" src="/assets/sidekick-mark.svg" width="64" height="64" alt=""><span>크루즈<img class="entry-face" src="/assets/product-story/01-idea.jpg" width="60" height="60" alt="">,</span><br><span class="entry-roll"><span id="entry-line"><span>내 일을</span> 도와주는 AI 팀</span> <img class="entry-face" id="entry-icon" src="/assets/product-story/02-plan.jpg" width="60" height="60" alt=""></span></h1>
-      <p class="lead">유튜브부터 블로그까지. 하고 싶은 일을 고르면 첫 결과를 준비해요.</p>
+      <h1 id="hero-h"><img class="h1-mark" src="/assets/sidekick-mark.svg" width="64" height="64" alt=""><span>크루즈<img class="entry-face" src="/assets/product-story/01-idea.jpg" width="60" height="60" alt="">,</span><br><span class="entry-roll"><span id="entry-line"><span>유튜브 영상 대본을</span> 쓰는 AI 팀</span> <img class="entry-face" id="entry-icon" src="/assets/product-story/03-record.jpg" width="60" height="60" alt=""></span></h1>
+      <p class="lead">영상 대본부터 주문 정리까지, 내 AI와 업무 도구를 연결해 팀에 맡겨 보세요.</p>
+      <div class="roll-controls" hidden>
+        <button type="button" id="roll-pause" aria-label="업무 전환 일시 정지">Ⅱ</button>
+        <button type="button" id="roll-next" aria-label="다음 업무">→</button>
+      </div>
       <form id="entry-login" action="/login/" class="ph-no-capture">
         <label for="entry-value">로그인 또는 계정 만들기</label>
         <input id="entry-value" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="휴대폰 번호 또는 이메일 주소" aria-describedby="entry-help" maxlength="254">
@@ -90,8 +94,8 @@
     <span id="how" class="story-sr-only" aria-hidden="true"></span><span id="principles" class="story-sr-only" aria-hidden="true"></span>
     <div class="wrap-wide">
       <div class="sec-head" data-reveal>
-        <h2 class="section-h" id="moments-h">기능을 찾지 말고, <br>지금 상황을 말해 주세요</h2>
-        <p class="section-p">팀이 다음 할 일을 준비해 와요. 올리기·보내기처럼 되돌리기 어려운 일은 먼저 물어봐요.</p>
+        <h2 class="section-h" id="moments-h">쇼츠 한 편, <br>주제부터 함께 골라요</h2>
+        <p class="section-p">주제를 정하고 첫 장면을 검토한 뒤, 막힌 단계만 다시 시작해요.</p>
       </div>
       <div class="preview-track">
         <a href="#film" class="entry-preview" aria-label="크루즈 앱 소개 영상으로 이동">
@@ -107,8 +111,8 @@
         <li class="moment cloud-dried-rose" data-reveal>
           <div class="moment-copy">
             <p class="moment-when"><span class="moment-no">01</span>고를 게 생기면</p>
-            <h3>길게 묻지 않고, <br>고를 것만 짧게 물어요</h3>
-            <p>조사한 내용을 먼저 말하고, 추천 하나를 표시한 선택지를 보여 줘요. 마음에 드는 게 없으면 직접 써도 돼요.</p>
+            <h3>이번 영상은 <br>어떤 이야기로 갈까요?</h3>
+            <p>팀이 찾아본 기사와 추천 주제를 함께 보여 줘요. 다른 아이디어를 직접 적어도 돼요.</p>
           </div>
           <figure class="moment-stage">
             <figcaption class="moment-cap"><span>실제 앱 화면</span></figcaption>
@@ -122,8 +126,8 @@
         <li class="moment cloud-apricot-evening" data-reveal>
           <div class="moment-copy">
             <p class="moment-when"><span class="moment-no">02</span>결과가 나오면</p>
-            <h3>결과는 카드 한 장으로, <br>참고 자료는 한 줄로</h3>
-            <p>무엇을 했는지 한 문장으로 말하고, 결과는 다시 열어 볼 수 있는 카드로 남겨요. 참고한 자료는 한 줄로 접어 둬요.</p>
+            <h3>시선을 잡는 첫 장면, <br>근거까지 확인해요</h3>
+            <p>쇼츠의 도입부를 분석한 카드를 열어 보세요. 참고 자료도 함께 살펴볼 수 있어요.</p>
           </div>
           <figure class="moment-stage">
             <figcaption class="moment-cap"><span>실제 앱 화면</span></figcaption>
@@ -137,8 +141,8 @@
         <li class="moment cloud-rosy-mist" data-reveal>
           <div class="moment-copy">
             <p class="moment-when"><span class="moment-no">03</span>일이 막혔을 때</p>
-            <h3>멈춘 곳을 숨기지 않고, <br>다음에 할 일을 보여 줘요</h3>
-            <p>어느 단계에서 왜 멈췄는지 말하고, 다시 실행하거나 건너뛰거나 처음부터 할 수 있게 해요. 이미 만든 것은 그대로 남아요.</p>
+            <h3>소리 작업에서 멈추면 <br>그 단계부터 다시</h3>
+            <p>내레이션이나 배경음 작업이 멈추면 남아 있는 음원을 확인하고 다시 시도할 수 있어요.</p>
           </div>
           <figure class="moment-stage">
             <figcaption class="moment-cap"><span>실제 앱 화면</span></figcaption>
@@ -153,9 +157,34 @@
     </div>
   </section>
 
+  <template id="camp-art">
+    <figure class="camp">
+      <svg viewBox="0 0 480 180" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+        <rect width="480" height="180" fill="#54658E"/>
+        <circle cx="352" cy="70" r="42" fill="#ffe1ac"/>
+        <path fill="#a185a0" d="M0 80Q74 42 140 85T310 83T480 72V180H0"/>
+        <path fill="#455075" d="M0 110L109 61L180 107L255 79L373 113L480 70V180H0"/>
+        <path fill="#232e4c" d="M0 122Q147 134 256 120T480 116V180H0"/>
+        <path fill="#17233b" d="M15 138l23-50h-9l18-44 18 44h-9l22 50M398 129l24-57h-9l18-49 19 49h-9l26 57M377 131l20-54 20 54"/>
+        <g class="tent">
+          <path stroke="#ffe1ac" d="M196 154L277 64L396 152" fill="none"/>
+          <path fill="#ffd28a" d="M207 151L277 64L337 148Z"/>
+          <path fill="#bc6045" d="M277 64L338 76L383 142L337 148Z"/>
+          <path fill="#713e46" d="M241 150L278 82L291 149Z"/>
+          <path fill="#fff1cb" d="M278 82L316 141L291 149Z"/>
+        </g>
+        <g class="lantern">
+          <path d="M149 118v-8a11 11 0 1 1 22 0v8" fill="none" stroke="#17233b" stroke-width="4"/>
+          <rect x="149" y="119" width="22" height="27" rx="6" fill="#ffedb5"/>
+          <path d="M144 120h32l-8-8h-16zm2 23h28v6h-28z" fill="#d27b48"/>
+        </g>
+        <path stroke="#fff1cb" stroke-width="3" stroke-linecap="round" d="M85 48h.1M125 22h.1M197 43h.1M268 22h.1M400 37h.1M162 54h.1"/>
+      </svg>
+    </figure>
+  </template>
   <section class="day" id="day" aria-labelledby="day-h">
     <div class="wrap-wide">
-      <div class="sec-head"><h2 class="section-h" id="day-h">크루즈 팀과 보내는 하루</h2><p class="section-p">하고 싶은 일을 고르고, 팀이 일하는 모습을 살펴보세요.</p></div>
+      <div class="sec-head"><h2 class="section-h" id="day-h">크루즈 팀과 보내는 하루</h2><p class="section-p">업무를 고르면 요청부터 검토까지 보여 드려요. 수치와 자료는 모두 예시예요.</p></div>
         <div class="goal-picker" id="goals" role="group" aria-label="무엇을 시작할까요?">
           <!-- goals:start -->
           <ul class="goal-chips day-goals" aria-label="시작할 일 고르기">
@@ -205,29 +234,27 @@
       <picture><source media="(max-width: 700px)" srcset="/assets/landing-app/office-poster-m.jpg" width="640" height="1146"><img src="/assets/landing-app/office-poster.jpg" width="1280" height="714" alt="" loading="lazy" decoding="async"></picture>
       <video data-band-motion data-src="/assets/landing-app/office.mp4" data-src-m="/assets/landing-app/office-m.mp4" width="1280" height="714" muted loop playsinline preload="none" tabindex="-1"></video>
     </div>
-    <p class="band-line">내가 쉬는 동안에도,<br>팀은 일을 이어가요.</p>
+    <p class="band-line">시간을 정해 두면,<br>보고를 루틴으로.</p>
   </div>
 
-  <!-- Film (#6793): the release build's real screens one after another, 20 seconds, no sound: the office,
-       a request taken in full, an answer, a short question, a result, an honest stop, what was learned.
-       Made by assets/landing-app/build.py from build 519's captures; no stock footage and no actors.
+  <!-- Silent illustrative workflow, rendered by assets/landing-app/story.cjs.
        Nothing of it loads until it is played: a still (the -m cut on a phone), and the video's own
        controls without script. With landing.js a play button covers the still, a tap plays the film
        with its controls, and it pauses once scrolled away. -->
   <section class="film-feature" id="film" aria-labelledby="film-h">
     <div class="wrap-wide">
       <div class="sec-head" data-reveal>
-        <h2 class="section-h" id="film-h">말로 맡기고, 확인만 하면 돼요</h2>
-        <p class="section-p">지금 앱의 실제 화면을 이어 붙였어요. 맡기고, 묻고, 결과를 받고, 막히면 알려 주는 흐름이에요.</p>
+        <h2 class="section-h" id="film-h">첫 캠핑 영상의 대본이 나오기까지</h2>
+        <p class="section-p">주제 후보 중 장비 편을 고르고, 랜턴을 켜는 첫 장면과 썸네일 문구를 검토해요.</p>
       </div>
       <figure class="film-frame" data-reveal>
         <picture class="film-poster"><source media="(max-width: 700px)" srcset="/assets/landing-app/app-film-poster-m.jpg" width="640" height="1146"><img src="/assets/landing-app/app-film-poster.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"></picture>
-        <video class="film-video" data-film controls preload="none" playsinline width="1280" height="720" aria-label="실제 앱 화면 영상: 사무실 홈, 일을 맡기는 대화, 답, 짧은 선택 질문, 결과 카드, 멈춘 단계 안내, 직원이 기억한 것과 능력을 차례로 보여 줘요. 20초, 소리 없음.">
+        <video class="film-video" data-film controls preload="none" playsinline width="1280" height="720" aria-label="캠핑 영상 기획 업무 예시. 주제, 장면, 대본과 썸네일 검토. 24초, 소리 없음.">
           <source src="/assets/landing-app/app-film-m.mp4" type="video/mp4" media="(max-width: 700px)">
           <source src="/assets/landing-app/app-film.mp4" type="video/mp4">
         </video>
-        <button class="film-play" type="button" aria-label="실제 앱 화면 영상 재생, 20초" hidden><span class="film-play-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7Z" fill="currentColor"/></svg></span><span class="film-play-label">영상 보기 · 0:20</span></button>
-        <figcaption class="film-note">실제 앱 화면 · 출시 빌드에서 캡처</figcaption>
+        <button class="film-play" type="button" aria-label="업무 예시 재생, 24초" hidden><span class="film-play-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7Z" fill="currentColor"/></svg></span><span class="film-play-label">영상 보기 · 0:24</span></button>
+        <figcaption class="film-note">업무 예시 · 한국어 · 24초</figcaption>
       </figure>
     </div>
   </section>
@@ -250,8 +277,8 @@
         </figure>
       </div>
       <div class="trust-copy">
-      <h2 class="section-h" id="trust-h" data-reveal>필요할 때만 꺼내 보고,<br>확인하면 팀이 이어가요.</h2>
-      <ul class="trust-list"><li><span class="trust-ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>되돌리기 어려운 일은 먼저 물어봐요</b><p>올리기, 보내기, 결제, 삭제는 확인을 받은 뒤에만 해요.</p></div></li><li><span class="trust-ico" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span><div><b>내 자료는 내 공간에만</b><p>사용자마다 따로 나뉜 공간에서 일하고, 다른 사람의 자료와 섞이지 않아요.</p></div></li><li><span class="trust-ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M6.5 9.5 9.5 6.5M7 4.5l1-1a3 3 0 0 1 4.2 4.2l-1 1M9 11.5l-1 1a3 3 0 0 1-4.2-4.2l1-1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><div><b>연결은 필요할 때만</b><p>서비스 연결은 일하다 필요할 때 물어보고, 언제든 끊을 수 있어요.</p></div></li><li><span class="trust-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="9" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="15.5" cy="12" r="1.2" fill="currentColor"/></svg></span><div><b>로그인 비밀번호는 받지 않아요</b><p>크루즈 로그인엔 비밀번호가 없고, Apple·Google·네이버 같은 로그인 비밀번호도 받지 않아요. 연결에 필요한 정보는 암호화해 보관해요.</p></div></li><li><span class="trust-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 12s3-5.5 8.5-5.5 8.5 5.5 8.5 5.5-3 5.5-8.5 5.5S3.5 12 3.5 12Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 19 19 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><div><b>데이터를 팔거나 광고에 쓰지 않아요</b><p>내 자료와 결과물을 다른 곳에 팔지 않고, AI 학습이나 광고에도 쓰지 않아요.</p></div></li><li><span class="trust-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V5.2h5V7M6.5 7l.8 11.3a1.8 1.8 0 0 0 1.8 1.7h5.8a1.8 1.8 0 0 0 1.8-1.7L17.5 7M10.2 10.8v5.4M13.8 10.8v5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>언제든 지울 수 있어요</b><p>지운 자료는 바로 작업에서 빠져요. 계정과 데이터 삭제도 앱에서 요청할 수 있고, 30일 뒤 지워져요.</p></div></li></ul>
+      <h2 class="section-h" id="trust-h" data-reveal>어떤 자료를 볼지,<br>무엇을 맡길지 정하세요.</h2>
+      <ul class="trust-list"><li><span class="trust-ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>되돌리기 어려운 일은 먼저 물어봐요</b><p>확인 요청에서 대상과 내용을 살펴보세요. 초안을 검토하는 것만으로 게시되거나 결제되지 않아요.</p></div></li><li><span class="trust-ico" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span><div><b>내 자료는 내 공간에만</b><p>사용자마다 따로 나뉜 공간에서 일하고, 다른 사람의 자료와 섞이지 않아요.</p></div></li><li><span class="trust-ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M6.5 9.5 9.5 6.5M7 4.5l1-1a3 3 0 0 1 4.2 4.2l-1 1M9 11.5l-1 1a3 3 0 0 1-4.2-4.2l1-1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><div><b>연결은 필요할 때만</b><p>YouTube 채널처럼 연결할 수 있는 서비스와 읽기 권한을 확인하세요. 서비스 연결 화면에서 해제할 수 있어요.</p></div></li><li><span class="trust-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="9" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="15.5" cy="12" r="1.2" fill="currentColor"/></svg></span><div><b>로그인 비밀번호는 받지 않아요</b><p>크루즈 로그인엔 비밀번호가 없고, Apple·Google·네이버 같은 로그인 비밀번호도 받지 않아요. 연결에 필요한 정보는 암호화해 보관해요.</p></div></li><li><span class="trust-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 12s3-5.5 8.5-5.5 8.5 5.5 8.5 5.5-3 5.5-8.5 5.5S3.5 12 3.5 12Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 19 19 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><div><b>데이터를 팔거나 광고에 쓰지 않아요</b><p>내 자료와 결과물을 다른 곳에 팔지 않고, AI 학습이나 광고에도 쓰지 않아요.</p></div></li><li><span class="trust-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V5.2h5V7M6.5 7l.8 11.3a1.8 1.8 0 0 0 1.8 1.7h5.8a1.8 1.8 0 0 0 1.8-1.7L17.5 7M10.2 10.8v5.4M13.8 10.8v5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>언제든 지울 수 있어요</b><p>지운 자료는 바로 작업에서 빠져요. 계정과 데이터 삭제도 앱에서 요청할 수 있고, 30일 뒤 지워져요.</p></div></li></ul>
       </div>
     </div>
     <p class="safety-policy">자세한 기준은 <a href="/privacy/">개인정보처리방침</a>과 <a href="/terms/">이용약관</a>에서 확인하세요.</p>
@@ -271,7 +298,7 @@
     <div class="wrap">
       <div class="pricing-head" data-reveal>
         <h2 class="section-h" id="pricing-h">첫 업무부터, Free로.</h2>
-        <p class="section-p">가입하면 결제수단 없이 <b>Free</b>로 시작해요. 일이 늘면 사용량과 동시에 맡길 일의 수에 맞춰 고르세요.</p>
+        <p class="section-p">가입하면 결제수단 없이 <b>Free</b>로 시작해요. 내 AI 계정에서 부담하는 비용은 제외돼도 크루즈 업무 공간 사용량은 차감돼요.</p>
       </div>
       <ul class="plan-rows" id="plans" data-reveal>
         <li><a class="plan-row" href="/membership/?plan=free"><span class="plan-row-name"><b>Free</b><small>결제수단 없이 시작</small></span><span class="plan-row-price"><b>무료</b></span><span class="goal-go" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
@@ -292,12 +319,24 @@
       <h2 class="section-h" id="faq-h" data-reveal>궁금한 점이 있나요?</h2>
       <div data-reveal-group>
         <details open>
-          <summary>AI 비서 앱과 뭐가 다른가요?</summary>
-          <p>답만 주는 게 아니라 고른 일을 끝까지 진행해요. 확인이 필요한 일만 진행하기 전에 물어봐요.</p>
+          <summary>이미 결제한 AI를 쓸 수 있나요?</summary>
+          <p>AI 연결 화면에서 지원하는 계정이나 키를 연결하세요. 구독 외에 사용료가 따로 들 수 있어요.</p>
         </details>
         <details>
-          <summary>무엇을 준비해야 하나요?</summary>
-          <p>하고 싶은 일만 고르면 돼요. 서비스 연결처럼 필요한 건 일하면서 그때 물어봐요. <a href="/use/">시작할 수 있는 일을 살펴보세요.</a></p>
+          <summary>쇼핑몰 주문도 바꿔 주나요?</summary>
+          <p>스마트스토어·쿠팡 예시는 제공한 주문표와 문의를 정리한 거예요. 주문 변경과 답변 발송은 판매자 센터에서 직접 하세요.</p>
+        </details>
+        <details>
+          <summary>영상 제작과 SNS 게시는 어디까지 되나요?</summary>
+          <p>유튜브 대본, 릴스 자막, 틱톡 문구를 준비할 수 있어요. 예시의 영상은 직접 제작한 시연물이에요. 자동 편집이나 동시 게시를 뜻하지 않아요.</p>
+        </details>
+        <details>
+          <summary>광고비가 자동으로 바뀌나요?</summary>
+          <p>아니요. 성과표를 바탕으로 조정안을 만들고, 실제 변경은 광고 관리자에서 직접 해요.</p>
+        </details>
+        <details>
+          <summary>가입하면 무엇부터 하나요?</summary>
+          <p>웹에서 입장을 마치면 유튜브 프로젝트를 시작하거나 대화에 자료를 붙여 초안을 요청하세요. <a href="/use/">시작할 수 있는 일을 살펴보세요.</a></p>
         </details>
         <details>
           <summary>어떤 AI로 일하나요?</summary>
@@ -329,12 +368,7 @@
 
   <!-- 6. Closing: the same one action as the hero. -->
   <section class="start" id="start" aria-labelledby="start-h">
-    <h2 class="section-h" id="start-h" data-reveal>하고 싶던 일,<br>함께 시작해요.</h2>
-    <form class="start-form" action="/demo/" method="get" data-private>
-      <label for="start-goal" class="story-sr-only">시작하고 싶은 일</label>
-      <div class="start-input-row"><input id="start-goal" type="text" placeholder="무엇을 시작할까요?" autocomplete="off" maxlength="120"><button type="submit" aria-label="추천한 일로 시작하기">↑</button></div>
-      <p class="start-recommendation" id="start-recommendation" role="status" aria-live="polite">하고 싶은 일을 쓰거나 아래에서 골라보세요.</p>
-    </form>
+    <h2 class="section-h" id="start-h" data-reveal>이번 주엔<br>어떤 일부터 맡길까요?</h2>
     <div>
       <!-- closing-goals:start -->
       <ul class="goal-chips centered" aria-label="시작할 수 있는 일">

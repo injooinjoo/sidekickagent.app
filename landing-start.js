@@ -2,6 +2,7 @@
 // account details, form values and the authentication sheet belong to auth.js.
 globalThis.crwsHome = (() => {
   const home = {
+    stories: fetch('/day.json').then(r => r.ok ? r.json() : null).catch(() => null),
     t: (key, args) => key.replace(/{{(\w+)}}/g, (_, name) => args[name]),
     translate: () => {},
   };
@@ -53,39 +54,6 @@ globalThis.crwsHome = (() => {
   return home;
 })();
 
-/* The input is classified locally. Never send its text to a URL, storage or analytics. */
-(function () {
-  'use strict';
-  var form = document.querySelector('.start-form'); if (!form) return;
-  var field = document.getElementById('start-goal'), hint = document.getElementById('start-recommendation');
-  var goals = [
-    ['youtube','유튜브 시작하기',['유튜브','영상','채널','대본','youtube','video','channel','script','動画','チャンネル','台本']],
-    ['blog','블로그 시작하기',['블로그','네이버','워드프레스','글쓰기','글','blog','wordpress','naver','ブログ','記事']],
-    ['instagram','인스타 콘텐츠 만들기',['인스타','릴스','콘텐츠','instagram','reels','インスタ','リール']],
-    ['store-cs','스토어 문의 정리하기',['스토어','문의','고객','상담','store','customer','inquiry','inquiries','ショップ','問い合わせ']],
-    ['briefing','아침 브리핑 받기',['아침','브리핑','뉴스','briefing','news','ブリーフィング','ニュース']],
-    ['price-watch','가격 변동 지켜보기',['가격','시세','price','価格','値段']],
-    ['real-estate','임장 자료 정리하기',['임장','부동산','아파트','property','real estate','物件','不動産']],
-    ['tax','경비 정리하기',['경비','세금','영수증','expense','receipt','tax','経費','領収書','税金']]
-  ];
-  function match() {
-    var text = field.value.toLocaleLowerCase(), best = null, score = 0;
-    goals.forEach(function (goal) { goal[2].forEach(function (word) { if (text.includes(word) && word.length > score) { score = word.length; best = goal; } }); });
-    return best;
-  }
-  function suggest() {
-    const goal = match(), t = crwsHome.t;
-    hint.textContent = goal ? t('추천: {{goal}}', { goal: t(goal[1]) }) : t('아래에서 고르거나, 예시를 먼저 눌러보세요.');
-  }
-  field.addEventListener('input', suggest);
-  crwsHome.ready?.then(() => { if (field.value) suggest(); });
-  form.addEventListener('submit',function (event) {
-    event.preventDefault(); var goal = match(), slug = goal ? goal[0] : 'unmatched';
-    try { if (window.SidekickWebAnalytics) window.SidekickWebAnalytics.track('use_case_selected',{task_type:slug,source:'landing_closing'}); } catch (_) {}
-    location.assign(goal ? '/use/' + goal[0] + '/' : '/demo/');
-  });
-})();
-
 /* Keep the contact only in the two inputs. The existing sheet owns validation,
    human verification, code delivery, social login and the session. */
 (function () {
@@ -107,6 +75,12 @@ globalThis.crwsHome = (() => {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = window.matchMedia('(max-width: 700px)');
   const track = document.querySelector('.preview-track');
+  const film = document.querySelector('[data-film]');
+  film.addEventListener('error', () => {
+    const frame = film.closest('.film-frame');
+    frame.classList.remove('is-playing');
+    frame.querySelector('.film-play').hidden = false;
+  }, true);
   const preview = track.querySelector('video');
   const toggle = track.querySelector('button');
   let visible = false;
@@ -175,28 +149,53 @@ globalThis.crwsHome = (() => {
   apps.addEventListener('click', () => { notice.hidden = !notice.hidden; });
   const line = document.getElementById('entry-line');
   const icon = document.getElementById('entry-icon');
-  const examples = [['내 일을', '도와주는 AI 팀', '02-plan'], ['일정을', '정리하는 AI 팀', '09-remind'],
-    ['영상을', '기획하는 AI 팀', '03-record'], ['자료를', '찾는 AI 팀', '08-explore']];
-  let current = 0;
+  const controls = hero.querySelector('.roll-controls');
+  const pause = document.getElementById('roll-pause');
+  const next = document.getElementById('roll-next');
+  let examples = [], current = 0, stopped = false, moving = false;
   const roll = line.parentElement;
-  async function rotate() {
-    if (document.hidden || reduced.matches || document.activeElement === field || document.body.classList.contains('past-entry')) return;
-    if (roll.animate) {
-      const exit = roll.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-.32em)' }],
-        { duration: 160, easing: 'ease-in', fill: 'forwards' });
-      await exit.finished;
-      exit.cancel();
-      if (document.hidden || reduced.matches || document.activeElement === field) return;
-    }
-    current = (current + 1) % examples.length;
-    const [subject, title, image] = examples[current];
-    const first = document.createElement('span');
-    first.textContent = crwsHome.t(subject);
-    line.replaceChildren(first, ' ' + crwsHome.t(title));
-    icon.src = '/assets/product-story/' + image + '.jpg';
-    roll.animate?.([{ opacity: 0, transform: 'translateY(.32em)' }, { opacity: 1, transform: 'none' }],
-      { duration: 240, easing: 'ease-out' });
+  const idle = () => document.hidden || reduced.matches || stopped ||
+    document.activeElement === field || document.body.classList.contains('past-entry');
+
+  function setStopped(value) {
+    stopped = value;
+    pause.textContent = stopped ? '▶' : 'Ⅱ';
+    pause.setAttribute('aria-label', crwsHome.t(stopped ? '업무 전환 재생' : '업무 전환 일시 정지'));
   }
+  async function rotate(manual = false) {
+    if (!examples.length || moving || (!manual && idle())) return;
+    moving = true;
+    try {
+      if (!reduced.matches && roll.animate) {
+        const exit = roll.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-.32em)' }],
+          { duration: 160, easing: 'ease-in', fill: 'forwards' });
+        await exit.finished;
+        exit.cancel();
+        if (!manual && idle()) return;
+      }
+      current = (current + 1) % examples.length;
+      const [id, { hero: [subject, title, image] }] = examples[current];
+      const first = line.firstElementChild;
+      first.textContent = crwsHome.t(subject);
+      line.replaceChildren(first, ' ' + crwsHome.t(title));
+      icon.src = '/assets/product-story/' + image + '.jpg';
+      document.getElementById('hero-h').setAttribute('aria-label', crwsHome.t('크루즈') + ', ' + line.textContent);
+      if (manual) {
+        hero.dispatchEvent(new CustomEvent('briefselected', { detail: id }));
+      }
+      if (!reduced.matches) roll.animate?.([{ opacity: 0, transform: 'translateY(.32em)' }, { opacity: 1, transform: 'none' }],
+        { duration: 240, easing: 'ease-out' });
+    } finally { moving = false; }
+  }
+  Promise.all([crwsHome.stories, crwsHome.ready]).then(([stories]) => {
+    examples = Object.entries(stories || {}).filter(([, item]) => item.hero);
+    if (examples.length < 2) return;
+    controls.hidden = false;
+    pause.hidden = reduced.matches;
+    reduced.addEventListener('change', () => { pause.hidden = reduced.matches; });
+    pause.addEventListener('click', () => setStopped(!stopped));
+    next.addEventListener('click', () => { setStopped(true); rotate(true); });
+  });
   let timer;
   window.addEventListener('pageshow', () => { timer = setInterval(rotate, 3000); });
   window.addEventListener('pagehide', () => { field.value = ''; clearInterval(timer); });

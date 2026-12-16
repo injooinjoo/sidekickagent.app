@@ -169,3 +169,45 @@ html:lang(ja) .product-story .home :is(h1, h2, h3, h4, p, b, li, summary) {
   html:lang(ja) .product-story .site-header .nav { gap: 8px; }
   html:lang(ja) .product-story .site-header #account-pill { padding-inline: 8px; }
 }
+
+/* Preserve the login anchor while longer job names roll through the heading. */
+#hero .hero-copy { position: relative; max-width: 1120px; }
+.roll-controls:not([hidden]) { display: flex; justify-content: center; position: absolute; width: 100%; }
+.roll-controls button { background: none; color: var(--muted); border: 0; width: 44px; height: 44px; font: inherit; cursor: pointer; }
+@media (max-width: 700px) {
+  #hero h1 { font-size: clamp(28px, 9.3vw, 44px); }
+  #entry-login, #entry-work { margin-top: 46px; }
+  :lang(en) #hero h1 { font-size: min(8.6vw, 44px); }
+}
+@media (min-width: 701px) and (max-width: 980px) {
+  :lang(en) #hero h1, :lang(ja) #hero h1 { font-size: 4.6vw; }
+}
+.product-story .day-sample.sample-work { max-height: none; height: auto; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.sample-work .thread-head { display: flex; align-items: center; gap: 10px; }
+.sample-work img.avatar { width: 36px; height: 36px; border-radius: 50%; }
+.sample-work .badge { margin-left: auto; }
+.sample-lines { list-style: none; padding: 0; margin: 0; }
+.sample-lines li { padding: 9px 0; }
+.sample-lines li + li { border-top: 1px solid var(--line); }
+.sample-bar { display: block; height: 6px; border-radius: 6px; margin-top: 6px; background: var(--work); }
+.camp { position: relative; margin: 0 0 6px; border-radius: 14px; overflow: hidden; }
+.camp svg { display: block; width: 100%; max-height: 154px; }
+.camp .lantern { filter: drop-shadow(0 0 10px #ffc45c); }
+.camp.product .lantern { transform-origin: 160px 126px; transform: translate(80px,-28px) scale(2.8); }
+.camp.product .tent { display: none; }
+.camp.portrait { width: 86px; margin-inline: auto; }
+.camp.portrait svg { height: 152px; }
+.camp.portrait .lantern { transform: translate(13px,-5px); }
+.camp.portrait strong { align-items: flex-start; padding-top: 18%; font-size: 12px; text-align: center; background: linear-gradient(#17233bde,transparent 65%); }
+.sample-trend { width: 100%; height: 68px; color: var(--work); }
+@media (prefers-reduced-motion: no-preference) {
+  .is-active .sample-trend path { stroke-dasharray: 1; animation: trace-trend 1s ease-out; }
+  @keyframes trace-trend { from { stroke-dashoffset: 1; } }
+}
+.camp strong { position: absolute; inset: 0; padding: 6%; display: flex; align-items: center; color: white; background: linear-gradient(90deg,#17233be6,transparent 80%); font-size: clamp(16px,1.8vw,26px); line-height: 1.25; text-wrap: balance; }
+@media (prefers-reduced-motion: no-preference) {
+  .is-active .sample-bar { transform-origin: left; animation: grow-bar .65s var(--ease); }
+  .is-active .camp .lantern { animation: light-up 1.4s ease-out; }
+  @keyframes grow-bar { from { transform: scaleX(0); } }
+  @keyframes light-up { from { opacity: .25; filter: none; } }
+}

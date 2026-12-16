@@ -480,6 +480,14 @@
     "mission_id": {
       "type": "opaque_id"
     },
+    "intro_step": {
+      "type": "enum",
+      "values": [
+        "intro_shown",
+        "start_pressed",
+        "input_ready"
+      ]
+    },
     "page": {
       "type": "enum",
       "values": [
@@ -1599,6 +1607,14 @@
       "owner": "server",
       "required": [
         "mission_id"
+      ],
+      "optional": [],
+      "pii": false
+    },
+    "personal_onboarding_step": {
+      "owner": "client",
+      "required": [
+        "intro_step"
       ],
       "optional": [],
       "pii": false
