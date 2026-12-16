@@ -159,8 +159,15 @@ globalThis.crwsHome = (() => {
   const next = document.getElementById('roll-next');
   let examples = [], current = 0, stopped = false, moving = false;
   const roll = line.parentElement;
+  const more = hero.querySelector('.entry-more');
+  function showPreview(item) {
+    const { preview: text, inputs } = item[document.documentElement.lang];
+    const lead = hero.querySelector('.lead');
+    if (lead) { lead.textContent = inputs; lead.removeAttribute('aria-label'); }
+    if (text && more.firstChild.nodeType === Node.TEXT_NODE) more.firstChild.textContent = text + ' ';
+  }
   const idle = () => document.hidden || reduced.matches || stopped ||
-    document.activeElement === field || document.body.classList.contains('past-entry');
+    document.activeElement === field || document.activeElement === more || more.matches(':hover') || document.body.classList.contains('past-entry');
 
   function setStopped(value) {
     stopped = value;
@@ -180,6 +187,7 @@ globalThis.crwsHome = (() => {
       }
       current = (current + 1) % examples.length;
       const [id, item] = examples[current];
+      showPreview(item);
       const { hero: [, , image], companion } = item;
       const [subject, title] = item[document.documentElement.lang]?.hero || item.hero;
       const first = line.firstElementChild;
@@ -193,7 +201,7 @@ globalThis.crwsHome = (() => {
       icon.src = '/assets/landing-app/' + image + '.webp';
       document.getElementById('hero-h').setAttribute('aria-label', crwsHome.t('크루즈') + ', ' + line.textContent + (companion === 'coupang' ? ', ' + name : ''));
       if (manual) {
-        hero.dispatchEvent(new CustomEvent('briefselected', { detail: id }));
+        hero.dispatchEvent(new CustomEvent('briefselected', { detail: { id } }));
       }
       if (!reduced.matches) roll.animate?.([{ opacity: 0, transform: 'translateY(.32em)' }, { opacity: 1, transform: 'none' }],
         { duration: 240, easing: 'ease-out' });
@@ -207,8 +215,9 @@ globalThis.crwsHome = (() => {
       line.replaceChildren(Object.assign(document.createElement('span'), { textContent: local[0] }), ' ' + local[1]);
       document.getElementById('hero-h').setAttribute('aria-label', crwsHome.t('크루즈') + ', ' + line.textContent);
     }
-    hero.querySelector('.entry-more').addEventListener('click', () => {
-      hero.dispatchEvent(new CustomEvent('briefselected', { detail: examples[current][0] }));
+    showPreview(examples[0][1]);
+    more.addEventListener('click', () => {
+      hero.dispatchEvent(new CustomEvent('briefselected', { detail: { id: examples[current][0], preview: true } }));
     });
     controls.hidden = false;
     pause.hidden = reduced.matches;
