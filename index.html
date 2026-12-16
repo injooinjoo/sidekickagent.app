@@ -69,8 +69,16 @@
       <a href="/demo/">가입 없이 둘러보기</a>
     </aside>
     <div class="hero-copy">
-      <h1 id="hero-h"><img class="h1-mark" src="/assets/sidekick-mark.svg" width="64" height="64" alt=""><span>크루즈<img class="entry-face" src="/assets/product-story/01-idea.jpg" width="60" height="60" alt="">,</span><br><span class="entry-roll"><span id="entry-line"><span>유튜브 영상 대본을</span> 쓰는 AI 팀</span> <img class="entry-face" id="entry-icon" src="/assets/product-story/03-record.jpg" width="60" height="60" alt=""></span></h1>
+      <h1 id="hero-h"><img class="h1-mark" src="/assets/sidekick-mark.svg" width="64" height="64" alt=""><span>크루즈<img class="entry-face" src="/assets/product-story/01-idea.jpg" width="60" height="60" alt="">,</span><br><span class="entry-roll"><span id="entry-line"><span>유튜브</span> 대본 써 줘</span> <span class="brand-pair"><img class="entry-face" id="entry-icon" src="/assets/landing-app/youtube.webp" width="60" height="60" alt=""></span></span></h1>
       <p class="lead">영상 대본부터 주문 정리까지, 내 AI와 업무 도구를 연결해 팀에 맡겨 보세요.</p>
+      <template id="brand-meta"><img class="partner-mark" src="/assets/ai/meta.png" alt="Meta"></template>
+      <template id="brand-coupang"><img class="partner-mark" src="/assets/landing-app/coupang.webp" alt="쿠팡"></template>
+      <template id="brand-tiktok">
+        <svg class="partner-mark" viewBox="0 0 32 32" role="img" aria-label="TikTok">
+          <rect width="32" height="32" rx="8" fill="black"/>
+          <path fill="white" d="M17 5h4a6 6 0 0 0 6 6v4a10 10 0 0 1-6-2v7a7.5 7.5 0 1 1-9-7.35v4.2A3.5 3.5 0 1 0 17 20Z"/>
+        </svg>
+      </template>
       <div class="roll-controls" hidden>
         <button type="button" id="roll-pause" aria-label="업무 전환 일시 정지">Ⅱ</button>
         <button type="button" id="roll-next" aria-label="다음 업무">→</button>
@@ -85,23 +93,19 @@
     </div>
     <a class="entry-more" href="#moments">더 알아보기 <span aria-hidden="true">↓</span></a>
   </section>
-  <!-- 2. Moments (#4021, #6793): a situation, the result in one line, and what the app really shows.
-       Situations, not a feature list. Each stage is one of the app's cloud palettes (theme/stagePalettes,
-       owner's HEX), drawn as soft CSS light in styles.css. Each picture is a crop of the release build's own
-       simulator capture (build 519), light and dark; assets/landing-app/build.py makes them. Nothing here is
-       a hand-written conversation. -->
+  <!-- Illustrated order review using the same sample as day.json. -->
   <section class="moments" id="moments" aria-labelledby="moments-h">
     <span id="how" class="story-sr-only" aria-hidden="true"></span><span id="principles" class="story-sr-only" aria-hidden="true"></span>
     <div class="wrap-wide">
       <div class="sec-head" data-reveal>
-        <h2 class="section-h" id="moments-h">쇼츠 한 편, <br>주제부터 함께 골라요</h2>
-        <p class="section-p">주제를 정하고 첫 장면을 검토한 뒤, 막힌 단계만 다시 시작해요.</p>
+        <h2 class="section-h" id="moments-h">스마트스토어와 쿠팡,<br>오늘 밀린 주문은?</h2>
+        <p class="section-p">두 판매처의 주문표를 주면 배송이 늦은 건을 찾고 답변 초안까지 써요.</p>
       </div>
       <div class="preview-track">
-        <a href="#film" class="entry-preview" aria-label="크루즈 앱 소개 영상으로 이동">
+        <a href="#film" class="entry-preview" aria-label="주문 정리 영상 보기">
           <picture>
-            <source media="(max-width: 700px)" srcset="/assets/landing-app/office-poster-m.jpg" width="640" height="1146">
-            <img src="/assets/landing-app/office-poster.jpg" width="1280" height="714" alt="크루즈 앱의 사무실 홈" loading="lazy">
+            <source media="(max-width: 700px)" srcset="/assets/landing-app/orders-poster-m.jpg" width="640" height="1146">
+            <img src="/assets/landing-app/orders-poster.jpg" width="1280" height="714" alt="업무 예시 · 스마트스토어와 쿠팡 주문표 비교" loading="lazy">
           </picture>
           <video muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>
         </a>
@@ -110,47 +114,47 @@
       <ol class="moment-list">
         <li class="moment cloud-dried-rose" data-reveal>
           <div class="moment-copy">
-            <p class="moment-when"><span class="moment-no">01</span>고를 게 생기면</p>
-            <h3>이번 영상은 <br>어떤 이야기로 갈까요?</h3>
-            <p>팀이 찾아본 기사와 추천 주제를 함께 보여 줘요. 다른 아이디어를 직접 적어도 돼요.</p>
+            <p class="moment-when"><span class="moment-no">01</span>주문표 두 장</p>
+            <h3>어느 주문부터 볼까요?</h3>
+            <p>두 파일의 출고 예정일을 비교해 기한이 지난 주문을 먼저 보여 줘요.</p>
           </div>
           <figure class="moment-stage">
-            <figcaption class="moment-cap"><span>실제 앱 화면</span></figcaption>
-            <picture class="app-shot">
-              <source media="(prefers-color-scheme: dark)" type="image/avif" srcset="/assets/landing-app/choice-dark.avif">
-              <source type="image/avif" srcset="/assets/landing-app/choice-light.avif">
-              <img src="/assets/landing-app/choice-light.jpg" width="460" height="422" alt="실제 앱 화면: 직원이 기사에서 확인한 내용을 말하고 이번 영상 주제를 묻자, 추천 표시가 붙은 주제 선택지와 직접 입력 칸이 아래에 뜬 모습" loading="lazy" decoding="async">
-            </picture>
+            <figcaption class="moment-cap"><span>업무 예시</span></figcaption>
+            <div class="order-proof">
+              <div><img src="/assets/landing-app/smartstore.webp" width="56" height="56" alt="" loading="lazy"><span>스마트스토어 · 18건</span></div>
+              <div><img src="/assets/landing-app/coupang.webp" width="56" height="56" alt="" loading="lazy"><span>쿠팡 · 12건</span></div>
+              <div><span>총 30건 · 배송 지연 2건</span></div>
+            </div>
           </figure>
         </li>
         <li class="moment cloud-apricot-evening" data-reveal>
           <div class="moment-copy">
-            <p class="moment-when"><span class="moment-no">02</span>결과가 나오면</p>
-            <h3>시선을 잡는 첫 장면, <br>근거까지 확인해요</h3>
-            <p>쇼츠의 도입부를 분석한 카드를 열어 보세요. 참고 자료도 함께 살펴볼 수 있어요.</p>
+            <p class="moment-when"><span class="moment-no">02</span>재고 확인</p>
+            <h3>남은 랜턴은 두 개</h3>
+            <p>늦어진 주문에 남은 수량을 배정할 수 있을지 확인하세요. 실제 재고는 바뀌지 않아요.</p>
           </div>
           <figure class="moment-stage">
-            <figcaption class="moment-cap"><span>실제 앱 화면</span></figcaption>
-            <picture class="app-shot">
-              <source media="(prefers-color-scheme: dark)" type="image/avif" srcset="/assets/landing-app/result-dark.avif">
-              <source type="image/avif" srcset="/assets/landing-app/result-light.avif">
-              <img src="/assets/landing-app/result-light.jpg" width="460" height="714" alt="실제 앱 화면: 쇼츠 첫 장면 분석을 마쳤다는 답 아래에 분석 결과 카드와 접힌 참고 자료 줄이 있는 대화" loading="lazy" decoding="async">
-            </picture>
+            <figcaption class="moment-cap"><span>업무 예시</span></figcaption>
+            <div class="order-proof">
+              <div><img src="/assets/landing-app/lantern.webp" width="56" height="56" alt="" loading="lazy"><span>노을 랜턴 · 잔여 2개</span></div>
+              <div><span>배송 문의 2건</span></div>
+              <div><span>교환 문의 1건</span></div>
+            </div>
           </figure>
         </li>
         <li class="moment cloud-rosy-mist" data-reveal>
           <div class="moment-copy">
-            <p class="moment-when"><span class="moment-no">03</span>일이 막혔을 때</p>
-            <h3>소리 작업에서 멈추면 <br>그 단계부터 다시</h3>
-            <p>내레이션이나 배경음 작업이 멈추면 남아 있는 음원을 확인하고 다시 시도할 수 있어요.</p>
+            <p class="moment-when"><span class="moment-no">03</span>고객 답변</p>
+            <h3>보내기 전에 한 번 더</h3>
+            <p>확인되지 않은 출고일은 약속하지 않아요. 문안을 검토하고 판매자 센터에서 직접 보내세요.</p>
           </div>
           <figure class="moment-stage">
-            <figcaption class="moment-cap"><span>실제 앱 화면</span></figcaption>
-            <picture class="app-shot">
-              <source media="(prefers-color-scheme: dark)" type="image/avif" srcset="/assets/landing-app/stopped-dark.avif">
-              <source type="image/avif" srcset="/assets/landing-app/stopped-light.avif">
-              <img src="/assets/landing-app/stopped-light.jpg" width="460" height="786" alt="실제 앱 화면: 매일 하는 쇼츠 루틴이 내레이션·배경음 단계에서 멈췄다고 알리고, 보관된 음원과 다시 실행 버튼을 보여 주는 화면" loading="lazy" decoding="async">
-            </picture>
+            <figcaption class="moment-cap"><span>업무 예시</span></figcaption>
+            <div class="order-proof">
+              <div><img src="/assets/landing-app/smartstore.webp" width="56" height="56" alt="" loading="lazy"><span>노을 랜턴</span></div>
+              <div><span>출고가 늦어져 죄송합니다. 오늘 중으로 출고일을 안내드릴게요.</span></div>
+              <div><span>발송 전 확인 · 미발송</span></div>
+            </div>
           </figure>
         </li>
       </ol>
@@ -224,17 +228,13 @@
     </div>
   </section>
 
-  <!-- Motion band: an edge-to-edge breath between sections (owner, 2026-10-17), since #6793 the release
-       build's own office home (a real capture, a slow push in) in place of the stock footage.
-       A still first; landing.js loads the muted loop (the -m cut on a phone)
-       only near the window, plays it only while it is on screen, and never
-       under reduced motion, where the still is the whole band. -->
+  <!-- Service illustrations. The poster remains under reduced motion. -->
   <div class="motion-band" id="band-morning">
     <div class="band-media" aria-hidden="true">
-      <picture><source media="(max-width: 700px)" srcset="/assets/landing-app/office-poster-m.jpg" width="640" height="1146"><img src="/assets/landing-app/office-poster.jpg" width="1280" height="714" alt="" loading="lazy" decoding="async"></picture>
-      <video data-band-motion data-src="/assets/landing-app/office.mp4" data-src-m="/assets/landing-app/office-m.mp4" width="1280" height="714" muted loop playsinline preload="none" tabindex="-1"></video>
+      <picture><source media="(max-width: 700px)" srcset="/assets/landing-app/services-poster-m.jpg" width="640" height="1146"><img src="/assets/landing-app/services-poster.jpg" width="1280" height="714" alt="" loading="lazy" decoding="async"></picture>
+      <video data-band-motion data-src="/assets/landing-app/services.mp4" data-src-m="/assets/landing-app/services-m.mp4" width="1280" height="714" muted loop playsinline preload="none" tabindex="-1"></video>
     </div>
-    <p class="band-line">시간을 정해 두면,<br>보고를 루틴으로.</p>
+    <p class="band-line">영상 대본부터<br>주문 정리까지</p>
   </div>
 
   <!-- Silent illustrative workflow, rendered by assets/landing-app/story.cjs.
@@ -244,12 +244,12 @@
   <section class="film-feature" id="film" aria-labelledby="film-h">
     <div class="wrap-wide">
       <div class="sec-head" data-reveal>
-        <h2 class="section-h" id="film-h">첫 캠핑 영상의 대본이 나오기까지</h2>
-        <p class="section-p">주제 후보 중 장비 편을 고르고, 랜턴을 켜는 첫 장면과 썸네일 문구를 검토해요.</p>
+        <h2 class="section-h" id="film-h">주문표에서 답변 초안까지</h2>
+        <p class="section-p">스마트스토어와 쿠팡 주문 30건 중 늦어진 두 건을 찾아 고객에게 보낼 문안을 준비해요.</p>
       </div>
       <figure class="film-frame" data-reveal>
         <picture class="film-poster"><source media="(max-width: 700px)" srcset="/assets/landing-app/app-film-poster-m.jpg" width="640" height="1146"><img src="/assets/landing-app/app-film-poster.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"></picture>
-        <video class="film-video" data-film controls preload="none" playsinline width="1280" height="720" aria-label="캠핑 영상 기획 업무 예시. 주제, 장면, 대본과 썸네일 검토. 24초, 소리 없음.">
+        <video class="film-video" data-film controls preload="none" playsinline width="1280" height="720" aria-label="주문 정리 업무 예시. 주문표 비교, 재고 확인, 답변 초안 검토. 24초, 소리 없음.">
           <source src="/assets/landing-app/app-film-m.mp4" type="video/mp4" media="(max-width: 700px)">
           <source src="/assets/landing-app/app-film.mp4" type="video/mp4">
         </video>

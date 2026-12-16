@@ -108,6 +108,10 @@
 .preview-track.playing video { opacity: 1; }
 .preview-toggle { position: absolute; bottom: 14px; right: 14px; width: 44px; height: 44px; background: var(--on-ink); color: var(--ink); border: 0; border-radius: 50%; cursor: pointer; }
 .entry-roll { display: inline-block; }
+:lang(en) .entry-roll #entry-line { font-size: .86em; }
+@media (max-width: 700px) {
+  :lang(en) .entry-roll #entry-line { font-size: .79em; }
+}
 .product-story.entry-scrolled .site-header { background: var(--on-ink); }
 .entry-scrolled .site-header::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); width: 28px; height: 28px; background: url("/assets/sidekick-mark.svg") center/contain no-repeat; }
 @media (prefers-reduced-motion: no-preference) {
@@ -132,14 +136,14 @@
   #hero #show-apps { top: auto; bottom: 10px; right: 12px; padding: 0 8px; font-size: 12px; }
 }
 
-/* Alternating full-width backgrounds, with the actual app capture beside its explanation. */
+/* Alternating full-width backgrounds, with the order example beside its explanation. */
 .product-story .home #moments { overflow: clip; padding-bottom: 0; }
 #moments::before, #moments .moment-stage::before, #moments .moment-stage::after { content: none; }
 #moments .moment-list { gap: 0; margin-top: 64px; }
 #moments .moment { position: relative; isolation: isolate; padding-block: clamp(48px, 6vw, 88px); }
 #moments .moment:nth-child(odd)::before { content: ""; position: absolute; inset: 0 -50vw; background: var(--on-ink); z-index: -1; }
 #moments .moment-stage { background: transparent; overflow: visible; padding: 0; margin: 0; width: auto; }
-#moments .moment-cap, #moments .moment-when { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; }
+#moments .moment-when { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; }
 #moments .moment-copy h3 { font-size: clamp(25px, 2.8vw, 40px); line-height: 1.2; letter-spacing: -.04em; }
 #moments .moment-copy > p:last-child { line-height: 1.55; }
 @media (min-width: 901px) {
@@ -193,8 +197,7 @@ html:lang(ja) .product-story .home :is(h1, h2, h3, h4, p, b, li, summary) {
 .camp { position: relative; margin: 0 0 6px; border-radius: 14px; overflow: hidden; }
 .camp svg { display: block; width: 100%; max-height: 154px; }
 .camp .lantern { filter: drop-shadow(0 0 10px #ffc45c); }
-.camp.product .lantern { transform-origin: 160px 126px; transform: translate(80px,-28px) scale(2.8); }
-.camp.product .tent { display: none; }
+#moments .moment-cap { max-width: 390px; text-align: left; }
 .camp.portrait { width: 86px; margin-inline: auto; }
 .camp.portrait svg { height: 152px; }
 .camp.portrait .lantern { transform: translate(13px,-5px); }
@@ -211,3 +214,42 @@ html:lang(ja) .product-story .home :is(h1, h2, h3, h4, p, b, li, summary) {
   @keyframes grow-bar { from { transform: scaleX(0); } }
   @keyframes light-up { from { opacity: .25; filter: none; } }
 }
+
+/* Service artwork has transparent edges. Keep the shape of each illustration. */
+#entry-icon {
+  width: 1.38em; height: 1.38em; vertical-align: -.32em; border-radius: 0;
+  margin-left: 0; filter: drop-shadow(0 .07em .07em #14203d24);
+}
+#entry-line > span:first-child { white-space: nowrap; }
+@media (max-width: 700px) {
+  #hero h1 { font-size: min(9vw,44px); line-height: 1.32; }
+  :lang(ja) #hero h1 { font-size: min(8.6vw,44px); }
+}
+@media (min-width:701px) and (max-width:980px) {
+  #hero h1 { font-size: 4.65vw; }
+}
+.service-mark { width: 27px; height: 27px; }
+.sample-work img.avatar { border-radius: 0; background: transparent; }
+.brand-pair { display: inline-flex; align-items: center; flex: none; font-size: 27px; }
+.thread-head .brand-pair { font-size: 36px; }
+.entry-roll .brand-pair { font-size: inherit; vertical-align: -.32em; }
+.partner-mark {
+  width: .89em; height: .89em; margin-left: -.14em; position: relative;
+  object-fit: contain; transform: rotate(7deg); border-radius: 24%;
+  filter: drop-shadow(0 .07em .07em #14203d24);
+}
+.entry-roll .partner-mark { width: 1.16em; height: 1.16em; }
+img.partner-mark[src$="meta.png"] { background: white; padding: .12em; box-sizing: border-box; }
+.camp.product { display: flex; align-items: center; justify-content: center; gap: 10px; background: #f9ecdd; color: #573218; }
+.lantern-product { width: 100px; height: 100px; }
+.order-proof {
+  margin: auto; max-width: 390px; padding: 22px; border-radius: 26px;
+  background: var(--surface,Canvas); color: var(--ink); box-shadow: 0 14px 48px #17233b17;
+  font-size: clamp(16px,1.5vw,20px); font-weight: 600; line-height: 1.5;
+}
+.order-proof > div { display: flex; align-items: center; gap: 12px; padding: 14px 0; }
+.order-proof img { flex: none; filter: drop-shadow(0 4px 5px #17233b17); }
+.order-proof > div + div { border-top: 1px solid var(--line); }
+.order-proof > div:last-child { color: var(--work); font-size: .9em; padding-bottom: 4px; }
+.moment:nth-child(2) .order-proof img { width: 90px; height: 90px; }
+.moment:last-child .order-proof > div:nth-child(2) { font-weight: 400; }

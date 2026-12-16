@@ -7,7 +7,7 @@
   const LABELS = Object.freeze({
     waiting: '로그인을 기다리고 있어요.',
     checking: '연결 확인 중… 실제 테스트 답변을 기다리고 있어요.',
-    verifying: '로그인을 확인했어요. 연결 확인 중… 실제 테스트 답변을 기다리고 있어요.',
+    verifying: '연결 확인 중… 실제 테스트 답변을 기다리고 있어요. 최대 3분 걸릴 수 있어요.',
     retry: '다시 시도'
   });
   const SLOW_DOWN_MS = 5000;
@@ -28,6 +28,8 @@
     if (failure && expired(failure)) return step('expired', { error: failure });
     if (failure && (phase === 'verifying' || !temporary(failure))) return step('failed', { error: failure, retry: phase === 'verifying' });
     if (failure && failures + 1 >= QUIET_FAILURE_LIMIT) return step('failed', { error: failure, retry: true });
+    // After exchange, an incomplete reply cannot authorize another paid probe.
+    if (phase === 'verifying') return step('failed', { retry: true });
     if (result && result.phase === 'authorized') {
       const seconds = Number(result.expires_in_seconds);
       return step('verifying', { busy: true, label: LABELS.verifying, delayMs: 0, resumePhase: 'verifying',

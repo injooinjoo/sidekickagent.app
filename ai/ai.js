@@ -127,7 +127,7 @@
     AI_ENGINE_ACCOUNT_CONNECTION_NOT_SUPPORTED: '이 AI는 계정 로그인 연결을 지원하지 않아요. API 키로 연결해 주세요.',
     AI_ENGINE_OAUTH_CODE_REQUIRED: '로그인 페이지에서 받은 코드를 붙여넣어 주세요.',
     AI_ENGINE_CONNECTION_VERIFICATION_FAILED: '연결 정보를 확인하지 못했어요. 키나 계정을 확인한 뒤 다시 시도해 주세요.',
-    AI_ENGINE_CONNECTION_ANSWER_FAILED: '연결은 됐지만 AI가 테스트 답변을 하지 못했어요. 계정의 사용 한도와 모델을 확인한 뒤 다시 시도해 주세요.',
+    AI_ENGINE_CONNECTION_ANSWER_FAILED: '테스트 답변을 받지 못해 연결을 저장하지 않았어요. 잠시 뒤 다시 시도해 주세요.',
     AI_ENGINE_ACCOUNT_CONNECTION_DENIED: '로그인 페이지에서 연결을 허용하지 않았어요. 다시 시도하려면 허용해 주세요.',
     AI_ENGINE_ACCOUNT_CONNECTION_EXPIRED: '로그인 코드가 만료됐어요. 처음부터 다시 연결해 주세요.',
     AI_ENGINE_ACCOUNT_CONNECTION_FAILED: '계정 연결을 마치지 못했어요. 처음부터 다시 연결해 주세요.',
@@ -1529,6 +1529,23 @@
     flow.timer = setTimeout(() => pollAccount(flow), delay);
   }
 
+  // The server has exchanged the one-use code. Only a successful answer
+  // saves the connection. Retrying uses this flow, never a fresh login.
+  function showAnswerCheck(flow) {
+    flow.onReturn = null;
+    flow.authorizationUrl = '';
+    flow.confirm = el('button', { className: 'ai-button', type: 'button', hidden: true,
+      text: window.SidekickConnectCheck.LABELS.retry, onClick: () => pollAccount(flow) });
+    flow.onExpire = () => {
+      $('connect-body').replaceChildren(el('button', { className: 'ai-button', type: 'button',
+        text: '새 코드 받기', onClick: () => openFlow(flow.provider, flow.method) }));
+    };
+    $('connect-body').replaceChildren(el('div', { className: 'connect-form' }, [
+      el('strong', { text: flow.provider.name + ' 로그인 완료' }),
+      flow.confirm
+    ]));
+  }
+
   // Drawn as ai/connect-check.js says; a failed real-answer check waits for the person's press, never a timer or tab return.
   async function pollAccount(flow) {
     if (!live(flow) || flow.inFlight) return;
@@ -1546,7 +1563,11 @@
       return;
     }
     if (flow.timer) clearTimeout(flow.timer);
-    if (flow.phase === 'failed') { flow.phase = flow.resumePhase || 'verifying'; if (flow.retry) flow.retry.remove(); }
+    if (flow.phase === 'failed') {
+      flow.phase = flow.resumePhase;
+      if (flow.phase === 'verifying') flow.confirm.hidden = true;
+      else flow.confirm.textContent = '연결 확인';
+    }
     flow.inFlight = true;
     verificationStatus(flow, true, flow.phase === 'verifying' ? window.SidekickConnectCheck.LABELS.verifying : '');
     let result = null, failure = null;
@@ -1566,13 +1587,21 @@
     Object.assign(flow, { phase: step.phase, interval: step.interval, expiresAt: step.expiresAt, failures: step.failures, resumePhase: step.resumePhase });
     verificationStatus(flow, step.busy, step.label);
     if (step.phase === 'connected') { await finishFlow(flow, result.connection); return; }
-    if (step.phase === 'verifying') { flow.nextPollAt = 0; pollAccount(flow); return; }
+    if (step.phase === 'verifying') {
+      showAnswerCheck(flow);
+      flow.nextPollAt = 0;
+      pollAccount(flow);
+      return;
+    }
     if (step.phase === 'failed' || step.phase === 'expired') {
       if (!step.retry) stopFlow(flow);
       showFailure(step.error, 'connect-status');
       if (step.phase === 'expired' && flow.onExpire) flow.onExpire();
-      if (step.retry && flow.confirm && live(flow)) flow.confirm.after(flow.retry = el('button', { className: 'ai-button secondary',
-        type: 'button', text: window.SidekickConnectCheck.LABELS.retry, onClick: () => pollAccount(flow) }));
+      if (step.retry && flow.confirm && live(flow)) {
+        if (step.resumePhase === 'verifying') flow.confirm.setAttribute('aria-describedby', 'connect-status');
+        flow.confirm.textContent = window.SidekickConnectCheck.LABELS.retry;
+        flow.confirm.hidden = false;
+      }
       return;
     }
     flow.nextPollAt = Date.now() + step.delayMs;
