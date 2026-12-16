@@ -1,223 +1,337 @@
-/* The approved day story reuses the existing sample renderer and goal data. */
-(function () {
+// Public examples only. No account data, model calls, posting or simulated tool execution.
+(async function () {
   'use strict';
-  var day = document.getElementById('day'), D = window.SidekickDemo;
-  if (!day || !D) return;
-  var reduced = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 701px)');
-  Promise.all([
-    crwsHome.stories,
-    fetch('/roles.json').then(function (r) { if (!r.ok) throw Error('roles'); return r.json(); }),
-    globalThis.crwsHome?.ready,
-  ]).then(function (values) {
-    const t = globalThis.crwsHome?.t || (key => key);
-    var stories = values[0], roles = values[1].roles, links = Array.from(day.querySelectorAll('#goals [data-goal]'));
-    // A missing or unreviewed story leaves the original, usable goal links and demo in place.
-    if (!stories || !roles.every(function (role) { var item = stories[role.slug]; return item && item.scenes.length === 3 && item.scenes.every(function (s) { return !s.draft; }); })) return;
-    // Keep the generated /use/ links as the offline fallback. Only YouTube has a project preset.
-    const picker = day.querySelector('.day-goals');
-    const closing = document.querySelector('#start .goal-chips');
-    for (const [id, item] of Object.entries(stories)) {
-      let link = links.find(a => a.dataset.goal === id);
-      if (!link) {
-        link = D.el('a', 'goal-chip');
-        link.dataset.goal = id;
-        const li = D.el('li');
-        li.append(link);
-        picker.append(li);
-        links.push(link);
-      }
-      if (item.hero) {
-        link.href = item.href;
-        link.dataset.source = 'day_picker';
-        const mark = D.el('img', 'service-mark');
-        mark.src = '/assets/landing-app/' + item.hero[2] + '.webp';
-        mark.alt = '';
-        mark.loading = 'lazy';
-        link.replaceChildren(brandPair(mark, item), t(item.label));
-      }
-      picker.append(link.parentElement);
-      const start = closing.querySelector('[data-goal="' + id + '"]');
-      if (start) {
-        if (item.hero) start.replaceChildren(...link.cloneNode(true).childNodes);
-        closing.append(start.parentElement);
-      } else if (item.hero) {
-        // No separate preset for ads or shorts. Open the matching brief, never submit it.
-        const row = link.parentElement.cloneNode(true);
-        const anchor = row.querySelector('a');
-        anchor.href = '?goal=' + id + '#day';
-        anchor.dataset.source = 'landing_closing';
-        closing.append(row);
-      }
+  const D = window.SidekickDemo;
+  const [data] = await Promise.all([crwsHome.stories, crwsHome.ready]);
+  if (!D || !data?.diner?.ko) return; // Keep generated /use/ links and the offline demo.
+  const lang = document.documentElement.lang;
+  const column = ['ko','en','ja'].indexOf(lang);
+  const tr = text => {
+    if (typeof text === 'number') return text.toLocaleString(lang);
+    const parts = text.split('/');
+    return parts.length === 3 ? parts[column] : text;
+  };
+  const $ = selector => document.querySelector(selector);
+  const { el } = D;
+  function button(text, fn) {
+    const node = el('button','goal-chip',text);
+    node.type = 'button';
+    node.addEventListener('click', fn);
+    return node;
+  }
+  function title(node, text) {
+    node.textContent = tr(text);
+    node.removeAttribute('aria-label');
+  }
+  const base = '/assets/landing-app/';
+  const day = $('#day'), picker = $('#goals'), stage = $('.day-story');
+  const live = $('#day-live'), form = $('#goal-form'), input = $('#goal-text');
+  const examples = Object.keys(data).filter(id => data[id][lang]);
+  const featured = ['diner','shop','real-estate','tax','youtube'];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const names = ['자료 확인/Inputs/資料確認','분석/Findings/分析','제작/Draft/制作','검토/Review/確認','후속/Follow-up/次回'].map(tr);
+  const owners = ['팀장/Team lead/チーム長','분석 담당/Analyst/分析担当','기획 담당/Planner/企画担当','내 확인 필요/Your review/要確認','팀장/Team lead/チーム長'].map(tr);
+  const fields = ['inputs','finding','plan','review','next'];
+  const disclosure = tr('업무 시연 · 가상 자료/Korean examples · fictional data/韓国の業務例・架空データ');
+  const order = $('.order-example');
+  const film = $('#film');
+  // Reuse the order film and its accessible transcript only on demand.
+  order.append(film);
+  $('#band-morning').after(order);
+  order.addEventListener('toggle', () => {
+    if (!order.open) order.querySelectorAll('video').forEach(v => v.pause());
+  });
+  function revealFilm() {
+    order.open = true;
+    film.scrollIntoView({block:'start'});
+  }
+  addEventListener('hashchange', () => { if (location.hash === '#film') revealFilm(); });
+  title($('#moments-h'), '어떤 일을 하고 계세요?/What are you working on?/どんなお仕事ですか？');
+  $('#moments .section-p').textContent = tr('한 가지 부탁이 어떤 결과로 이어지는지 살펴보세요./Follow one request from the first clue to the next decision./ひとつの依頼から次の判断までを見てみましょう。');
+  const original = $('.day-goals');
+  const intro = $('#hero .lead');
+  if (intro) title(intro,'자료를 주시면 AI 직원들이 분석부터 초안까지 이어서 준비해요. 결과를 보고 다음 일을 정하세요./Share your files. Your AI team turns the findings into a draft for you to review and build on./資料をもとにAIスタッフが分析から下書きまで担当。結果を確認して次の仕事を決められます。');
+  const tray = el('div','case-picker');
+  const more = el('select');
+  more.setAttribute('aria-label',tr('더 많은 사례/More examples/他の事例'));
+  more.add(new Option(tr('더보기/More/もっと見る'),''));
+  for (const id of featured) {
+    const pick = button(data[id][lang].label, () => select(id,0,true));
+    pick.dataset.goal = id;
+    pick.dataset.source = 'day_picker';
+    tray.append(pick);
+  }
+  for (const id of examples.filter(key => !featured.includes(key))) {
+    more.add(new Option(data[id][lang].label,id));
+  }
+  more.addEventListener('change', () => {
+    if (!more.value) { more.value = featured.includes(id) ? '' : id; return; }
+    select(more.value,0,true);
+    D.trackGoal(more.value,'day_picker');
+  });
+  tray.append(more);
+  original.replaceWith(tray);
+  picker.setAttribute('aria-label',more.getAttribute('aria-label'));
+  $('#moments .wrap-wide').append(picker);
+  day.classList.add('case-ready');
+  const head = $('#day .sec-head');
+  const prompt = $('#day-h');
+  const caption = head.querySelector('p');
+  stage.className = 'case-stage';
+  const controls = el('nav','case-controls');
+  controls.setAttribute('aria-label',tr('업무 단계/Workflow steps/業務の段階'));
+  const panel = el('article','case-panel');
+  const details = el('dialog','case-detail');
+  const close = button(tr('닫기/Close/閉じる'), () => { clearMedia(gallery); details.close(); });
+  const gallery = el('div','case-gallery');
+  details.append(close,gallery);
+  details.addEventListener('close', () => { if (!details.open) clearMedia(gallery); });
+  const visibleClip = new IntersectionObserver(entries => {
+    for (const entry of entries) if (!entry.isIntersecting) entry.target.pause();
+  },{root:gallery});
+  const actions = el('div','case-actions');
+  stage.replaceChildren(controls,panel,actions,live,details);
+  stage.hidden = false;
+  const path = () => new URLSearchParams(location.search);
+  let id, index, timer, playing = false;
+  const story = () => data[id];
+  const copy = () => story()[lang];
+  const steps = () => copy().review ? fields : fields.filter(k => k !== 'review');
+  function clearMedia(root) {
+    for (const v of root.querySelectorAll('video')) {
+      visibleClip.unobserve(v);
+      v.pause(); v.removeAttribute('src'); v.load();
     }
-    var parameter = new URLSearchParams(location.search).get('goal');
-    var goal = Object.hasOwn(stories, parameter) ? parameter : roles[0].slug;
-    var scene = 0, queued = false, articles = [], story = day.querySelector('.day-story');
-    function sticky() { return wide.matches && !reduced.matches; }
-    function sample(screen, role, index) {
-      var types = index === 0 ? ['team','ai','me'] : index === 1 ? ['progress','approval','routine'] : ['result','note'];
-      role.messages.filter(function (m) { return types.includes(m.type); }).forEach(function (msg) {
-        var node;
-        if (msg.type === 'approval') node = D.approvalCard(msg);
-        else if (msg.type === 'routine') { node = D.routineCard(msg); node.querySelector('.badge').textContent = '확인할 내용'; }
-        else { var box = D.el('div'); D.renderFinished(box, [msg], role); node = box.firstChild; }
-        screen.appendChild(node);
-      });
-    }
-    function brandPair(primary, content) {
-      const marks = D.el('span', 'brand-pair');
-      const partner = crwsHome.partner(content.companion);
-      marks.append(primary);
-      if (partner) marks.append(partner);
-      return marks;
-    }
-    function example(screen, content, index) {
-      const scene = content.scenes[index];
-      const head = D.el('div', 'thread-head');
-      const face = D.el('img', 'avatar');
-      face.alt = '';
-      face.src = '/assets/landing-app/' + content.hero[2] + '.webp';
-      head.append(brandPair(face, content), D.el('b', '', content.agent), D.el('span', 'badge work',
-        ['업무 예시', '확인 요청', '결과 예시'][index]));
-      screen.append(head);
-      const cover = goal === 'youtube' || goal === 'shorts' || goal === 'instagram' || goal === 'store-cs';
-      if (cover && index !== 1) {
-        const art = document.getElementById('camp-art').content.cloneNode(true);
-        const frame = art.querySelector('figure');
-        frame.classList.toggle('portrait', goal === 'shorts');
-        if (goal === 'store-cs') {
-          const product = D.el('img', 'lantern-product');
-          product.src = '/assets/landing-app/lantern.webp';
-          product.alt = '';
-          frame.replaceChildren(product, D.el('b', '', '노을 랜턴'));
-          frame.classList.add('product');
-        }
-        if (index === 2 && goal === 'youtube') frame.append(D.el('strong', '', scene.rows[0]));
-        if (goal === 'shorts') {
-          frame.querySelector('svg').setAttribute('viewBox', '145 0 102 180');
-          if (index === 2) frame.append(D.el('strong', '', scene.rows[2]));
-        }
-        screen.append(art);
-      }
-      if (scene.sales) {
-        const ns = 'http://www.w3.org/2000/svg';
-        const graph = document.createElementNS(ns, 'svg');
-        graph.setAttribute('viewBox', '0 0 300 70');
-        graph.setAttribute('class', 'sample-trend');
-        graph.setAttribute('aria-hidden', 'true');
-        const line = document.createElementNS(ns, 'path');
-        line.setAttribute('d', 'M' + scene.sales.map((v, i) => [4 + i * 292 / (scene.sales.length - 1), 65 - v / 2]).join(' L'));
-        line.setAttribute('pathLength', '1');
-        line.setAttribute('fill', 'none');
-        line.setAttribute('stroke', 'currentColor');
-        line.setAttribute('stroke-width', '4');
-        graph.append(line);
-        screen.append(graph);
-      }
-      const list = D.el('ol', 'sample-lines');
-      scene.rows.forEach((text, n) => {
-        if (index === 2 && ((goal === 'youtube' && n === 0) || (goal === 'shorts' && n === 2))) return;
-        const row = D.el('li', '', text);
-        if (scene.bars) {
-          const bar = D.el('span', 'sample-bar');
-          bar.style.width = scene.bars[n] + '%';
-          row.append(bar);
-        }
-        list.append(row);
-      });
-      screen.append(list);
-    }
-    function replay(article) {
-      if (!reduced.matches && article && article.animate) article.querySelector('.day-demo').animate([{opacity:.45,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:400,easing:'cubic-bezier(.22,1,.36,1)'});
-    }
-    function selectScene(index) {
-      scene = index; day.dataset.scene = String(index);
-      articles.forEach(function (article, i) { article.classList.toggle('is-active', i === index); });
-      day.querySelectorAll('[data-day-scene]').forEach(function (button, i) { if (i === index) button.setAttribute('aria-current','step'); else button.removeAttribute('aria-current'); });
-      var item = stories[goal].scenes[index];
-      document.getElementById('day-live').textContent = t(stories[goal].label) + ', ' + item.time + '. ' + t(item.title);
-    }
-    function render() {
-      var role = roles.find(function (r) { return r.slug === goal; }), content = stories[goal], scenes = day.querySelector('.day-scenes');
-      scenes.replaceChildren(); articles = [];
-      content.scenes.forEach(function (item, index) {
-        var article = D.el('article','day-scene'), copy = D.el('div','day-copy');
-        day.querySelector('[data-day-scene="' + index + '"]').textContent = item.time;
-        article.id = 'day-scene-' + index;
-        copy.appendChild(D.el('p','day-kicker',item.time + ' · ' + t(content.label)));
-        copy.appendChild(D.el('h3','',item.title)); copy.appendChild(D.el('p','day-body',item.body));
-        var panel = D.el('div','day-demo'), screen = D.el('div','role-phone day-sample'); screen.setAttribute('aria-hidden','true');
-        if (content.hero) {
-          screen.removeAttribute('aria-hidden');
-          screen.classList.add('sample-work');
-          example(screen, content, index);
-        } else {
-          var head = D.el('div','thread-head'); D.threadHead(head,role); screen.appendChild(head);
-          sample(screen,role,index);
-        }
-        panel.appendChild(screen);
-        var actions = D.el('div','day-actions'), go = D.el('a','goal-chip','이 일로 시작하기 ↗');
-        go.href = content.href; go.dataset.goal = goal; go.dataset.source = 'landing_day';
-        var again = D.el('button','goal-chip','다시 보기'); again.type = 'button'; again.addEventListener('click',function () { scrollToScene(0); replay(articles[0]); });
-        if (content.href === '/work/') {
-          go.textContent = '대화로 시작하기';
-          const copy = D.el('button', 'goal-chip', '요청 복사');
-          copy.type = 'button';
-          copy.addEventListener('click', async () => {
-            const request = t(content.scenes[0].body);
-            try {
-              await navigator.clipboard.writeText(request);
-              copy.textContent = t('복사했어요');
-            } catch {
-              const field = D.el('textarea');
-              field.readOnly = true;
-              field.value = request;
-              field.setAttribute('aria-label', t('요청 복사'));
-              copy.replaceWith(field);
-              field.select();
-            }
-          });
-          actions.append(copy);
-        }
-        actions.append(go,again); panel.appendChild(actions); article.append(copy,panel); scenes.appendChild(article); articles.push(article);
-      });
-      globalThis.crwsHome?.translate(scenes);
-      links.forEach(function (link) { link.setAttribute('aria-pressed',String(link.dataset.goal === goal)); });
-      selectScene(scene);
-    }
-    function update() {
-      queued = false;
-      if (!sticky()) { day.style.setProperty('--p','0'); return; }
-      var rect = day.getBoundingClientRect(), range = Math.max(1,rect.height - innerHeight);
-      var progress = Math.max(0,Math.min(1,-rect.top / range));
-      day.style.setProperty('--p',progress.toFixed(4));
-      var index = Math.min(2,Math.floor(progress * 3)); if (index !== scene) selectScene(index);
-    }
-    function schedule() { if (!queued) { queued = true; requestAnimationFrame(update); } }
-    function scrollToScene(index) {
-      if (!sticky()) { articles[index].scrollIntoView({behavior:'auto',block:'start'}); return; }
-      var rect = day.getBoundingClientRect();
-      window.scrollTo({top: scrollY + rect.top + (index ? (index + .02) / 3 * (rect.height - innerHeight) : 0),behavior:reduced.matches ? 'auto' : 'smooth'});
-    }
-    document.getElementById('hero').addEventListener('briefselected', event => {
-      if (!Object.hasOwn(stories, event.detail)) return;
-      goal = event.detail;
-      scene = 0;
+    root.replaceChildren();
+  }
+  function pause() {
+    clearTimeout(timer);
+    playing = false;
+    play.textContent = tr('재생/Play/再生');
+  }
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (index === steps().length-1) { pause(); return; }
+      index++;
       render();
+      address(false);
+      schedule();
+    }, 7000);
+  }
+  const play = button('', () => {
+    if (playing) return pause();
+    if (index === steps().length-1) { index = 0; render(); address(false); }
+    playing = true;
+    play.textContent = tr('일시 정지/Pause/一時停止');
+    schedule();
+  });
+  function move(n) {
+    pause();
+    index = n;
+    render();
+    address(false);
+  }
+  const prev = button('←', () => move(index-1));
+  const next = button('→', () => move((index+1)%steps().length));
+  prev.setAttribute('aria-label',tr('이전 단계/Previous step/前へ'));
+  next.setAttribute('aria-label',tr('다음 단계/Next step/次へ'));
+  const tabs = fields.map((field,i) => button(names[i], () => move(steps().indexOf(field))));
+  controls.append(prev,...tabs,next,play);
+  function address(push) {
+    const url = new URL(location.href);
+    url.searchParams.set('goal',id);
+    url.searchParams.set('step',index+1);
+    history[push?'pushState':'replaceState'](null,'',url);
+  }
+  function select(goal, step, manual) {
+    pause();
+    if (details.open) { clearMedia(gallery); details.close(); }
+    order.open = false;
+    if (manual && location.hash==='#film') history.replaceState(null,'',location.pathname+location.search+'#moments');
+    id = examples.includes(goal) ? goal : goal === 'store-cs' ? 'shop' : 'diner';
+    index = Number.isInteger(step) && step >= 0 && step < steps().length ? step : 0;
+    for (const b of tray.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.dataset.goal===id));
+    more.value = featured.includes(id) ? '' : id;
+    prompt.textContent = '“'+copy().request+'”';
+    prompt.removeAttribute('aria-label');
+    caption.textContent = copy().label + ' · ' + disclosure;
+    use.dataset.goal = id;
+    render();
+    if (manual) address(true);
+    if (goal === 'store-cs' || location.hash === '#film') order.open = true;
+  }
+  function addressSelection() { select(path().get('goal'),Number(path().get('step'))-1,false); }
+  function table([heading,left,right,...rows]) {
+    const grid = el('table','case-table');
+    grid.append(el('caption','',tr(heading)));
+    const headers = grid.createTHead().insertRow();
+    for (const word of [heading,left,right]) headers.append(el('th','',tr(word)));
+    const body = grid.createTBody();
+    const maxima = [1,2].map(c=>Math.max(...rows.map(row=>row[c]).filter(Number.isFinite)));
+    if (right !== '%' && left !== 'KRW' && left !== 'm²' && left !== 'g × 72') maxima.fill(Math.max(...maxima));
+    for (const [label,...values] of rows) {
+      const row = body.insertRow();
+      row.append(el('th','',tr(label)));
+      for (const [c,value] of values.entries()) {
+        const max = maxima[c];
+        const cell = row.insertCell();
+        cell.textContent = tr(value);
+        if (max>0 && Number.isFinite(value)) {
+          const bar = el('span','sample-bar');
+          bar.style.width = (value/max*100)+'%';
+          cell.append(bar);
+        }
+      }
+    }
+    return grid;
+  }
+  function image(text,variant='') {
+    const frame = el('figure','case-photo '+variant);
+    const img = el('img');
+    img.loading = 'lazy';
+    img.src = base+story().photo+'.webp';
+    img.alt = tr(story().creative[0]);
+    img.addEventListener('error', () => frame.classList.add('unavailable'));
+    frame.append(img);
+    if (text) {
+      const caption = el('figcaption','',tr(text));
+      if (text === story().creative[0]) caption.append(el('small','',tr(story().creative[1])));
+      frame.append(caption);
+    }
+    return frame;
+  }
+  function showcase(section) {
+    pause();
+    clearMedia(gallery);
+    const name = el('h2','',copy().label);
+    details.setAttribute('aria-label',name.textContent);
+    gallery.append(name,el('small','',disclosure),el('p','',copy().request));
+    const { creative, tables, clips, thumbs, formats } = story();
+    let target;
+    for (const field of steps()) {
+      const label = el('h3','',names[fields.indexOf(field)]);
+      if (section === field) target = label;
+      gallery.append(label,el('p','',copy()[field]));
+      for (const [n,rows] of (tables || []).entries()) {
+        const phase = Object.keys(story().chart || {}).find(k => story().chart[k] === n) || 'finding';
+        if (phase === field) gallery.append(table(rows));
+      }
+      if (field==='plan' && creative) {
+        const group=el('div','case-comparison');
+        group.append(image(null),image(creative[0],'edited'));
+        gallery.append(el('h3','',tr('원본과 시안/Original and draft/元画像と案')),group);
+        for (const line of creative.slice(2)) gallery.append(el('p','',tr(line)));
+        for(const format of formats||[]) {
+          gallery.append(el('h3','',tr(format.label)));
+          if (format.shape === 'banner') gallery.append(el('p','case-banner',tr(creative[format.line])));
+          else gallery.append(image(creative[0],format.shape));
+        }
+        for(const line of thumbs||[]) gallery.append(image(line,'wide'));
+        for(const clip of clips||[]) {
+          const v = el('video',data[id].wideClips?.includes(clip) ? 'wide' : '');
+          v.controls = v.playsInline = v.muted = true;
+          v.preload = 'none';
+          v.poster = base+story().photo+'.webp';
+          v.src = base+'case-'+clip+'.mp4';
+          const desc = tr('영상 예시 · 한국어 · 무음/Video sample · Korean · silent/映像例・韓国語・無音')+' · '+tr(creative[0]);
+          v.setAttribute('aria-label',desc);
+          v.addEventListener('play',()=>gallery.querySelectorAll('video').forEach(other=>{ if(other!==v)other.pause(); }));
+          v.addEventListener('error',()=>{ visibleClip.unobserve(v); if(v.isConnected)v.replaceWith(el('p','',tr('영상 로드 실패/Video unavailable/動画を読み込めません'))); });
+          const caption = el('small','',desc);
+          if (section === 'video' && !target) target = caption;
+          gallery.append(caption,v);
+          visibleClip.observe(v);
+        }
+      }
+    }
+    if (story().followUp) {
+      const nextPlan=el('h3','',plan.textContent);
+      gallery.append(nextPlan,el('p','',tr(story().followUp)));
+      if(section==='follow') target=nextPlan;
+    }
+    details.showModal();
+    gallery.scrollTop = target ? Math.max(0,target.offsetTop - 12) : 0;
+  }
+  const inspect = button(tr('결과물 펼쳐 보기/Explore results/成果物を見る'),()=>showcase());
+  const watch = button(tr('영상 보기/Watch sample/映像を見る'),()=>showcase('video'));
+  const report = button(tr('성과표 보기/See results/実績を見る'),()=>showcase('next'));
+  const plan = button(tr('다음 주 계획 보기/Next week’s plan/来週の計画'),()=>showcase('follow'));
+  for (const action of [inspect,watch,report,plan]) action.setAttribute('aria-haspopup','dialog');
+  const use = button(tr('이 요청으로 시작/Use this request/この依頼で開始'), () => {
+    pause();
+    if (!input.value || input.value === input.dataset.example) {
+      input.value = input.dataset.example = copy().draft || copy().request;
+    }
+    input.focus({preventScroll:true});
+    form.scrollIntoView({block:'center',behavior:'instant'});
+  });
+  use.dataset.source = 'landing_day';
+  const filmButton = button(crwsHome.t('주문 정리 영상 보기'), () => { pause(); revealFilm(); });
+  actions.append(inspect,watch,report,plan,use,filmButton);
+  function render() {
+    const field = steps()[index], i=fields.indexOf(field);
+    tabs.forEach((tab,n)=>{
+      tab.hidden = !steps().includes(fields[n]);
+      tab.setAttribute('aria-current',n===i?'step':'false');
     });
-    links.forEach(function (link) {
-      link.setAttribute('role','button');
-      link.addEventListener('keydown',function (event) { if (event.key === ' ') { event.preventDefault(); link.click(); } });
-      link.addEventListener('click',function (event) {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault(); goal = link.dataset.goal; scene = 0; render(); replay(articles[0]);
-        var url = new URL(location.href); url.searchParams.set('goal',goal);
-        try { history.replaceState(null,'',url); } catch (_) {}
-        scrollToScene(0);
-      });
-    });
-    day.querySelectorAll('[data-day-scene]').forEach(function (button) { button.addEventListener('click',function () { scrollToScene(Number(button.dataset.dayScene)); }); });
-    render(); story.hidden = false; day.querySelector('.day-overview').hidden = true; day.classList.add('day-enhanced');
-    addEventListener('scroll',schedule,{passive:true}); addEventListener('resize',schedule);
-    reduced.addEventListener('change',schedule); wide.addEventListener('change',schedule); schedule();
-  }).catch(function () { /* Existing links and the interactive sample remain usable. */ });
+    prev.disabled = !index;
+    next.textContent = index===steps().length-1?'↻':'→';
+    next.setAttribute('aria-label',index===steps().length-1?tr('다시 보기/Replay/もう一度'):tr('다음 단계/Next step/次へ'));
+    filmButton.hidden = !story().orders;
+    watch.hidden = !story().clips || field!=='plan';
+    report.hidden = !story().followUp || field!=='next';
+    plan.hidden = report.hidden;
+    const note = el('div','case-note');
+    const who = el('p','day-kicker', [tr(story().when?.[i] || ''),owners[i]].filter(Boolean).join(' · '));
+    note.append(who,el('h3','',names[i]),el('p','',copy()[field]));
+    const visual = el('div','sample-work is-active');
+    const { tables, creative, photo, hero, companion }=story();
+    const heading = el('div','thread-head');
+    if (hero && hero[2] !== photo) {
+      const logo=el('img','avatar');
+      logo.src=base+hero[2]+'.webp'; logo.alt='';
+      heading.append(logo);
+      const partner=crwsHome.partner(companion);
+      if(partner) heading.append(partner);
+    }
+    heading.append(el('b','',copy().label),el('span','badge',tr('업무 예시/Example/業務例')));
+    visual.append(heading);
+    const rows = tables?.[story().chart?.[field] ?? (field==='finding'?0:-1)];
+    if(rows) visual.append(table(rows));
+    else if (field==='plan' && story().excerpt !== undefined) {
+      visual.append(el('strong','',tr(creative[0])),el('p','',tr(creative[story().excerpt])));
+    } else if(photo && field!=='review') {
+      visual.append(image(field==='inputs'?null:creative[0],'edited'));
+    } else {
+      const preview = field === 'next' ? 'plan' : steps()[index+1];
+      const label = field === 'review' ? tr('검토 대기 · 미실행/Pending · not executed/確認待ち・未実行') : names[fields.indexOf(preview)];
+      visual.append(el('strong','',label),el('p','',field === 'review' ? tr(creative[0]) : copy()[preview]));
+    }
+    if (field === 'review' && rows) note.append(el('small','',tr('검토 대기 · 미실행/Pending · not executed/確認待ち・未実行')));
+    panel.replaceChildren(note,visual);
+    live.textContent = names[i]+' · '+copy()[field];
+    if(!reduced.matches) visual.animate?.([{opacity:.45,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:400,easing:'cubic-bezier(.22,1,.36,1)'});
+  }
+  const firstSteps = $('#faq a[href="/use/"]')?.parentElement;
+  if (firstSteps?.firstChild?.nodeType === Node.TEXT_NODE) firstSteps.firstChild.textContent = tr('여기서 쓴 초안은 로그인 후 업무 공간을 열면 팀장 입력란에 표시돼요. 내용을 확인하고 직접 전송하세요. /Open your workspace after signing in. Check the draft in the team lead composer, then send it yourself. /ログイン後、ワークスペースでチーム長宛の下書きを確認し、ご自身で送信してください。');
+  title($('#start-h'),'목록에 없는 일도 말씀해 주세요./What would you like to get done?/ほかの仕事もお聞かせください。');
+  form.hidden = false;
+  form.querySelector('label').textContent = tr('맡기고 싶은 일/Your request/依頼内容');
+  input.placeholder = tr('이번 달에 빠진 거래처 자료를 찾아줘./Check which client documents are missing this month./今月足りない取引先の資料を調べて。');
+  $('#goal-help').textContent = tr('개인정보는 빼고 적어 주세요. 로그인 후 팀장에게 보낼 초안을 확인하고 직접 전송하세요./Leave out private details. Review and send the draft yourself after signing in./個人情報を除いて入力。ログイン後に下書きを確認し、ご自身で送信してください。');
+  form.dataset.unavailable = tr('저장할 수 없어요. 복사한 뒤 대화에 붙여 넣어 주세요./Storage unavailable. Copy your request into chat./保存できません。コピーして貼り付けてください。');
+  form.querySelector('button').textContent = tr('초안으로 이어가기/Continue with draft/下書きを引き継ぐ');
+  $('#hero').addEventListener('briefselected', e => select(e.detail,0,true));
+  addEventListener('popstate',addressSelection);
+  function stop() {
+    pause();
+    gallery.querySelectorAll('video').forEach(v=>v.pause());
+  }
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) stop(); });
+  addEventListener('pagehide',stop);
+  reduced.addEventListener('change',stop);
+  new IntersectionObserver(([entry])=>{if(!entry.isIntersecting) stop();}).observe(stage);
+  addressSelection();
+  if (location.hash === '#film') revealFilm();
 })();

@@ -69,7 +69,7 @@
       <a href="/demo/">가입 없이 둘러보기</a>
     </aside>
     <div class="hero-copy">
-      <h1 id="hero-h"><img class="h1-mark" src="/assets/sidekick-mark.svg" width="64" height="64" alt=""><span>크루즈<img class="entry-face" src="/assets/product-story/01-idea.jpg" width="60" height="60" alt="">,</span><br><span class="entry-roll"><span id="entry-line"><span>유튜브</span> 대본 써 줘</span> <span class="brand-pair"><img class="entry-face" id="entry-icon" src="/assets/landing-app/youtube.webp" width="60" height="60" alt=""></span></span></h1>
+      <h1 id="hero-h"><img class="h1-mark" src="/assets/sidekick-mark.svg" width="64" height="64" alt=""><span>크루즈<img class="entry-face" src="/assets/product-story/01-idea.jpg" width="60" height="60" alt="">,</span><br><span class="entry-roll"><span id="entry-line"><span>유튜브</span> 다음 편 준비해 줘</span> <span class="brand-pair"><img class="entry-face" id="entry-icon" src="/assets/landing-app/youtube.webp" width="60" height="60" alt=""></span></span></h1>
       <p class="lead">영상 대본부터 주문 정리까지, 내 AI와 업무 도구를 연결해 팀에 맡겨 보세요.</p>
       <template id="brand-meta"><img class="partner-mark" src="/assets/ai/meta.png" alt="Meta"></template>
       <template id="brand-coupang"><img class="partner-mark" src="/assets/landing-app/coupang.webp" alt="쿠팡"></template>
@@ -101,6 +101,8 @@
         <h2 class="section-h" id="moments-h">스마트스토어와 쿠팡,<br>오늘 밀린 주문은?</h2>
         <p class="section-p">두 판매처의 주문표를 주면 배송이 늦은 건을 찾고 답변 초안까지 써요.</p>
       </div>
+      <details class="order-example">
+        <summary>주문표에서 답변 초안까지</summary>
       <div class="preview-track">
         <a href="#film" class="entry-preview" aria-label="주문 정리 영상 보기">
           <picture>
@@ -158,34 +160,10 @@
           </figure>
         </li>
       </ol>
+      </details>
     </div>
   </section>
 
-  <template id="camp-art">
-    <figure class="camp">
-      <svg viewBox="0 0 480 180" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
-        <rect width="480" height="180" fill="#54658E"/>
-        <circle cx="352" cy="70" r="42" fill="#ffe1ac"/>
-        <path fill="#a185a0" d="M0 80Q74 42 140 85T310 83T480 72V180H0"/>
-        <path fill="#455075" d="M0 110L109 61L180 107L255 79L373 113L480 70V180H0"/>
-        <path fill="#232e4c" d="M0 122Q147 134 256 120T480 116V180H0"/>
-        <path fill="#17233b" d="M15 138l23-50h-9l18-44 18 44h-9l22 50M398 129l24-57h-9l18-49 19 49h-9l26 57M377 131l20-54 20 54"/>
-        <g class="tent">
-          <path stroke="#ffe1ac" d="M196 154L277 64L396 152" fill="none"/>
-          <path fill="#ffd28a" d="M207 151L277 64L337 148Z"/>
-          <path fill="#bc6045" d="M277 64L338 76L383 142L337 148Z"/>
-          <path fill="#713e46" d="M241 150L278 82L291 149Z"/>
-          <path fill="#fff1cb" d="M278 82L316 141L291 149Z"/>
-        </g>
-        <g class="lantern">
-          <path d="M149 118v-8a11 11 0 1 1 22 0v8" fill="none" stroke="#17233b" stroke-width="4"/>
-          <rect x="149" y="119" width="22" height="27" rx="6" fill="#ffedb5"/>
-          <path d="M144 120h32l-8-8h-16zm2 23h28v6h-28z" fill="#d27b48"/>
-        </g>
-        <path stroke="#fff1cb" stroke-width="3" stroke-linecap="round" d="M85 48h.1M125 22h.1M197 43h.1M268 22h.1M400 37h.1M162 54h.1"/>
-      </svg>
-    </figure>
-  </template>
   <section class="day" id="day" aria-labelledby="day-h">
     <div class="wrap-wide">
       <div class="sec-head"><h2 class="section-h" id="day-h">크루즈 팀과 보내는 하루</h2><p class="section-p">업무를 고르면 요청부터 검토까지 보여 드려요. 수치와 자료는 모두 예시예요.</p></div>
@@ -204,10 +182,9 @@
           <!-- goals:end -->
         </div>
       <div class="day-story" hidden>
-        <nav class="day-rail" aria-label="하루 장면"><span class="day-progress" aria-hidden="true"></span><button type="button" data-day-scene="0" aria-current="step">08:00</button><button type="button" data-day-scene="1">13:00</button><button type="button" data-day-scene="2">21:00</button><span>하루의 예시예요</span></nav>
-        <div class="day-scenes"></div>
         <p class="story-sr-only" id="day-live" aria-live="polite" aria-atomic="true"></p>
       </div>
+      <details class="demo-extra"><summary>가입 없이 둘러보기</summary>
       <div class="day-overview">
         <div class="team-stage" data-reveal>
                 <div class="hero-demo" id="demo" role="img" aria-label="예시 화면: 고른 일을 맡은 AI 직원이 필요한 것만 묻고, 첫 작업을 진행하고, 확인을 받은 뒤 결과를 보내는 모습">
@@ -225,6 +202,7 @@
 
         </div>
       </div>
+      </details>
     </div>
   </section>
 
@@ -369,7 +347,13 @@
   <!-- 6. Closing: the same one action as the hero. -->
   <section class="start" id="start" aria-labelledby="start-h">
     <h2 class="section-h" id="start-h" data-reveal>이번 주엔<br>어떤 일부터 맡길까요?</h2>
-    <div>
+    <form id="goal-form" hidden>
+      <label for="goal-text"></label>
+      <textarea id="goal-text" data-private aria-describedby="goal-help" class="ph-no-capture" autocomplete="off" maxlength="1200" rows="4" required></textarea>
+      <p class="start-note" role="status" id="goal-help"></p>
+      <button type="submit" class="goal-chip"></button>
+    </form>
+    <details class="demo-extra"><summary>시작할 수 있는 일</summary>
       <!-- closing-goals:start -->
       <ul class="goal-chips centered" aria-label="시작할 수 있는 일">
         <li><a class="goal-chip" href="/use/youtube/" data-goal="youtube" data-source="landing_closing"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="3.5" width="12.4" height="9" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.6 6.1v3.8L10 8Z" fill="currentColor"/></svg><span>유튜브 시작하기</span></a></li>
@@ -382,7 +366,7 @@
         <li><a class="goal-chip" href="/use/tax/" data-goal="tax" data-source="landing_closing"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.8h9v12.4l-1.8-1.1-1.8 1.1-1.9-1.1-1.8 1.1-1.7-1.1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5.8 5.4h4.4M5.8 8h4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>경비 정리하기</span></a></li>
       </ul>
       <!-- closing-goals:end -->
-    </div>
+    </details>
     <p class="start-note">시작하기 전에 <a href="/demo/">직접 눌러 보며 체험</a>해 볼 수도 있어요.</p>
     <p class="start-note">다른 AI 앱에서도 이어가고 싶다면 <a href="/mcp/">연결 방법</a>을 확인해 주세요. 지금은 시험 연결을 준비 중이에요.</p>
     <p class="start-note">앱은 출시 준비 중이에요. 궁금한 점은 <a href="/support/">도움말</a>에서 확인하세요.</p>
