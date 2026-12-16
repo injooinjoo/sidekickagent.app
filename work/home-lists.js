@@ -3,7 +3,7 @@
 // message to decide anything.
 const IDENTIFIER = /^[a-z0-9][a-z0-9_.:-]{0,119}$/i;
 const VERSION = 'project_activity.v1';
-const LIST_OF_STATE = { waiting_user: 'waiting', running: 'running', stopped: 'running', finished: 'finished' };
+const LIST_OF_STATE = { waiting_user: 'waiting', running: 'running', stopped: 'waiting', finished: 'finished' };
 const DEFAULT_TITLE = '이름 없는 일';
 
 const text = (value) => (typeof value === 'string' && value.trim()) || '';

@@ -389,7 +389,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     for (const [name, list] of Object.entries(nodes.lists)) {
       const rows = (lists?.[name] || []).map((item) => {
         const row = document.createElement('li');
-        const label = item.stopped ? `${item.title} · 멈췄어요` : item.title;
+        const label = item.stopped ? `${item.title} · ${ui ? ui.t('멈췄어요') : '멈췄어요'}` : item.title;
         if (item.threadId) {
           state.homeThreads.add(item.threadId);
           const open = Object.assign(document.createElement('button'),

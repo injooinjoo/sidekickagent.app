@@ -77,7 +77,7 @@
     // Use the same preference as /work/. Do not send language or provider data between tabs.
     var language;
     var preferences = navigator.languages?.length ? navigator.languages : [navigator.language || 'ko'];
-    var korean = preferences.some(tag => /^ko\b|[-_]KR\b/i.test(tag));
+    var korean = [...preferences, navigator.language, Intl.DateTimeFormat().resolvedOptions().locale].some(tag => /^ko\b|[-_]KR\b/i.test(tag));
     try {
       language = window.localStorage.getItem('crws.language');
       if (korean && language === 'en' && window.localStorage.getItem('crws.language.explicit') !== 'en') language = 'ko';

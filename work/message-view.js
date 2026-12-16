@@ -2,7 +2,7 @@
 // yet (an app card, a made-space screen, a confirmation request the web cannot decide) -- one reason line. Text only; the caller sets it
 // with textContent, so nothing in a message becomes markup or a link.
 const ACTOR_LABELS = { user: '나', system: '안내', result: '결과' };
-const APP_CARDS = ['a2ui', 'spaceOpen', 'meetingOpen', 'connectOffer', 'routineEdit', 'routineStepStopped'];
+const APP_CARDS = ['a2ui', 'spaceOpen', 'meetingOpen', 'connectOffer', 'routineEdit'];
 export const UNSUPPORTED_COPY = '웹에서는 아직 볼 수 없어요.';
 
 const text = (value) => (typeof value === 'string' && value.trim()) || '';
@@ -14,7 +14,8 @@ function unsupportedReason(message) {
   if (message.s === 'result' && message.status === 'pending' && !WEB_DECIDES(message)) {
     return '확인 요청은 아직 앱에서만 답할 수 있어요.';
   }
-  if (APP_CARDS.some((field) => message[field])) return '앱 화면으로 만든 카드예요.';
+  // A stopped-step marker identifies the accompanying explanation, not a separate surface.
+  if ((message.routineStepStopped && !text(message.c)) || APP_CARDS.some((field) => message[field])) return '앱 화면으로 만든 카드예요.';
   return '';
 }
 
