@@ -179,7 +179,9 @@ globalThis.crwsHome = (() => {
         if (!manual && idle()) return;
       }
       current = (current + 1) % examples.length;
-      const [id, { hero: [subject, title, image], companion }] = examples[current];
+      const [id, item] = examples[current];
+      const { hero: [, , image], companion } = item;
+      const [subject, title] = item[document.documentElement.lang]?.hero || item.hero;
       const first = line.firstElementChild;
       const partner = crwsHome.partner(companion);
       icon.nextElementSibling?.remove();
@@ -200,6 +202,14 @@ globalThis.crwsHome = (() => {
   Promise.all([crwsHome.stories, crwsHome.ready]).then(([stories]) => {
     examples = Object.entries(stories || {}).filter(([, item]) => item.hero);
     if (examples.length < 2) return;
+    const local = examples[0][1][document.documentElement.lang]?.hero;
+    if (local) {
+      line.replaceChildren(Object.assign(document.createElement('span'), { textContent: local[0] }), ' ' + local[1]);
+      document.getElementById('hero-h').setAttribute('aria-label', crwsHome.t('크루즈') + ', ' + line.textContent);
+    }
+    hero.querySelector('.entry-more').addEventListener('click', () => {
+      hero.dispatchEvent(new CustomEvent('briefselected', { detail: examples[current][0] }));
+    });
     controls.hidden = false;
     pause.hidden = reduced.matches;
     reduced.addEventListener('change', () => { pause.hidden = reduced.matches; });
@@ -220,11 +230,40 @@ globalThis.crwsHome = (() => {
   document.getElementById('account-pill').addEventListener('click', () => { enterWork = false; });
   function openEntry() {
     enterWork = true;
+    try { window.SidekickWebAnalytics?.track('cta_clicked', { page: 'home', cta_target: 'login' }); }
+    catch { /* Login is independent of analytics. */ }
     auth.open();
   }
-  auth.init({ onSignedIn: (_, info) => {
+  // A demo selection never populates this. Only submitting the editable brief does.
+  const brief = document.getElementById('goal-form');
+  const text = document.getElementById('goal-text');
+  let pending = '';
+  function continueWithBrief(user) {
+    if (!pending || !user?.id) return;
+    try {
+      sessionStorage.setItem('crws:home-draft', JSON.stringify({
+        owner: user.id, message: pending, expires: Date.now() + 15 * 60000,
+      }));
+    } catch {
+      document.getElementById('goal-help').textContent = brief.dataset.unavailable;
+      return;
+    }
+    pending = text.value = '';
+    location.assign('/work/');
+  }
+  brief.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!text.value.trim() || text.value.length > text.maxLength) { text.focus(); return; }
+    pending = text.value;
+    if (auth.token() && auth.user()?.id) continueWithBrief(auth.user());
+    else openEntry();
+  });
+  auth.init({ onDismiss: () => { pending = ''; enterWork = false; }, onSignedIn: (user, info) => {
     sync();
-    if (enterWork && !info?.otherTab) location.assign('/work/');
+    if (enterWork && !info?.otherTab) {
+      if (pending) continueWithBrief(user);
+      else location.assign('/work/');
+    }
   }, onSignedOut: sync }).then(sync);
   document.getElementById('entry-options').addEventListener('click', () => {
     openEntry();

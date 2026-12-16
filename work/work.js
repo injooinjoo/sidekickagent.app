@@ -497,6 +497,22 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     }
   }
 
+  // Restore to the existing team lead composer after its project reset. Never submit.
+  function restoreHomeDraft(owner) {
+    const field = $('delegate-message');
+    if (!field || field.value || field.disabled || field.readOnly) return;
+    try {
+      const stored = window.sessionStorage.getItem('crws:home-draft');
+      if (!stored) return;
+      window.sessionStorage.removeItem('crws:home-draft');
+      const draft = JSON.parse(stored);
+      if (draft.owner !== owner || !Number.isFinite(draft.expires) || draft.expires <= Date.now() ||
+        typeof draft.message !== 'string' || !draft.message.trim() || draft.message.length > 1200) return;
+      field.value = draft.message;
+      field.dispatchEvent(new window.Event('input', { bubbles: true }));
+    } catch { /* Storage may be unavailable. Keep the normal composer usable. */ }
+  }
+
   async function openProjects() {
     pickedOptions(nodes.projects, state.projects, '프로젝트 선택', pickerGroups(state.projects));
     nodes.layout.hidden = false;
@@ -505,7 +521,11 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     const project = state.projects.find((item) => item.id === asked) || state.projects.find((item) => item.recent) ||
       state.projects[0];
     nodes.projects.value = project.id;
+    const owner = state.userId;
+    const token = auth.token();
     await selectProject(project.id);
+    if (token && token === auth.token() && owner === state.userId && state.projectId === project.id &&
+        !state.threadId && !nodes.home.hidden) restoreHomeDraft(owner);
   }
 
   // An account with no project opens its own crws the app's way (POST /app-bootstrap) and works in it.

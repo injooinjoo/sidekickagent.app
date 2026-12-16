@@ -767,7 +767,7 @@
   // Shared with /use/<slug>/ (use.js): the same renderer draws the story phone.
 
   window.SidekickDemo = {
-    el: el, observe: observe, Timeline: Timeline, playMessages: playMessages, renderFinished: renderFinished,
+    trackGoal: trackGoal, el: el, observe: observe, Timeline: Timeline, playMessages: playMessages, renderFinished: renderFinished,
     bubble: bubble, teamCard: teamCard, progressCard: progressCard, approvalCard: approvalCard, resultCard: resultCard,
     routineCard: routineCard, noteLine: noteLine, threadHead: threadHead, CHECK: CHECK, REDUCED: REDUCED
   };
