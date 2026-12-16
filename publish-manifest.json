@@ -13,11 +13,11 @@
       "bytes": 18,
       "sha256": "f462a1a3a4e1374b29d19f66b5566c5a8ca3ddbbb67a14c1741884ff300a229c"
     },
-    "_next/static/3aea2db0bf8220ed38a3071a78f2b7d349cb5a60/_buildManifest.js": {
+    "_next/static/840bf956aad5388618385c1ed6364c5e57109296/_buildManifest.js": {
       "bytes": 439,
       "sha256": "8e02a75da00e987962f69febfc0e6e24b8e83858177d6174208702329a3646a2"
     },
-    "_next/static/3aea2db0bf8220ed38a3071a78f2b7d349cb5a60/_ssgManifest.js": {
+    "_next/static/840bf956aad5388618385c1ed6364c5e57109296/_ssgManifest.js": {
       "bytes": 80,
       "sha256": "678f6ce2cb80b1fe72fc67e7412be6e2ab6ada083111b64f7c40d35e3cba5e00"
     },
@@ -93,9 +93,9 @@
       "bytes": 21180,
       "sha256": "6dd92e1824dbfc29c72e0a0b303bcf325066d803bc8773edb40205f93c9cd43d"
     },
-    "_next/static/chunks/app/work/page-5ae52762ce5b2485.js": {
-      "bytes": 300995,
-      "sha256": "c6ff67bd818aa48e69c5e90ff825d64184f32dd9147418857f213ce62b8b9f8d"
+    "_next/static/chunks/app/work/page-ff1ac2619791faf1.js": {
+      "bytes": 303591,
+      "sha256": "be0857135e11ec084e5670374afcc96e59658c894cb8a9366c27a4a44247ccc0"
     },
     "_next/static/chunks/framework-ba676f613cdaf4de.js": {
       "bytes": 218857,
@@ -1431,11 +1431,11 @@
     },
     "work/__next._tree.txt": {
       "bytes": 646,
-      "sha256": "500afdc5fd13b61beb63ca6cc54ed6a03b05f2657d735f349912742cdd10f27c"
+      "sha256": "6e9806516eb69c0ea9da7544577861e3537afc29456d10ecd11ce1b187234b66"
     },
     "work/__next.work.__PAGE__.txt": {
       "bytes": 73575,
-      "sha256": "0334d12e06de9c2596a2665743a8edc7aca67fcd6c9808c4b5d86d3b3b835cee"
+      "sha256": "979ee38fcf21f695023d5fdb61670a8898ac65f791b89d7904659161ba8707b4"
     },
     "work/approval-decision.js": {
       "bytes": 13364,
@@ -1635,11 +1635,11 @@
     },
     "work/index.html": {
       "bytes": 92689,
-      "sha256": "b5f4417f5141947f5b74ad780a8f20440e1be3b7fea0551be11aaac844496b39"
+      "sha256": "7747b7031c652c53012af3379e6215b07a7983ad1de9f8e45ebe5b8fe65d514d"
     },
     "work/index.txt": {
       "bytes": 74390,
-      "sha256": "d54a59568b2a336a46dce539dd8a7294bd203d6e048860dd1098fd0f9638e026"
+      "sha256": "2877a397f7cff90fb283488815fcacbe0ec4e4ff24b4a246c7594b1c3799980a"
     },
     "work/live-state.js": {
       "bytes": 6598,
@@ -1732,5 +1732,5 @@
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/crws",
-  "source_sha": "3aea2db0bf8220ed38a3071a78f2b7d349cb5a60"
+  "source_sha": "840bf956aad5388618385c1ed6364c5e57109296"
 }
