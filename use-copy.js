@@ -405,6 +405,9 @@ export function localizeUsePage(language) {
   });
   document.documentElement.lang = language;
   document.title = translate(document.title);
+  for (const sample of document.querySelectorAll('.use-head [data-en], #hero-actions [data-en]')) {
+    sample.textContent = sample.dataset[language];
+  }
   for (const root of document.querySelectorAll('.site-header, main.home')) {
     localize(root);
     observer.observe(root, { childList: true, subtree: true, characterData: true });

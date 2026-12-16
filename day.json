@@ -7,9 +7,9 @@
       "finding": "클릭률은 5%로 같지만 첫 30초 잔존율이 72%에서 48%로 떨어졌어요. 댓글 12건은 설치 장면을 먼저 보고 싶대요.",
       "plan": "첫 3초에 불 켜진 텐트를 보여주고 “어두워지면 이 줄, 보이세요?”로 시작해요. 인사를 빼고 바로 랜턴으로 줄을 비추는 장면을 넣었어요.",
       "review": "썸네일 세 가지 중 영상 내용과 맞는 한 장을 고르세요. 음원 사용 권리를 확인한 뒤 YouTube 스튜디오에서 직접 올려 주세요.",
-      "next": "게시 7일 뒤 잔존율은 58%. 다음 편도 도입 길이만 바꿔 비교해요.",
+      "next": "직전 영상은 30초에 48%가 남았어요. 다음 영상을 올리면 7일 뒤 같은 구간과 클릭률을 비교해요. 아직 새 영상의 결과는 없어요.",
       "draft": "시청자가 떠나는 구간을 분석해 다음 영상을 준비해 줘.",
-      "preview": "도입부 대본 보기",
+      "preview": "첫 30초 편집안 보기",
       "answer": "첫 30초가 지나기 전에 절반 이상이 나갔어요. 인사말을 빼고 첫 3초에 완성된 텐트를 보여 주도록 대본과 콘티를 바꿨어요. 썸네일도 세 가지로 준비했어요."
     },
     "en": {
@@ -19,13 +19,13 @@
       "finding": "CTR held at 5%, but retention at 30 seconds fell from 72% to 48%. Twelve comments asked to see setup sooner.",
       "plan": "Two out of three peers lead with the result. Open on a lit tent instead of a greeting.",
       "review": "Check the title and music rights before uploading manually.",
-      "next": "Seven days later retention reached 58%. Test only the intro length next time.",
+      "next": "After publishing, compare seven-day retention at 30 seconds against 48% and check CTR. No new results yet.",
       "hero": [
         "YouTube",
         "plan my next video"
       ],
       "draft": "Use audience drop-off to plan my next video.",
-      "preview": "See the opening script",
+      "preview": "Compare both openings",
       "answer": "Over half the viewers left within 30 seconds. The revised script and storyboard open with a lit tent instead of a greeting. Pick from three thumbnails."
     },
     "ja": {
@@ -35,13 +35,13 @@
       "finding": "クリック率は5%のまま。30秒後の視聴維持率は72%から48%へ。設営を先に見たい声が12件。",
       "plan": "比較した3本中2本は完成から。挨拶を省き、明かりのついたテントで開始。",
       "review": "タイトルと音源の権利を確認して手動で投稿。",
-      "next": "公開7日後は58%。次回は冒頭の長さだけ変えて比較。",
+      "next": "投稿7日後に30秒時点の維持率を前回の48%と比較。新作は未計測です。",
       "hero": [
         "YouTube",
         "次の動画を企画して"
       ],
       "draft": "視聴者の離脱箇所を調べて次の動画を企画して。",
-      "preview": "冒頭の台本を見る",
+      "preview": "冒頭30秒を比較",
       "answer": "30秒以内に半数以上が離脱。冒頭3秒で完成したテントを見せる台本と絵コンテ、サムネイル3案を用意しました。"
     },
     "photo": "case-youtube",
@@ -97,13 +97,13 @@
         ]
       ],
       [
-        "7일 비교/After 7 days/7日後",
-        "기준/Base/基準",
-        "후속/Follow-up/次回",
+        "게시 후 비교/After posting/公開後",
+        "직전/Last/前回",
+        "다음/Next/次回",
         [
           "00:30",
           48,
-          58
+          "확인 전/Pending/未確認"
         ]
       ]
     ],
@@ -128,6 +128,7 @@
       "7일 후/7d later/7日後"
     ],
     "clips": [
+      "intro",
       "youtube",
       "shorts"
     ],
@@ -136,6 +137,7 @@
       "finding": 0
     },
     "wideClips": [
+      "intro",
       "youtube"
     ],
     "excerpt": 2,
@@ -144,26 +146,106 @@
       "finding": "30초 만에 절반 이상 이탈/Over half left by 30 seconds/30秒で半数以上が離脱",
       "plan": "인사 대신 첫 장면부터/Open with the lit tent/冒頭はテントの明かりから",
       "review": "업로드 전 확인할 것/Before uploading/公開前の確認",
-      "next": "30초 시청률 10%p 상승/Retention up 10 points/維持率が10ポイント上昇"
+      "next": "게시 후 7일에 비교해요/Compare after seven days/公開7日後に比較"
+    },
+    "edits": {
+      "intro": [
+        "캠핑을 처음 시작하시나요?",
+        "오늘은 첫 캠핑 이야기예요",
+        "준비물부터 살펴볼까요?",
+        "텐트도 챙겨야 하고",
+        "랜턴과 고정 줄도 필요해요",
+        "먼저 자리를 정하고",
+        "짐을 하나씩 꺼내세요",
+        "어둡다면 불을 켜 볼게요",
+        "이제 줄이 보이시나요?",
+        "빛을 줄 쪽으로 돌려 보세요"
+      ],
+      "youtube": [
+        "어두워지면 이 줄, 보이세요?",
+        "랜턴으로 줄을 비춰 보세요",
+        "같은 텐트도 달라 보이죠?",
+        "발이 닿는 높이를 확인하고",
+        "출입구에서 한 걸음 물러나요",
+        "빛이 눈에 닿는다면",
+        "랜턴 각도를 낮춰 보세요",
+        "반대쪽 줄도 보이나요?",
+        "처음 걷는 길을 다시 보세요",
+        "첫 캠핑, 불부터 켜세요"
+      ],
+      "shorts": [
+        "첫 캠핑의 밤",
+        "랜턴 먼저",
+        "줄을 확인하세요"
+      ]
+    },
+    "result": "첫 30초 편집 비교/Compare two openings/冒頭30秒を比較",
+    "before": "시청 그래프를 보고 대본과 편집 지시를 따로 다시 쓰던 일/Transferring retention notes into a separate script and cut list/離脱箇所を台本と編集指示に転記",
+    "decision": "두 편집안 중 첫 장면을 고르고 직접 게시하세요./Choose an opening and publish it yourself./冒頭を選んでご自身で公開。",
+    "heroLead": "시청자가 떠난 구간과 댓글을 보고 첫 대사와 편집 순서를 바꿔요./We use retention and comments to rewrite the opening and recut your sequence./離脱箇所とコメントから冒頭の台詞と編集順を見直します。",
+    "start": "내 영상 다시 기획하기/Plan my next video/次の動画を企画",
+    "clipLabels": {
+      "intro": "기존 도입부 30초/Original 30s/変更前30秒",
+      "youtube": "새 도입부 30초/New 30s/変更後30秒",
+      "shorts": "세로 편집본 9초/Vertical 9s/縦9秒"
+    },
+    "watch": "편집 전후 재생하기/Compare cuts/編集を比較",
+    "tabs": [
+      "도입부/Result/成果",
+      "이탈/Why/根拠",
+      "대본/Draft/原稿",
+      "표지/Check/確認",
+      "게시후/Next/次回"
+    ],
+    "sequence": {
+      "intro": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1
+      ],
+      "youtube": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "shorts": [
+        0,
+        1,
+        0
+      ]
     }
   },
   "diner": {
     "ko": {
       "label": "아이스크림 가게",
-      "request": "평일에 아이스크림이 잘 안 팔려. 광고비로 월 30만 원을 써도 괜찮을까?",
-      "inputs": "8주치 매출표와 리뷰를 주시면 손님이 줄어든 시간대를 찾아요. 그 시간에 쓸 당근 광고 문구와 인스타그램 영상을 만들고, 몇 건 더 팔아야 본전인지 계산해요.",
+      "request": "평일 오후마다 젤라토가 남아. 덜 버리면서 손님을 모을 방법이 있을까?",
+      "inputs": "사진 한 장으로 시식 안내를 써요. 맛별 제조·폐기표를 올리면 다음 생산량을, 원가를 더하면 행사비를 계산해요.",
       "finding": "지난 4주간 화·수 매출은 직전 4주보다 23% 줄었어요. 줄어든 주문 46건 중 40건이 오후 2~5시에 몰렸어요. 이 시간에만 행사를 열면 다른 시간까지 할인할 필요가 없어요.",
       "plan": "리뷰 86건 중 14건에서 맛을 고르기 어렵다고 했어요. 딸기와 피스타치오를 먼저 맛볼 수 있다는 점을 앞세웠어요. 당근은 쿠폰 D, 인스타그램은 I로 구분해 주문을 셀 수 있어요.",
       "review": "두 컵에 1만 원, 재료비는 4천 원이에요. 광고 10만 원과 시식 1만 원, 쿠폰 17장 할인액 34,000원을 회수하려면 두 컵 주문이 24건 더 필요해요.",
       "next": "두 컵 주문이 32→47건으로 늘었지만 행사비를 빼면 전주보다 54,000원 덜 남았어요. 다음 주엔 광고와 할인을 쉬고 시식만 해보세요. 두 건만 더 팔면 시식비가 나와요.",
       "draft": "평일에 손님이 줄어든 시간대를 찾고 홍보 문구를 써 줘. 행사 비용을 회수하려면 몇 건 더 팔아야 하는지도 계산해 줘.",
       "preview": "시식 행사와 비용 보기",
-      "answer": "주문이 가장 많이 줄어든 오후 2~5시를 골랐어요. 가게 사진으로 당근 게시글과 인스타그램 릴스 시안을 만들고, 광고비 10만 원을 써도 남는지 계산했어요."
+      "answer": "어제 버린 12컵 중 10컵이 우유 맛이에요. 내일은 우유 맛을 8컵 줄이는 생산표를 짰어요. 한가한 오후에 쓸 시식 안내와 광고비 계산도 함께 보세요."
     },
     "en": {
       "label": "Ice cream shop",
-      "request": "My gelato shop is quiet on weekday afternoons. What could we try for ₩300,000 a month?",
-      "inputs": "Share eight weeks of sales and reviews. We’ll find the quiet hours, draft a Karrot ad and an Instagram reel, and work out how many extra orders would cover the cost.",
+      "request": "We throw away gelato on weekdays. How can we draw people in and waste less?",
+      "inputs": "Start with a photo for the sign. Add production and waste records for batch sizes, then costs for the promotion.",
       "finding": "Tuesday and Wednesday sales fell 23% over the last four weeks versus the previous four. Orders from 2 to 5 pm dropped from 80 to 40. In 14 reviews, guests had trouble picking a flavor.",
       "plan": "Offer a taste of strawberry and pistachio during the Tuesday and Wednesday lull. A coupon takes ₩2,000 off two cups.",
       "review": "A ₩10,000 pair leaves ₩6,000 after ingredients. With ₩100,000 in ads, ₩10,000 in samples and 17 coupons, you need 24 extra orders to break even. You place the ads.",
@@ -174,12 +256,12 @@
       ],
       "draft": "Review weekday afternoon sales at my ice cream shop and suggest a promotion within my budget.",
       "preview": "See the tasting budget",
-      "answer": "Try tastings on Tuesdays and Wednesdays from 2 to 5 pm. Your Karrot post and Instagram reel are ready to review. With ₩100,000 for ads plus samples and discounts, you need 24 extra orders."
+      "answer": "Milk accounted for 10 of 12 discarded cups. Tomorrow’s batch sheet cuts it by eight. Check the tasting sign and promotion costs for quiet hours."
     },
     "ja": {
       "label": "アイス店",
-      "request": "平日の午後はジェラート店ががらがら。月30万ウォンで何ができる？",
-      "inputs": "8週間の売上と口コミから客足が落ちた時間帯を特定。Karrotの広告文とInstagram用動画案を作り、費用を回収するのに必要な注文数を計算します。",
+      "request": "平日の午後にジェラートが余る。廃棄を減らして集客できる？",
+      "inputs": "写真で試食案内を作成。製造・廃棄記録で仕込み量、原価で販促費を計算します。",
       "finding": "直近4週間の火・水の売上は前の4週間より23%減。14〜17時の注文は80件から40件に。味選びに迷ったという口コミも14件ありました。",
       "plan": "火・水の午後にいちごとピスタチオの試食を用意し、2カップで2,000ウォン引きのクーポンを配ります。",
       "review": "2個1万ウォンから材料費を引くと6千ウォン。広告10万、試食1万、割引券17枚なら追加24件で費用を回収できます。出稿はご自身で。",
@@ -190,7 +272,7 @@
       ],
       "draft": "アイス店の平日午後の売上を調べ、予算に合う販促案を作って。",
       "preview": "試食会の予算を見る",
-      "answer": "火・水の14〜17時に試食を提案します。Karrotの投稿文とInstagramの動画案を用意しました。広告費10万ウォンと試食・割引分を回収するには追加24件が必要です。"
+      "answer": "廃棄12個のうち10個はミルク。明日は8個減らす仕込み表と、午後の試食案内と費用表を用意しました。"
     },
     "photo": "case-diner",
     "hero": [
@@ -393,6 +475,26 @@
           "150,000 − 204,000",
           -54000
         ]
+      ],
+      [
+        "컵/Cups/個",
+        "어제 생산/Made/昨日製造",
+        "내일 제안/Plan/明日案",
+        [
+          "우유/Milk/ミルク",
+          30,
+          22
+        ],
+        [
+          "딸기/Strawberry/いちご",
+          21,
+          21
+        ],
+        [
+          "피스타치오/Pistachio/ピスタチオ",
+          21,
+          21
+        ]
       ]
     ],
     "creative": [
@@ -417,7 +519,8 @@
     "chart": {
       "review": 6,
       "next": 8,
-      "finding": 1
+      "finding": 1,
+      "inputs": 9
     },
     "formats": [
       {
@@ -438,7 +541,7 @@
       "7": "next"
     },
     "headings": {
-      "inputs": "화·수 오후에만 시식 행사를 열어요/Tastings for quiet afternoons/火・水の午後に試食会",
+      "inputs": "우유 맛은 30컵에서 22컵으로/Cut milk from 30 cups to 22/ミルクを30個から22個へ",
       "finding": "화·수 오후 주문이 반 토막/Orders halved from 2 to 5 pm/火・水の午後は注文が半減",
       "plan": "시식 행사에 쓸 광고안/Tasting campaign/試食会の告知案",
       "review": "24건을 더 팔 수 있을까요?/Can you sell 24 more pairs?/あと24件売れそうですか？",
@@ -446,13 +549,25 @@
     },
     "footnote": "광고비 30만 원 중 10만 원만 시험하는 안이에요. 동네 손님에게 알리는 당근에 가장 많이 배정했어요. 매체별 최소 금액을 확인하고 직접 집행하세요./Try ₩100,000 of the ₩300,000 budget. Karrot gets the largest share to reach neighbors. Check minimums and place ads yourself./月30万ウォンのうち10万ウォンでテスト。近隣向けにKarrotを優先します。最低金額を確認してご自身で出稿してください。",
     "tabs": [
-      "제안/Offer/提案",
+      "생산표/Batches/仕込み",
       "시간대/Sales/時間帯",
       "홍보물/Ads/告知",
       "비용/Cost/費用",
       "일주일 뒤/Week 1/1週間後"
     ],
-    "post": 2
+    "post": 2,
+    "edits": {
+      "diner": [
+        "딸기 한입, 피스타치오 한입",
+        "두 컵에 2,000원 할인",
+        "오후젤라토 · 화·수 14–17시"
+      ]
+    },
+    "result": "맛별 생산표와 행사비/Flavor plan and costs/味別の製造表と費用",
+    "before": "마감 때 남은 양을 세고 다음 날 만들 양을 감으로 정하던 일/Counting leftovers and guessing tomorrow’s batch/閉店時の残量から勘で仕込む作業",
+    "decision": "시식할 맛과 내일 만들 양을 정하세요. 광고는 직접 집행해요./Choose the sample and batch size. You place any ads./試食の味と仕込み量を決め、広告はご自身で。",
+    "heroLead": "판매표로 남는 맛을 찾고, 내일 만들 양과 시식 행사비를 계산해요./See which flavors go to waste, what to make tomorrow and what a tasting costs./販売表から余る味を探し、明日の仕込み量と試食費を計算。",
+    "start": "우리 가게 생산량 정하기/Plan my batches/製造数を相談"
   },
   "shop": {
     "ko": {
@@ -461,7 +576,7 @@
       "inputs": "스마트스토어와 쿠팡, 자사몰의 판매표와 반품 사유를 상품별로 맞춰 봐요. 설명을 고칠 상품과 할인해도 마진이 남는 상품을 나눠 드려요.",
       "finding": "매출은 500만→420만 원. 줄무늬 티 반품 10건 중 7건이 사이즈 문제예요.",
       "plan": "티셔츠는 가슴 너비와 총장을 상세페이지에 넣어요. 90일째 남은 가방은 18,000원에서 16,000원으로 내려도 수수료를 빼기 전 7,000원이 남아요.",
-      "review": "실측값과 마진을 확인한 다음 판매자가 직접 수정해요.",
+      "review": "가방을 16,000원에 팔면 수수료와 광고비, 반품 비용까지 빼고 2,900원이 남아요. 채널별 실제 요율을 확인하고 직접 적용하세요.",
       "next": "2주 뒤 가방 40개 중 16개 판매. 남은 24개로 3주를 버틸 수 있어 발주는 보류해요.",
       "preview": "반품 줄이는 실측표 보기",
       "answer": "줄무늬 티는 가격을 내리기 전에 사이즈 안내부터 고치세요. 반품 10건 중 7건이 사이즈 문제였어요. 대신 90일째 남은 가방을 2천 원 할인하는 기획전을 준비했어요."
@@ -583,6 +698,21 @@
           5000000,
           4200000
         ]
+      ],
+      [
+        "상품/Item/商品",
+        "판매가/Price/売価",
+        "기여액/Contribution/限界利益",
+        [
+          "티/Tee/シャツ",
+          20000,
+          -500
+        ],
+        [
+          "가방/Tote/バッグ",
+          16000,
+          2900
+        ]
       ]
     ],
     "creative": [
@@ -608,7 +738,8 @@
       "next": 3,
       "plan": 2,
       "finding": 1,
-      "inputs": 3
+      "inputs": 6,
+      "review": 6
     },
     "formats": [
       {
@@ -632,7 +763,19 @@
       "plan": "티셔츠는 실측표, 가방은 할인/Size the tee, discount the tote/シャツは実寸、バッグは割引",
       "review": "할인해도 남는 금액은?/What’s left after the discount?/値引き後の粗利は？",
       "next": "가방 24개면 3주분/Three weeks of totes left/バッグは残り3週間分"
-    }
+    },
+    "result": "실측표와 상품별 손익/Size guide and margins/実寸表と商品別採算",
+    "before": "판매처마다 주문과 반품을 내려받아 상품별로 다시 합산하던 일/Reconciling sales and returns across stores/販売先ごとの注文と返品の集計",
+    "decision": "실측과 채널 수수료를 확인한 뒤 판매가를 정하세요./Confirm measurements and channel fees before repricing./実寸と手数料を確認し価格を決定。",
+    "heroLead": "반품 사유로 상세페이지를 고치고, 수수료를 빼도 남는 판매가를 계산해요./We turn return reasons into a size guide and check your price after fees./返品理由から実寸表を作り、手数料を引いて残る金額を計算。",
+    "start": "내 상품 반품 줄이기/Review my returns/返品を見直す",
+    "tabs": [
+      "재고/Result/成果",
+      "반품/Why/根拠",
+      "실측표/Draft/原稿",
+      "판매가/Check/確認",
+      "발주/Next/次回"
+    ]
   },
   "apparel": {
     "ko": {
@@ -739,8 +882,23 @@
       }
     ],
     "headings": {
-      "inputs": "가디건 한 장에 3만 원/₩30,000 per cardigan/1枚3万ウォン"
-    }
+      "inputs": "가디건 한 장에 3만 원/₩30,000 per cardigan/1枚3万ウォン",
+      "plan": "가격표와 상품 등록표/Price tag and listing/値札と商品登録票",
+      "finding": "코랄 가디건/Coral knit/コーラルニット",
+      "review": "상품 등록표/Listing sheet/商品登録表",
+      "next": "재고/Stock/在庫"
+    },
+    "result": "가격표와 상품 등록표/Price tag and listing/値札と商品登録票",
+    "before": "사진 한 장을 보고 매장과 쇼핑몰에 이름·가격을 반복 입력하던 일/Retyping names and prices for each channel/商品名と価格の二重入力",
+    "decision": "단추와 실제 색을 확인하고 게시할 사진을 고르세요./Check the color and buttons before publishing./色とボタンを確認して公開写真を選択。",
+    "start": "내 상품 판매 준비하기/Prepare my listings/販売準備を依頼",
+    "tabs": [
+      "가격표/Result/成果",
+      "원가/Why/根拠",
+      "상세글/Draft/原稿",
+      "등록/Check/確認",
+      "재고/Next/次回"
+    ]
   },
   "real-estate": {
     "ko": {
@@ -885,8 +1043,23 @@
       "real-estate"
     ],
     "headings": {
-      "inputs": "토요일 방문 후보 3명/Three potential viewings/内見候補は3名"
-    }
+      "inputs": "토요일 방문 후보 3명/Three potential viewings/内見候補は3名",
+      "plan": "고객별 매물 비교서/Viewing brief/物件比較書",
+      "finding": "방배동/Bangbae/方背洞",
+      "review": "방문안/Viewings/内見案",
+      "next": "희망 조건/Preferences/希望条件"
+    },
+    "result": "고객별 매물 비교서/Viewing brief/物件比較書",
+    "before": "새 매물마다 43명 상담 기록을 다시 열던 일/Reopening 43 files per listing/新着ごとに43人分を読み直す作業",
+    "decision": "가격과 입주일, 연락 동의를 중개사가 확인하세요./The agent verifies price, move-in dates and contact consent./仲介担当が価格・入居日・連絡同意を確認。",
+    "start": "내 매물 비교하기/Compare my listings/物件を比較",
+    "tabs": [
+      "후보/Result/成果",
+      "조건/Why/根拠",
+      "비교서/Draft/原稿",
+      "방문/Check/確認",
+      "상담후/Next/次回"
+    ]
   },
   "tax": {
     "ko": {
@@ -894,30 +1067,30 @@
       "request": "이번 달 거래처 중 자료가 빠진 곳과 요청할 내용을 정리해 줘.",
       "inputs": "지난달 제출표와 이번 달 메일 첨부 목록에서 개인정보를 빼고 보내 주세요. 거래처별로 빠진 증빙을 찾아 그 서류만 요청하는 메일을 써 드려요.",
       "finding": "128곳 중 완료 94곳, 일부 누락 23곳, 미제출 11곳이에요.",
-      "plan": "23곳에는 빠진 증빙만, 11곳에는 전체 목록을 요청해요. 023번 거래처에는 “이번 달 카드 영수증을 금요일까지 보안 폴더에 올려 주세요”라고 썼어요.",
+      "plan": "023번은 카드 영수증만, 128번은 자료 5종 모두 요청해요. 같은 파일이 두 번 들어온 047번은 삭제하지 않고 따로 표시했어요.",
       "review": "담당자가 증빙과 수신자를 대조하세요. 세무 판단과 신고는 전문가가 맡아요.",
       "next": "금요일까지 8곳이 더 제출을 마쳤어요. 남은 26곳은 담당자별로 나눠 다음 주에 확인해요.",
-      "answer": "128곳 중 34곳에만 연락하면 돼요. 일부만 빠진 23곳에는 빠진 서류 이름을 적고, 아직 아무것도 안 보낸 11곳에는 전체 목록을 담은 메일을 준비했어요."
+      "answer": "128곳의 제출표에서 추가 요청할 34곳을 골랐어요. 일부 누락 23곳과 미제출 11곳을 나눈 목록과, 서로 다른 두 거래처의 메일 예시를 확인하세요."
     },
     "en": {
       "label": "Accounting",
       "request": "Find missing client documents and draft follow-ups for this month.",
       "inputs": "Share last month’s checklist and this month’s attachment list with personal details removed. We’ll draft an email for each client asking only for missing documents.",
       "finding": "Of 128 clients, 94 are complete, 23 partial and 11 have not submitted.",
-      "plan": "Prepare separate requests for the 34 outstanding accounts. Flag possible duplicates.",
+      "plan": "Ask 023 for one receipt, 128 for all five items. Flag 047 for possible duplicates without deleting files.",
       "review": "Check recipients and receipts. A qualified professional makes tax decisions and files returns.",
       "next": "Eight more files are complete by Friday. Split the remaining 26 clients between reviewers next week.",
-      "answer": "Only 34 of 128 clients need a reminder. We drafted 23 requests for individual documents and 11 for the full list."
+      "answer": "Of 128 clients, 23 sent partial files and 11 sent none. Review the checklist and two sample emails for the 34 follow-ups."
     },
     "ja": {
       "label": "会計・税務",
       "request": "今月の取引先の不足書類と依頼内容をまとめて。",
       "inputs": "個人情報を除いた前月の提出表と今月の添付一覧を照合し、取引先ごとに足りない証憑だけを依頼するメールを作ります。",
       "finding": "128社中94社完了、23社一部不足、11社未提出。",
-      "plan": "未完了34社を分けて依頼文を用意。重複候補は別に表示。",
+      "plan": "023はカード領収書のみ、128は5種類。047は重複候補として削除せず保留。",
       "review": "宛先と証憑を照合。税務判断と申告は専門家へ。",
       "next": "金曜までにさらに8社が完了。残る26社は担当別に来週確認します。",
-      "answer": "128社のうち連絡が必要なのは34社。23社には不足書類だけ、未提出の11社には一覧を添えたメールを用意しました。"
+      "answer": "128社中23社は一部不足、11社は未提出。要連絡34社の集計と代表2社のメール案をご覧ください。"
     },
     "photo": "case-tax",
     "tables": [
@@ -985,9 +1158,9 @@
     "creative": [
       "월말 증빙 점검/Month-end review/月末証憑確認",
       "94 + 23 + 11 = 128",
-      "요청 메일 · 이번 달 카드 영수증이 목록에 없어 금요일까지 보안 폴더로 부탁드립니다./Email · The card receipt is missing. Please share it via the secure folder by Friday./依頼 · 今月のカード領収書を金曜までに専用フォルダへお願いします。",
+      "023 · 입금 내역과 매입 계산서는 받았습니다. 이번 달 카드 영수증만 금요일까지 보안 폴더에 올려 주세요./023 · We have your deposits and invoices. Please upload only the missing card receipt to the secure folder by Friday./023 · 入金明細と仕入書は受領済みです。金曜までにカード領収書だけ専用フォルダへお願いします。",
       "047 · 같은 날짜·금액의 영수증 두 장. 원본 대조 전 삭제 금지/047 · Two receipts share date and amount. Keep both until checked./047 · 同日同額の2枚。原本照合まで保留。",
-      "미제출 안내 · 이번 달 제출 목록을 확인하시고 가능한 일정을 알려주세요./Missing · Please check this month’s list and confirm a date./未提出 · 今月分をご確認の上、提出予定をお知らせください。"
+      "128 · 이번 달 자료가 아직 도착하지 않았어요. 매출표, 매입 계산서, 카드 영수증, 임대료 영수증, 입금 내역을 금요일까지 보내실 수 있을까요?/128 · Nothing received yet. Can you share sales, invoices, card and rent receipts, and deposit records by Friday?/128 · 今月分は未着です。売上表、仕入書、カード領収書、家賃領収書、入金明細を金曜までにお願いします。"
     ],
     "when": [
       "월/Mon/月",
@@ -1004,46 +1177,57 @@
     },
     "excerpt": 2,
     "headings": {
-      "inputs": "이번 달 요청 메일 34통/34 reminders ready/今月の依頼メール34通",
+      "inputs": "128곳 중 34곳만 다시 확인/Review just 34 of 128 clients/128社中再確認は34社",
       "finding": "확인이 필요한 거래처 34곳/34 clients need follow-up/要確認は34社",
       "plan": "영수증만 요청하는 메일/Ask only for the receipt/領収書だけを依頼",
       "review": "중복 파일은 원본과 대조/Check duplicates against originals/重複候補を原本と照合",
       "next": "다시 연락할 곳은 26곳/26 clients left to contact/残り26社に再連絡"
-    }
+    },
+    "result": "누락 목록과 요청 메일/Missing items and emails/不足一覧と依頼メール",
+    "before": "128곳의 첨부파일을 뒤져 같은 요청을 다시 쓰던 일/Checking attachments for 128 clients and rewriting reminders/128社の添付確認と依頼文の書き直し",
+    "decision": "전문가가 증빙과 수신자를 확인하고 발송하세요./A professional checks evidence and recipients before sending./担当者が証憑と宛先を確認して送信。",
+    "start": "우리 거래처 서류 챙기기/Check client files/書類を照合",
+    "tabs": [
+      "누락표/Result/成果",
+      "대조/Why/根拠",
+      "메일/Draft/原稿",
+      "증빙/Check/確認",
+      "금요일/Next/次回"
+    ]
   },
   "bakery": {
     "ko": {
       "label": "카페·베이커리",
-      "request": "매일 빵이 남아. 내일 소금빵은 몇 개 구울까?",
+      "request": "빵이 남는데 치아바타는 일찍 동나. 내일은 몇 개씩 구울까?",
       "inputs": "요일별로 몇 개를 굽고 팔고 버렸는지 알려 주세요. 지난 화요일 기록과 레시피로 내일 오전과 오후에 구울 수량, 더 주문할 버터 양까지 계산해요.",
       "finding": "지난 화요일엔 80개 중 12개가 남았어요. 비 예보와 인근 행사 효과는 불확실해요.",
       "plan": "지난 화요일에 팔린 68개보다 4개 더 준비해요. 아침에 42개를 굽고, 오후 1시에 남은 수량을 보고 두 번째 반죽 30개를 얼마나 구울지 정하세요.",
       "review": "72개를 구우려면 버터 720g이 필요해요. 지금 500g이 있으니 추가 주문 전에 부족한 220g과 오후 예약 수를 확인하세요.",
       "next": "다음 날 70개 판매, 2개 남음. 비슷한 날을 한 번 더 보고 생산량을 정해요.",
       "draft": "판매와 폐기 기록을 보고 내일 구울 양을 제안해 줘.",
-      "answer": "내일은 소금빵을 80개에서 72개로 줄여 보세요. 아침에 42개만 먼저 굽고 오후에 최대 30개를 더 구워요. 버터는 220g 더 필요해요."
+      "answer": "지난 화요일 남은 소금빵은 8개 덜 굽고, 오후 2시에 동난 치아바타는 2개 더 시험해요. 오전·오후 생산표와 부족한 버터 220g 발주안을 만들었어요."
     },
     "en": {
       "label": "Bakery",
-      "request": "Bread keeps going to waste. How many salt rolls should I bake tomorrow?",
+      "request": "Some bread goes to waste but ciabatta sells out early. How many tomorrow?",
       "inputs": "Share daily baking, sales and waste counts. We’ll use last Tuesday’s figures and your recipe to plan two batches and calculate the butter shortfall.",
       "finding": "Last Tuesday 12 of 80 rolls were left. The impact of rain and nearby events is unclear.",
       "plan": "Based on 68 sales, split 72 rolls into two batches. Sellouts hide unmet demand.",
       "review": "Check reservations and butter stock before baking the second batch.",
       "next": "The next day 70 sold and two remained. Check another similar day before changing the target.",
       "draft": "Use sales and waste records to plan tomorrow’s bake.",
-      "answer": "Cut tomorrow’s batch from 80 rolls to 72. Bake 42 in the morning and up to 30 later. You need 220 g more butter."
+      "answer": "Plan eight fewer salt rolls and test two more ciabattas after a 2 pm sellout. See the batch plan and a draft order for 220 g of butter."
     },
     "ja": {
       "label": "カフェ・ベーカリー",
-      "request": "パンが余る。明日の塩パンは何個焼こう？",
+      "request": "パンが余るのにチャバタは早く売り切れる。明日は何個ずつ焼く？",
       "inputs": "曜日別の製造・販売・廃棄数とレシピから、先週火曜を参考に明日の午前と午後の製造数と不足するバターの量を計算します。",
       "finding": "先週火曜は80個中12個残り。雨と催事の影響は不明。",
       "plan": "販売68個を基準に72個を分けて焼く。完売日は需要を把握できません。",
       "review": "午後の追加前に予約数とバターを確認。",
       "next": "翌日70個販売、残り2個。似た日をもう一度見て調整。",
       "draft": "販売と廃棄の記録から明日の製造量を提案して。",
-      "answer": "明日の塩パンは80個から72個に。朝42個、午後は最大30個。バターはあと220g必要です。"
+      "answer": "塩パンは8個減、14時完売のチャバタは2個増で試します。時間別製造表とバター220gの発注案を確認。"
     },
     "photo": "case-bakery",
     "tables": [
@@ -1060,6 +1244,11 @@
           "식빵/Loaves/食パン",
           20,
           2
+        ],
+        [
+          "치아바타/Ciabatta/チャバタ",
+          20,
+          0
         ]
       ],
       [
@@ -1096,6 +1285,26 @@
           68,
           70
         ]
+      ],
+      [
+        "품목/Product/品目",
+        "폐기 원가/Waste ₩/廃棄額₩",
+        "내일/Plan/明日",
+        [
+          "소금빵/Roll/塩パン",
+          9600,
+          72
+        ],
+        [
+          "식빵/Loaf/食パン",
+          3000,
+          19
+        ],
+        [
+          "치아바타/Ciabatta/チャバタ",
+          0,
+          22
+        ]
       ]
     ],
     "creative": [
@@ -1115,11 +1324,27 @@
       "next": 3,
       "review": 2,
       "finding": 0,
-      "plan": 1
+      "plan": 1,
+      "inputs": 4
     },
     "headings": {
-      "inputs": "아침엔 42개만 먼저 구워요/Start with 42 rolls/朝はまず42個"
-    }
+      "inputs": "아침엔 42개만 먼저 구워요/Start with 42 rolls/朝はまず42個",
+      "plan": "내일 생산표와 발주서/Baking and supplies/製造表と発注書",
+      "finding": "화요일/Tuesday/火曜",
+      "review": "버터/Butter/バター",
+      "next": "다음 날/Next day/翌日"
+    },
+    "result": "내일 생산표와 발주서/Baking and supplies/製造表と発注書",
+    "before": "판매표와 폐기 기록을 다시 세고 레시피로 버터 양을 계산하던 일/Counting leftovers and converting recipes to orders/廃棄集計とバターの換算",
+    "decision": "예약을 반영해 오후 반죽과 발주량을 결정하세요./Check reservations before ordering and baking the second batch./予約を見て午後の製造量と発注を決定。",
+    "start": "내일 구울 양 정하기/Plan my bake/仕込み量を相談",
+    "tabs": [
+      "생산표/Result/成果",
+      "폐기/Why/根拠",
+      "시간대/Draft/原稿",
+      "발주/Check/確認",
+      "다음날/Next/次回"
+    ]
   },
   "fitness": {
     "ko": {
@@ -1231,8 +1456,23 @@
       }
     ],
     "headings": {
-      "inputs": "재등록 문자 12건과 체험 포스터/12 reminders and a poster/更新案内12件と体験ポスター"
-    }
+      "inputs": "재등록 문자 12건과 체험 포스터/12 reminders and a poster/更新案内12件と体験ポスター",
+      "plan": "재등록 문자와 체험 포스터/Renewals and trial poster/更新案内とポスター",
+      "finding": "회원권/Passes/会員券",
+      "review": "수업/Classes/クラス",
+      "next": "주간/Week/週間"
+    },
+    "result": "재등록 문자와 체험 포스터/Renewals and trial poster/更新案内とポスター",
+    "before": "회원별 동의와 만료일을 대조하고 빈 수업을 찾던 일/Matching consent, expiries and vacancies/同意・期限と空席の突合",
+    "decision": "남은 좌석과 연락 동의를 다시 확인하세요./Recheck vacancies and consent./残席と連絡同意を再確認。",
+    "start": "재등록 안내 준비하기/Draft renewal notes/更新案内を作成",
+    "tabs": [
+      "재등록/Result/成果",
+      "빈좌석/Why/根拠",
+      "안내문/Draft/原稿",
+      "동의/Check/確認",
+      "일주후/Next/次回"
+    ]
   },
   "briefing": {
     "ko": {
@@ -1242,7 +1482,8 @@
       "finding": "입금 80만 원보다 지급일이 이틀 빨라요.",
       "plan": "월요일에 거래처에 줄 60만 원이 먼저 필요해요. 수요일 쿠팡 정산금 80만 원이 들어오기 전까지 잔액이 충분한지 확인하세요.",
       "next": "잔액을 확인하고 금요일에 미수금을 다시 봐요.",
-      "preview": "쿠팡 입금 일정 보기"
+      "preview": "쿠팡 입금 일정 보기",
+      "answer": "쿠팡 입금보다 거래처 지급이 이틀 빨라요. 월요일 60만 원을 따로 확보하고 중복 의심 결제 한 건만 확인하세요."
     },
     "en": {
       "label": "Finance",
@@ -1251,7 +1492,8 @@
       "finding": "Payment is due two days before settlement.",
       "plan": "Mon −₩600k → Wed +₩800k",
       "next": "Confirm cash on hand and revisit receivables Friday.",
-      "preview": "See the payout dates"
+      "preview": "See the payout dates",
+      "answer": "Reserve ₩600,000 two days before Coupang pays. Verify one possible duplicate."
     },
     "ja": {
       "label": "財務",
@@ -1260,13 +1502,46 @@
       "finding": "入金より支払が2日早い。",
       "plan": "月 −60万→水 ＋80万ウォン",
       "next": "残高を確認し金曜に未収金を再確認。",
-      "preview": "入金予定を見る"
+      "preview": "入金予定を見る",
+      "answer": "入金より支払いが2日早いので60万ウォンを確保。重複候補1件を確認。"
     },
     "hero": [
       "쿠팡",
       "매출 비교해 줘",
       "coupang"
-    ]
+    ],
+    "heroLead": "쿠팡 입금일과 지출을 맞춰 보고, 먼저 준비할 금액을 알려드려요./Match Coupang deposits to bills and see how much cash you need first./入金日と支払日を照合し、先に用意する金額をまとめます。",
+    "result": "이번 주 지급표/Payment calendar/今週の支払表",
+    "before": "통장과 정산서를 오가며 지급일을 확인하던 일/Reconciling bank and settlement dates/通帳と精算表の突合",
+    "decision": "월요일 잔액과 결제 중복을 확인하세요./Check Monday’s balance and duplicates./月曜残高と重複を確認。",
+    "headings": {
+      "inputs": "이번 주 지급표/Payment calendar/今週の支払表",
+      "plan": "이번 주 지급표/Payment calendar/今週の支払表",
+      "finding": "요일/Day/曜日",
+      "next": "다시 확인할 일/What to check next/次の確認"
+    },
+    "tables": [
+      [
+        "요일/Day/曜日",
+        "지급₩/Out ₩/出金₩",
+        "입금₩/In ₩/入金₩",
+        [
+          "월/Mon/月",
+          600000,
+          0
+        ],
+        [
+          "수/Wed/水",
+          0,
+          800000
+        ]
+      ]
+    ],
+    "chart": {
+      "inputs": 0
+    },
+    "start": "내 지출 대조하기/Check my expenses/支出を照合",
+    "featuredDraft": "월 고정비 · 저장 공간 19,000원. 지난달 한 번, 이번 달 같은 날 두 번 청구돼 19,000원 추가 지출 가능성이 있어요. 승인 번호 대조 전 환불 처리하지 마세요./Storage subscription ₩19,000. One charge last month, two on the same date this month. Compare receipts before requesting a refund./月額保存料19,000ウォン。前月1件、今月同日2件。返金前に伝票確認。"
   },
   "instagram": {
     "ko": {
@@ -1276,7 +1551,8 @@
       "finding": "6명이 밝기보다 크기를 물었어요.",
       "plan": "수요일 피드 “컵 옆에 두면 이만큼” → 금요일 틱톡 “가방에 들어갈까?”",
       "next": "실측 후 직접 게시하고 저장 수를 비교해요.",
-      "preview": "피드와 틱톡 문구 보기"
+      "preview": "피드와 틱톡 문구 보기",
+      "answer": "질문 9건 중 6건이 크기 얘기였어요. 사진에는 컵을 나란히 놓고 틱톡은 가방에 넣는 장면으로 시작해요."
     },
     "en": {
       "label": "Social media",
@@ -1285,7 +1561,8 @@
       "finding": "Six asked about size.",
       "plan": "Wed feed “Next to a mug” → Fri TikTok “Will it fit in my bag?”",
       "next": "Measure, post manually and compare saves.",
-      "preview": "See both captions"
+      "preview": "See both captions",
+      "answer": "Six of nine questions were about size. Show a cup for scale on Instagram and pack the lamp on TikTok."
     },
     "ja": {
       "label": "SNS",
@@ -1294,14 +1571,47 @@
       "finding": "6件がサイズの質問。",
       "plan": "水「カップと比較」→金「バッグに入る？」",
       "next": "実測後に手動投稿し保存数を比較。",
-      "preview": "投稿文を見比べる"
+      "preview": "投稿文を見比べる",
+      "answer": "9件中6件はサイズ。写真ではカップと並べ、動画ではバッグに収納。"
     },
     "hero": [
       "인스타그램",
       "게시글 써 줘",
       "instagram"
     ],
-    "companion": "tiktok"
+    "companion": "tiktok",
+    "heroLead": "제품 사진과 고객 질문으로 피드 문구와 틱톡 첫 장면을 만들어요./Turn a product photo and buyer questions into a caption and a TikTok opener./写真と質問から投稿文とTikTokの冒頭を作ります。",
+    "result": "수·금 게시 일정/Two post drafts/水金の投稿案",
+    "before": "같은 제품을 채널마다 다시 소개하던 일/Rewriting one product for every channel/媒体ごとに紹介文を書き直す作業",
+    "decision": "실제 크기를 재고 사진 사용 권리를 확인하세요./Check dimensions and image rights./寸法と写真の権利を確認。",
+    "headings": {
+      "inputs": "수·금 게시 일정/Two post drafts/水金の投稿案",
+      "plan": "수·금 게시 일정/Two post drafts/水金の投稿案",
+      "finding": "채널/Channel/媒体",
+      "next": "다시 확인할 일/What to check next/次の確認"
+    },
+    "tables": [
+      [
+        "채널/Channel/媒体",
+        "요일/Day/曜日",
+        "장면/Shot/場面",
+        [
+          "Instagram",
+          "수/Wed/水",
+          "컵 옆/Beside cup/カップ横"
+        ],
+        [
+          "TikTok",
+          "금/Fri/金",
+          "가방 안/In bag/バッグ内"
+        ]
+      ]
+    ],
+    "chart": {
+      "inputs": 0
+    },
+    "start": "내 게시글 준비하기/Plan my posts/投稿を作成",
+    "featuredDraft": "Instagram · 캠핑 테이블 한쪽에 쏙. 매일 쓰는 컵과 나란히 뒀어요. 저장해 두고 짐 쌀 때 비교해 보세요./Instagram · A small corner of the table. Save this cup comparison for packing day./Instagram · いつものカップと並べました。荷造り前に保存。"
   },
   "ads": {
     "ko": {
@@ -1309,9 +1619,10 @@
       "request": "구글과 메타, 네이버 광고비를 어떻게 나눌까?",
       "inputs": "네이버·Meta·Google 광고 보고서에서 광고비를 주문 수로 나눠요. 한 건을 파는 데 가장 많이 든 채널을 찾아 같은 예산으로 다시 배분해요.",
       "finding": "네이버 10만 원 10건, Meta 8만 원 4건, Google 6만 원 6건이에요.",
-      "plan": "주문 한 건당 Meta는 2만 원, 네이버와 Google은 1만 원이에요. 다음 주엔 네이버 12만 원, Meta 6만 원, Google 6만 원으로 시험해 보세요.",
+      "plan": "네이버 12만 원, Meta 6만 원, Google 6만 원으로 시험해요. Meta는 한 건당 2만 원이라 광고 전 남는 1만 5천 원보다 비싸요.",
       "next": "총액 24만 원을 확인하고 직접 적용한 뒤 다음 주에 다시 비교해요.",
-      "preview": "광고비 배분안 보기"
+      "preview": "광고비 배분안 보기",
+      "answer": "Meta 주문 한 건에 광고비가 2만 원 들어요. 광고 전 1만 5천 원이 남는 상품이면 한 건당 5천 원 부족해요. 2만 원을 네이버로 옮기는 안을 준비했어요."
     },
     "en": {
       "label": "Advertising",
@@ -1320,7 +1631,8 @@
       "finding": "Naver ₩100k for 10, Meta ₩80k for 4, Google ₩60k for 6.",
       "plan": "CPA ₩10k, ₩20k, ₩10k → propose moving ₩20k from Meta to Naver",
       "next": "Confirm ₩240k total, apply manually and compare next week.",
-      "preview": "See the ad budget"
+      "preview": "See the ad budget",
+      "answer": "Meta costs ₩20k per order against ₩15k available. Review a ₩20k shift to Naver."
     },
     "ja": {
       "label": "広告運用",
@@ -1329,7 +1641,8 @@
       "finding": "Naver10万で10件、Meta8万で4件、Google6万で6件。",
       "plan": "獲得単価1万・2万・1万→MetaからNaverへ2万ウォン提案",
       "next": "総額24万を確認し手動で適用、翌週比較。",
-      "preview": "広告費の配分を見る"
+      "preview": "広告費の配分を見る",
+      "answer": "Metaの注文単価2万に対し広告前の残りは1万5千。Naverへ2万の移動案です。"
     },
     "hero": [
       "구글 광고",
@@ -1358,33 +1671,104 @@
           400
         ]
       ]
-    ]
+    ],
+    "heroLead": "광고비와 주문을 비교해 어디서 예산을 줄일지 제안해요./Compare ad spend with orders to see where to cut the budget./広告費と注文を比較し、予算の削減候補を提案。",
+    "result": "채널별 광고비 배분표/Channel budget/媒体別予算案",
+    "before": "광고 관리자마다 주문당 비용을 다시 계산하던 일/Calculating cost per order across dashboards/媒体ごとの注文単価の再計算",
+    "decision": "전환 기간을 맞추고 예산 변경을 직접 결정하세요./Align attribution windows before changing spend./計測期間を揃えて予算を判断。",
+    "headings": {
+      "inputs": "채널별 광고비 배분표/Channel budget/媒体別予算案",
+      "plan": "채널별 광고비 배분표/Channel budget/媒体別予算案",
+      "finding": "ROAS",
+      "next": "다시 확인할 일/What to check next/次の確認"
+    },
+    "chart": {
+      "inputs": 0
+    },
+    "start": "내 광고비 점검하기/Check my ad spend/広告費を確認",
+    "featuredDraft": "가정 · 주문 4만 원에서 매입·수수료 등 25,000원을 빼면 광고비 상한은 15,000원. 세금·고정비 제외. 전환 0건은 단가를 계산하지 않아요./Assume ₩40k revenue less ₩25k variable costs. ₩15k ad ceiling before tax and overhead. No cost per order without orders./売上4万から変動費25,000を引き上限15,000。税と固定費を除外。注文0なら単価なし。"
   },
   "shorts": {
     "ko": {
       "label": "영상 제작",
-      "request": "긴 강연을 쇼츠로 줄여 줘.",
-      "inputs": "자막과 구간별 조회표",
-      "finding": "04:20에 질문이 몰려요.",
-      "plan": "04:20–04:40 발췌 → 첫 자막 “첫 고객은 어디서 찾죠?”",
-      "next": "발언 맥락을 검토하고 다음 질문도 골라요."
+      "request": "캠핑 영상에서 첫 캠핑에 유용한 장면만 쇼츠로 만들어 줘.",
+      "inputs": "원본과 자막을 올리면 긴 인사를 덜어내고 핵심 장면을 다시 배열해요.",
+      "finding": "원본은 21초가 돼야 랜턴이 나와요. 앞부분을 덜어내고 마지막 9초의 설명을 세 컷으로 줄였어요.",
+      "plan": "첫 캠핑의 밤 → 랜턴 먼저 → 줄을 확인하세요. 게시글은 “밤에 텐트 줄이 안 보인다면?”으로 시작해요.",
+      "next": "자막과 세로 잘림을 확인하고 직접 게시한 뒤 첫 3초 이탈을 다음 편과 비교해요.",
+      "answer": "30초 원본에서 랜턴이 나오는 부분만 남겼어요. 세로 영상, 3초 간격 자막, 게시 문구를 함께 확인하세요."
     },
     "en": {
       "label": "Video editing",
-      "request": "Cut my talk into a Short.",
-      "inputs": "Transcript and view graph",
-      "finding": "Questions cluster at 04:20.",
-      "plan": "04:20–04:40 → “Where do I find my first customer?”",
-      "next": "Check context and shortlist another question."
+      "request": "Cut a first-timer tip from my camping video into a Short.",
+      "inputs": "Upload footage and captions to trim the greeting and reorder the key shots.",
+      "finding": "The lantern arrives at 21 seconds. Turn the last nine seconds into three vertical shots.",
+      "plan": "First night → Lantern first → Check the guyline. Caption “Can you see your tent lines at night?”",
+      "next": "Check crop and captions before posting. Compare three-second exits on the next cut.",
+      "answer": "Compare a 30s source with the vertical lantern tip, timed captions and post copy."
     },
     "ja": {
       "label": "動画制作",
-      "request": "講演をショートにして。",
-      "inputs": "字幕と視聴表",
-      "finding": "04:20に質問が集中。",
-      "plan": "04:20–04:40→「最初の顧客はどこで？」",
-      "next": "文脈を確認して次の質問を選ぶ。"
-    }
+      "request": "キャンプ動画を初心者向けショートにして。",
+      "inputs": "元動画と字幕から挨拶を省き要点を並べ替えます。",
+      "finding": "ライトの登場は21秒。最後の9秒を縦3カットにします。",
+      "plan": "初めての夜→ライトから→ロープ確認。投稿文は「夜にロープが見えますか？」。",
+      "next": "字幕と縦の切れを確認して投稿し、次回冒頭3秒の離脱を比較。",
+      "answer": "30秒の素材をライトの場面に絞り、縦動画と字幕、投稿文に。"
+    },
+    "media": {
+      "poster": "case-youtube",
+      "clips": [
+        "intro",
+        "shorts"
+      ]
+    },
+    "result": "9초 세로 편집본/Nine-second cut/9秒の縦動画",
+    "before": "긴 인사를 걷어내고 자막 시간을 다시 잡던 일/Retiming captions after cutting the intro/冒頭カット後の字幕調整",
+    "decision": "줄이 화면에 보이는지 확인하고 직접 게시하세요./Check the crop before posting./ロープの見切れを確認して投稿。",
+    "headings": {
+      "inputs": "9초 세로 편집본/Nine-second cut/9秒の縦動画",
+      "plan": "9초 세로 편집본/Nine-second cut/9秒の縦動画",
+      "finding": "컷/Cut/カット",
+      "next": "다시 확인할 일/What to check next/次の確認"
+    },
+    "tables": [
+      [
+        "컷/Cut/カット",
+        "원본/Source/元",
+        "세로/Short/縦",
+        [
+          "1",
+          "21s",
+          "0s"
+        ],
+        [
+          "2",
+          "24s",
+          "3s"
+        ],
+        [
+          "3",
+          "27s",
+          "6s"
+        ]
+      ]
+    ],
+    "chart": {
+      "inputs": 0
+    },
+    "start": "내 영상 줄이기/Cut my clip/短尺に編集",
+    "featuredDraft": "릴스 · 밤에 잘 안 보이는 텐트 줄, 첫날엔 랜턴부터 챙겨요. 쇼츠 제목 · 첫 캠핑 9초 점검/Reel · Pack a lamp for hard-to-see tent lines. Short title · First camp in nine seconds/リール · 夜のロープにはライトを。ショート題 · 初キャンプ9秒点検",
+    "clipLabels": {
+      "intro": "기존 도입부 30초/Original 30s/変更前30秒",
+      "youtube": "새 도입부 30초/New 30s/変更後30秒",
+      "shorts": "세로 편집본 9초/Vertical 9s/縦9秒"
+    },
+    "watch": "편집 전후 재생하기/Compare cuts/編集を比較",
+    "wideClips": [
+      "intro"
+    ],
+    "subtitleSource": "youtube"
   },
   "blog": {
     "ko": {
@@ -1393,7 +1777,8 @@
       "inputs": "검색어와 원문",
       "finding": "‘세탁법’ 검색이 절반인데 답이 맨 끝이에요.",
       "plan": "첫 소제목 “린넨 세탁 전 라벨부터 확인하세요”",
-      "next": "세탁 표시를 대조하고 2주 뒤 유입을 봐요."
+      "next": "세탁 표시를 대조하고 2주 뒤 유입을 봐요.",
+      "answer": "검색어 20개 중 10개가 세탁 질문이에요. 맨 끝에 있던 답을 첫 단락으로 옮기고 다음 글 일정도 잡았어요."
     },
     "en": {
       "label": "Blogging",
@@ -1401,7 +1786,8 @@
       "inputs": "Search terms and article",
       "finding": "Half search for washing tips hidden at the end.",
       "plan": "New lead “Check the label before washing linen”",
-      "next": "Verify instructions and revisit traffic in two weeks."
+      "next": "Verify instructions and revisit traffic in two weeks.",
+      "answer": "Half of 20 searches asked about washing. The answer now opens the article, with a follow-up scheduled in the draft."
     },
     "ja": {
       "label": "ブログ",
@@ -1409,8 +1795,45 @@
       "inputs": "検索語と原稿",
       "finding": "半数が探す洗濯法が末尾。",
       "plan": "冒頭に「麻を洗う前に表示を確認」",
-      "next": "表示と照合し2週間後に流入確認。"
-    }
+      "next": "表示と照合し2週間後に流入確認。",
+      "answer": "20件中10件が洗濯。回答を冒頭に移し、次の記事も提案。"
+    },
+    "result": "린넨 세탁 글 초안/Linen care article/リネンの洗い方原稿",
+    "before": "문의에 매번 같은 세탁법을 답하던 일/Answering repeated laundry questions/洗い方の繰り返し回答",
+    "decision": "상품 라벨과 다르면 고쳐서 게시하세요./Verify against the care label./洗濯表示と照合し公開。",
+    "headings": {
+      "inputs": "린넨 세탁 글 초안/Linen care article/リネンの洗い方原稿",
+      "plan": "린넨 세탁 글 초안/Linen care article/リネンの洗い方原稿",
+      "finding": "목차/Outline/目次",
+      "next": "다시 확인할 일/What to check next/次の確認"
+    },
+    "tables": [
+      [
+        "목차/Outline/目次",
+        "기존/Old/旧",
+        "수정/New/新",
+        [
+          "세탁/Wash/洗濯",
+          3,
+          1
+        ],
+        [
+          "소재/Fabric/素材",
+          1,
+          2
+        ],
+        [
+          "보관/Storage/収納",
+          2,
+          3
+        ]
+      ]
+    ],
+    "chart": {
+      "inputs": 0
+    },
+    "start": "내 글 초안 받기/Draft my post/記事を依頼",
+    "featuredDraft": "린넨 셔츠는 물세탁할 수 있을까요? 먼저 옆선 라벨의 물통 표시를 보세요. 물통에 X가 있다면 가정에서 물세탁하지 마세요. 세탁 가능 표시가 있다면 라벨에 적힌 온도와 코스를 따르세요./Can I wash a linen shirt? Check the tub on the seam label. A crossed tub means no home washing. Otherwise follow the indicated temperature and cycle./リネンシャツは洗える？脇の桶マークを確認。×なら家庭洗濯不可。洗える場合は表示の温度とコースに従います。"
   },
   "price-watch": {
     "ko": {
@@ -1419,7 +1842,8 @@
       "inputs": "같은 환율로 환산한 견적서",
       "finding": "A는 90만 원에 운임 15만 원이 붙어요.",
       "plan": "A 105만 원, 운임 포함 B 100만 원 → B가 5만 원 낮아요.",
-      "next": "관세와 납기를 확인하고 만료 전 다시 견적을 받아요."
+      "next": "관세와 납기를 확인하고 만료 전 다시 견적을 받아요.",
+      "answer": "100개에 운임을 더하면 B가 개당 500원 낮아요. 빠진 통관 비용과 납기를 묻는 영문 메일을 써 뒀어요."
     },
     "en": {
       "label": "Imports",
@@ -1427,7 +1851,8 @@
       "inputs": "Quotes at one exchange rate",
       "finding": "A adds ₩150k freight to ₩900k.",
       "plan": "A ₩1.05m vs B ₩1m delivered → B saves ₩50k",
-      "next": "Verify duty and timing, then refresh before expiry."
+      "next": "Verify duty and timing, then refresh before expiry.",
+      "answer": "B saves ₩500 each over 100 units including freight. Review the English inquiry on customs and lead time."
     },
     "ja": {
       "label": "輸入",
@@ -1435,8 +1860,40 @@
       "inputs": "同一レートの見積",
       "finding": "Aは90万に運賃15万。",
       "plan": "A105万、送料込B100万→Bが5万ウォン安い",
-      "next": "関税と納期を確認し期限前に再見積。"
-    }
+      "next": "関税と納期を確認し期限前に再見積。",
+      "answer": "100個で運賃込みBが1個500ウォン安く、通関費と納期の英文案を用意。"
+    },
+    "result": "수입 단가 비교서/Landed cost estimate/仕入単価比較",
+    "before": "견적마다 다른 통화와 배송 조건을 환산하던 일/Converting currency and freight terms/通貨と運賃の換算",
+    "decision": "관세와 납기 답변을 받은 뒤 발주하세요./Confirm duties and lead times before ordering./関税と納期を確認して発注。",
+    "headings": {
+      "inputs": "수입 단가 비교서/Landed cost estimate/仕入単価比較",
+      "plan": "수입 단가 비교서/Landed cost estimate/仕入単価比較",
+      "finding": "100개/100 units/100個",
+      "next": "다시 확인할 일/What to check next/次の確認"
+    },
+    "tables": [
+      [
+        "100개/100 units/100個",
+        "총액₩/Total ₩/合計₩",
+        "단가₩/Unit ₩/単価₩",
+        [
+          "A",
+          1050000,
+          10500
+        ],
+        [
+          "B",
+          1000000,
+          10000
+        ]
+      ]
+    ],
+    "chart": {
+      "inputs": 0
+    },
+    "start": "내 견적 비교하기/Compare quotes/見積を比較",
+    "featuredDraft": "가정 · USD 1 = 1,250원. A 720달러와 운임 15만 원, B 800달러 운임 포함. 최소 100개, 관세·부가세 제외./Assume ₩1,250 per USD. A $720 plus ₩150k freight, B $800 delivered. Minimum 100. Excludes duty and VAT./1ドル1,250ウォン想定。A720ドル＋送料15万、B800ドル送料込。最低100個。関税・税別。"
   },
   "salon": {
     "ko": {
@@ -1445,7 +1902,8 @@
       "inputs": "예약표와 시술 시간",
       "finding": "화요일 14시부터 90분이 비어요.",
       "plan": "60분 케어와 정리 15분 → “화요일 두 시 예약 가능”",
-      "next": "중복 예약을 확인하고 마감 후 잔여 시간을 봐요."
+      "next": "중복 예약을 확인하고 마감 후 잔여 시간을 봐요.",
+      "answer": "화요일 90분 빈칸에 60분 헤어 케어 한 건을 받을 수 있어요. 정리 15분을 비우고 재방문 문자를 준비했어요."
     },
     "en": {
       "label": "Salon",
@@ -1453,7 +1911,8 @@
       "inputs": "Bookings and service times",
       "finding": "Tuesday at 2 pm has 90 minutes.",
       "plan": "60 min care + 15 min cleanup → “Tuesday 2 pm available”",
-      "next": "Confirm the slot and check remaining time at closing."
+      "next": "Confirm the slot and check remaining time at closing.",
+      "answer": "The 90-minute gap fits one 60-minute treatment and 15 minutes of cleanup. Review the return invitation."
     },
     "ja": {
       "label": "美容・ネイル",
@@ -1461,34 +1920,105 @@
       "inputs": "予約と施術時間",
       "finding": "火曜14時から90分空き。",
       "plan": "施術60分と清掃15分→「火曜14時予約可」",
-      "next": "重複を確認し閉店後に再確認。"
-    }
+      "next": "重複を確認し閉店後に再確認。",
+      "answer": "火曜90分の空きに60分ケアと15分片付け。再来店文案を用意。"
+    },
+    "result": "빈 시간 안내문/Appointment notice/空き枠案内",
+    "before": "예약 사이에 시술과 정리 시간이 맞는지 세던 일/Fitting service and cleanup into gaps/施術と片付け時間の照合",
+    "decision": "수신 동의와 사진 사용 허락을 확인하세요./Check contact and photo consent./連絡と写真の同意を確認。",
+    "headings": {
+      "inputs": "빈 시간 안내문/Appointment notice/空き枠案内",
+      "plan": "빈 시간 안내문/Appointment notice/空き枠案内",
+      "finding": "화요일/Tue/火",
+      "next": "다시 확인할 일/What to check next/次の確認"
+    },
+    "tables": [
+      [
+        "화요일/Tue/火",
+        "시작/Start/開始",
+        "종료/End/終了",
+        [
+          "케어/Care/ケア",
+          "14:00",
+          "15:00"
+        ],
+        [
+          "정리/Reset/片付け",
+          "15:00",
+          "15:15"
+        ]
+      ]
+    ],
+    "chart": {
+      "inputs": 0
+    },
+    "start": "내 예약표 확인하기/Check openings/空き枠を確認",
+    "featuredDraft": "안녕하세요. 화요일 오후 두 시에 한 분 모실 수 있어요. 끝을 안쪽으로 말리는 드라이와 함께 케어를 원하시면 답장 주세요./One slot Tuesday at 2 pm. Reply if you’d like a conditioning treatment with a soft inward blowout./火曜14時に1枠ございます。内巻きブロー付きケアをご希望ならご返信ください。"
   },
   "hotel": {
     "ko": {
       "label": "숙박업",
-      "request": "체크인 문의를 줄이고 싶어.",
+      "request": "예약표 두 개에서 빈 방을 찾아주고 반복되는 주차 문의도 정리해 줘.",
       "inputs": "문의 20건과 안내문",
       "finding": "주차장 입구 질문이 8건이에요.",
       "plan": "도착 안내 첫 줄 “건물 뒤 북문으로 들어오세요”",
-      "next": "현장 표지판과 대조하고 문의 건수를 세요."
+      "next": "현장 표지판과 대조하고 문의 건수를 세요.",
+      "answer": "직접 예약과 플랫폼 예약을 합치면 목요일 202호만 비어요. 주차 질문 8건에 쓸 안내문도 준비했어요."
     },
     "en": {
       "label": "Lodging",
-      "request": "Reduce check-in questions.",
+      "request": "Find gaps across both calendars and draft parking instructions.",
       "inputs": "20 enquiries and directions",
       "finding": "Eight ask where to park.",
       "plan": "Lead with “Enter via the north gate behind the building.”",
-      "next": "Verify signage and track repeat questions."
+      "next": "Verify signage and track repeat questions.",
+      "answer": "Only 202 is open Thursday across both lists. One arrival note addresses eight parking questions."
     },
     "ja": {
       "label": "宿泊",
-      "request": "到着時の質問を減らしたい。",
+      "request": "予約表2つの空室と駐車案内をまとめて。",
       "inputs": "質問20件と案内",
       "finding": "駐車場の質問8件。",
       "plan": "冒頭「裏手の北門からお入りください」",
-      "next": "標識を確認し再集計。"
-    }
+      "next": "標識を確認し再集計。",
+      "answer": "予約を合算すると木曜は202号のみ空室。駐車の質問8件に案内文を用意。"
+    },
+    "result": "공실표와 도착 안내/Vacancies and directions/空室と到着案内",
+    "before": "예약 앱을 번갈아 열어 빈 방을 찾고 길을 안내하던 일/Cross-checking calendars and giving directions/複数の予約表と道案内",
+    "decision": "중복 예약과 현장 표지판을 확인하세요./Verify bookings and signs./重複予約と標識を確認。",
+    "headings": {
+      "inputs": "공실표와 도착 안내/Vacancies and directions/空室と到着案内",
+      "plan": "공실표와 도착 안내/Vacancies and directions/空室と到着案内",
+      "finding": "목요일/Thu/木曜",
+      "next": "다시 확인할 일/What to check next/次の確認"
+    },
+    "tables": [
+      [
+        "목요일/Thu/木曜",
+        "직접/Direct/直販",
+        "앱/App/アプリ",
+        [
+          "201",
+          "✓",
+          "—"
+        ],
+        [
+          "202",
+          "—",
+          "—"
+        ],
+        [
+          "203",
+          "—",
+          "✓"
+        ]
+      ]
+    ],
+    "chart": {
+      "inputs": 0
+    },
+    "start": "내 공실 찾기/Check vacancies/空室を確認",
+    "featuredDraft": "제공된 요금표 · 202호 12만 원, 인근 동급 11만 원. 취소 조건 비교 후 평일 1만 원 인하 검토. 실시간 가격 아님./Provided rates for 202 ₩120k vs ₩110k nearby. Compare cancellation terms before matching. Not live./提供料金12万、近隣11万。取消条件を比べ平日1万引きを検討。現在価格は未確認。"
   },
   "law": {
     "ko": {
@@ -1497,7 +2027,8 @@
       "inputs": "익명 계약서 두 판",
       "finding": "제4조 지급 기한이 바뀌었어요.",
       "plan": "검토표 4조 · 30일→15일 · 경리팀 의견 필요",
-      "next": "변호사 검토 후 다음 버전에 반영해요."
+      "next": "변호사 검토 후 다음 버전에 반영해요.",
+      "answer": "지급 기한이 15일 짧아진 조항을 표시했어요. 합의 메일은 첨부 목록에 없어 요청 초안을 썼어요."
     },
     "en": {
       "label": "Legal office",
@@ -1505,7 +2036,8 @@
       "inputs": "Two redacted versions",
       "finding": "Clause 4 changes payment terms.",
       "plan": "Clause 4 · 30→15 days · ask finance",
-      "next": "Counsel reviews before the next revision."
+      "next": "Counsel reviews before the next revision.",
+      "answer": "Payment is due 15 days sooner. We flagged the missing agreement email and drafted a request."
     },
     "ja": {
       "label": "法律事務所",
@@ -1513,8 +2045,40 @@
       "inputs": "匿名の新旧契約",
       "finding": "第4条支払期限変更。",
       "plan": "第4条 30日→15日・経理確認",
-      "next": "弁護士確認後に次版へ。"
-    }
+      "next": "弁護士確認後に次版へ。",
+      "answer": "支払いが15日早まる条項と合意メールの不足を示し、依頼案を作成。"
+    },
+    "result": "계약서 변경 대조표/Contract changes/契約変更表",
+    "before": "두 판의 조항과 메일 날짜를 번갈아 찾던 일/Matching clauses to negotiation dates/条項と交渉日の照合",
+    "decision": "변호사가 원문과 법적 영향을 판단하세요./Counsel reviews originals and legal effect./弁護士が原文と法的効果を確認。",
+    "headings": {
+      "inputs": "계약서 변경 대조표/Contract changes/契約変更表",
+      "plan": "계약서 변경 대조표/Contract changes/契約変更表",
+      "finding": "4조/§4/4条",
+      "next": "다시 확인할 일/What to check next/次の確認"
+    },
+    "tables": [
+      [
+        "4조/§4/4条",
+        "자료/File/資料",
+        "기한/Due/期限",
+        [
+          "5.02",
+          "v1",
+          "30일/30 days/30日"
+        ],
+        [
+          "5.06",
+          "v2",
+          "15일/15 days/15日"
+        ]
+      ]
+    ],
+    "chart": {
+      "inputs": 0
+    },
+    "start": "내 사건 자료 정리하기/Sort case files/事件資料を整理",
+    "featuredDraft": "확인 요청 · 5월 6일 수정본의 지급 기한을 합의한 메일이 있다면 원문과 첨부를 보내 주세요. 합의 여부는 확인 전입니다./Please share any original email and attachments agreeing to the May 6 revision. Acceptance is unconfirmed./5月6日版の支払期限に合意したメールがあれば添付とともにお願いします。合意は未確認。"
   },
   "school": {
     "ko": {
@@ -1523,7 +2087,8 @@
       "inputs": "익명 오답표와 시간표",
       "finding": "12명 중 8명이 분수 비교에서 막혔어요.",
       "plan": "금요일 4시 · 그림으로 ½과 ⅓ 비교 20분",
-      "next": "교사가 확인하고 다음 주 같은 유형을 다시 풀어요."
+      "next": "교사가 확인하고 다음 주 같은 유형을 다시 풀어요.",
+      "answer": "12명 중 분수 비교를 틀린 8명의 보충안을 짰어요. 과제를 안 낸 학생은 이해도를 판단하기 전에 따로 확인해요."
     },
     "en": {
       "label": "Education",
@@ -1531,7 +2096,8 @@
       "inputs": "Anonymous errors and timetable",
       "finding": "Eight of 12 struggled with fractions.",
       "plan": "Fri 4 pm · compare ½ and ⅓ visually for 20 min",
-      "next": "Teacher reviews and retests next week."
+      "next": "Teacher reviews and retests next week.",
+      "answer": "Eight of twelve need fraction practice. Follow up on missing work separately before assessing comprehension."
     },
     "ja": {
       "label": "教育",
@@ -1539,8 +2105,40 @@
       "inputs": "匿名誤答表と時間割",
       "finding": "12人中8人が分数比較に苦戦。",
       "plan": "金曜16時・図で½と⅓を比較、20分",
-      "next": "講師が確認し翌週再テスト。"
-    }
+      "next": "講師が確認し翌週再テスト。",
+      "answer": "12名中8名に分数比較の補習案。未提出は理解度と分けて確認。"
+    },
+    "result": "금요일 보충 수업안/Friday tutoring plan/金曜補習案",
+    "before": "오답지와 출석부를 다시 펴고 상담 메모를 쓰던 일/Cross-checking attendance and errors for meetings/出欠と誤答の照合",
+    "decision": "교사가 출결을 확인하고 보호자에게 안내하세요./The teacher verifies attendance and contacts families./講師が出欠確認後に保護者へ連絡。",
+    "headings": {
+      "inputs": "금요일 보충 수업안/Friday tutoring plan/金曜補習案",
+      "plan": "금요일 보충 수업안/Friday tutoring plan/金曜補習案",
+      "finding": "학생/Pupil/生徒",
+      "next": "다시 확인할 일/What to check next/次の確認"
+    },
+    "tables": [
+      [
+        "학생/Pupil/生徒",
+        "출석/Attended/出席",
+        "과제/Homework/課題",
+        [
+          "S01",
+          "4 of 4",
+          "미제출/Missing/未提出"
+        ],
+        [
+          "S02",
+          "3 of 4",
+          "제출/Done/提出"
+        ]
+      ]
+    ],
+    "chart": {
+      "inputs": 0
+    },
+    "start": "내 상담 자료 만들기/Prepare my lesson notes/面談を準備",
+    "featuredDraft": "S01 보호자님, 분수 비교 과제의 제출 여부를 알려 주세요. 금요일 4시에 같은 크기의 원을 반과 3등분으로 나눠 20분간 비교해 볼 예정입니다./S01 family, please confirm the fraction worksheet. Friday at four we’ll compare halves and thirds with equal circles for 20 minutes./S01保護者様、分数課題の提出確認をお願いします。金曜16時に同じ円で2分の1と3分の1を20分間比較します。"
   },
   "factory": {
     "ko": {
@@ -1549,7 +2147,8 @@
       "inputs": "생산표와 출고표",
       "finding": "금요일 500개 중 80개가 부족해요.",
       "plan": "420개 우선 출고, 80개 월요일 분납안",
-      "next": "거래처 동의 후 출고표를 대조해요."
+      "next": "거래처 동의 후 출고표를 대조해요.",
+      "answer": "금요일 500개 중 검사 통과분은 420개예요. 80개 부족분을 먼저 알릴 수 있게 회의 자료와 분납안을 만들었어요."
     },
     "en": {
       "label": "Manufacturing",
@@ -1557,7 +2156,8 @@
       "inputs": "Production and dispatch lists",
       "finding": "Friday is 80 short of 500 units.",
       "plan": "Ship 420 Friday, propose 80 Monday",
-      "next": "Get consent and reconcile shipments."
+      "next": "Get consent and reconcile shipments.",
+      "answer": "Only 420 of 500 passed. Review the meeting note and split shipment for the 80-unit shortfall."
     },
     "ja": {
       "label": "製造・物流",
@@ -1565,8 +2165,40 @@
       "inputs": "生産・出荷表",
       "finding": "金曜500個に80個不足。",
       "plan": "420個先行、80個月曜分納案",
-      "next": "合意後に出荷表を照合。"
-    }
+      "next": "合意後に出荷表を照合。",
+      "answer": "500個に対し合格420個。不足80個の会議資料と分納案を用意。"
+    },
+    "result": "납품 부족 목록/Shipment gap report/納品不足表",
+    "before": "실적표에서 불량품을 빼고 출고 수량을 맞추던 일/Reconciling defects and shipment counts/不良分を除いた出荷数照合",
+    "decision": "품질 담당자가 불량 기록을 확인한 뒤 분납 동의를 받으세요./Check defects and agree split delivery./品質担当が確認し分納の同意を取得。",
+    "headings": {
+      "inputs": "납품 부족 목록/Shipment gap report/納品不足表",
+      "plan": "납품 부족 목록/Shipment gap report/納品不足表",
+      "finding": "부품 A/Part A/部品A",
+      "next": "다시 확인할 일/What to check next/次の確認"
+    },
+    "tables": [
+      [
+        "부품 A/Part A/部品A",
+        "생산/Made/製造",
+        "불량/Rejects/不良",
+        [
+          "전주/Prior/前週",
+          500,
+          10
+        ],
+        [
+          "이번 주/Now/今週",
+          450,
+          30
+        ]
+      ]
+    ],
+    "chart": {
+      "inputs": 0
+    },
+    "start": "우리 납품 수량 확인하기/Check my shipment/納品数を確認",
+    "featuredDraft": "회의 · 기존 재고 0개. 불량 30개의 검사 기록과 로트를 확인하세요. 원인은 미확정입니다. 금요일 420개, 월요일 80개 납품이 가능할지 고객에게 문의하세요./Meeting · No prior stock. Review lot and inspection records for 30 rejects. Cause unknown. Ask about 420 Friday and 80 Monday./会議用・在庫0。不良30個の検査記録とロットを確認、原因未確定。金曜420個と月曜80個の分納を相談。"
   },
   "build": {
     "ko": {
@@ -1575,7 +2207,8 @@
       "inputs": "공정표와 도면",
       "finding": "수요일 도장과 가구 반입이 겹쳐요.",
       "plan": "도장 수요일 유지 → 반입 금요일 변경안",
-      "next": "현장 책임자가 건조 시간을 확인한 뒤 일정을 조정해요."
+      "next": "현장 책임자가 건조 시간을 확인한 뒤 일정을 조정해요.",
+      "answer": "수요일 도장과 가구 반입이 겹쳐요. 도장비가 8만 원 늘어난 내역과 금요일 반입 제안서를 묶었어요."
     },
     "en": {
       "label": "Construction",
@@ -1583,7 +2216,8 @@
       "inputs": "Plans and schedule",
       "finding": "Painting overlaps furniture delivery Wednesday.",
       "plan": "Keep painting, propose Friday delivery",
-      "next": "Site lead checks drying time and updates the schedule."
+      "next": "Site lead checks drying time and updates the schedule.",
+      "answer": "Painting overlaps delivery on Wednesday. Review the ₩80k overrun and proposed Friday delivery."
     },
     "ja": {
       "label": "施工",
@@ -1591,8 +2225,40 @@
       "inputs": "工程表と図面",
       "finding": "水曜塗装と搬入が重複。",
       "plan": "搬入を金曜に変更する案",
-      "next": "責任者が乾燥時間を確認し調整。"
-    }
+      "next": "責任者が乾燥時間を確認し調整。",
+      "answer": "水曜の塗装と搬入が重なります。8万ウォンの差額と金曜搬入案を報告。"
+    },
+    "result": "현장 사진과 추가 비용/Site report and cost change/現場写真と追加費用",
+    "before": "현장 사진·견적·공정표를 대조해 고객 보고서를 쓰던 일/Turning photos, estimates and milestones into a report/現場写真と見積の報告作成",
+    "decision": "현장 책임자가 건조 상태와 안전을 확인하세요./Site lead verifies drying and safety./現場責任者が乾燥と安全を確認。",
+    "headings": {
+      "inputs": "현장 사진과 추가 비용/Site report and cost change/現場写真と追加費用",
+      "plan": "현장 사진과 추가 비용/Site report and cost change/現場写真と追加費用",
+      "finding": "거실₩/Room ₩/居間₩",
+      "next": "다시 확인할 일/What to check next/次の確認"
+    },
+    "tables": [
+      [
+        "거실₩/Room ₩/居間₩",
+        "견적/Quote/見積",
+        "청구/Billed/請求",
+        [
+          "도장/Paint/塗装",
+          400000,
+          480000
+        ],
+        [
+          "운반/Delivery/搬入",
+          100000,
+          100000
+        ]
+      ]
+    ],
+    "chart": {
+      "inputs": 0
+    },
+    "start": "내 현장 보고서 만들기/Draft my site report/現場報告を作成",
+    "featuredDraft": "A동 거실 · 수요일 벽면 도장 중입니다. 자재 추가분의 증빙을 요청했습니다. 금요일 반입은 현장 확인 후 확정해 연락드리겠습니다./Unit A · Painting underway Wednesday. We requested the additional material receipt. Friday delivery awaits site clearance./A棟居間・水曜塗装中。追加資材の明細を依頼。金曜搬入は現場確認後に連絡します。"
   },
   "software": {
     "ko": {
@@ -1601,7 +2267,8 @@
       "inputs": "익명 제보와 버전표",
       "finding": "새 버전에서만 저장 실패 6건이에요.",
       "plan": "재현표 “오프라인 편집 → 재연결 → 저장 확인”",
-      "next": "개발자가 재현하고 수정 후 같은 순서로 확인해요."
+      "next": "개발자가 재현하고 수정 후 같은 순서로 확인해요.",
+      "answer": "저장 문의 6건을 한 묶음으로 정리했어요. 고객에게 확인할 질문과 개발팀이 따라 할 순서를 분리했어요."
     },
     "en": {
       "label": "Software support",
@@ -1609,7 +2276,8 @@
       "inputs": "Anonymised reports and versions",
       "finding": "Six save failures only on the new release.",
       "plan": "Repro “Edit offline → reconnect → check save”",
-      "next": "Developer verifies and repeats after the fix."
+      "next": "Developer verifies and repeats after the fix.",
+      "answer": "Six save reports are grouped with one customer question and separate engineering steps."
     },
     "ja": {
       "label": "開発・サポート",
@@ -1617,8 +2285,40 @@
       "inputs": "匿名報告と版一覧",
       "finding": "新版のみ保存失敗6件。",
       "plan": "再現「オフライン編集→再接続→保存確認」",
-      "next": "開発者が修正後も確認。"
-    }
+      "next": "開発者が修正後も確認。",
+      "answer": "保存の6件をまとめ、顧客への質問と開発用手順に分けました。"
+    },
+    "result": "고객 답변과 재현 순서/Reply and reproduction steps/返信と再現手順",
+    "before": "비슷한 신고에 같은 질문을 쓰고 개발팀에 옮기던 일/Retyping replies and engineering notes/類似報告の返信と開発転記",
+    "decision": "개발팀이 재현하고 공지 문구를 검토하세요./Reproduce and review before publishing./開発側で再現して案内を確認。",
+    "headings": {
+      "inputs": "고객 답변과 재현 순서/Reply and reproduction steps/返信と再現手順",
+      "plan": "고객 답변과 재현 순서/Reply and reproduction steps/返信と再現手順",
+      "finding": "저장/Save/保存",
+      "next": "다시 확인할 일/What to check next/次の確認"
+    },
+    "tables": [
+      [
+        "저장/Save/保存",
+        "v1.1",
+        "v1.2",
+        [
+          "제보/Reports/報告",
+          0,
+          6
+        ],
+        [
+          "재연결/Reconnect/再接続",
+          0,
+          4
+        ]
+      ]
+    ],
+    "chart": {
+      "inputs": 0
+    },
+    "start": "고객 문의 묶어보기/Group my tickets/問い合わせを分類",
+    "featuredDraft": "고객 답변 · 저장 직전 연결이 끊겼나요? 문서는 닫지 말고 마지막 저장 시각만 알려 주세요. 내용은 보내지 않으셔도 돼요./Did the connection drop before saving? Keep the document open and share only the last save time, not its contents./保存前に切断されましたか。文書は閉じず、内容ではなく保存時刻だけお知らせください。"
   },
   "sales": {
     "ko": {
@@ -1627,7 +2327,8 @@
       "inputs": "회의록과 견적서",
       "finding": "고객은 일정 확정 전 견적 두 안을 요청했어요.",
       "plan": "수요일 영업팀 기본안, 목요일 기획팀 추가 옵션 검토",
-      "next": "팀장 확인 후 금요일에 회신 여부를 점검해요."
+      "next": "팀장 확인 후 금요일에 회신 여부를 점검해요.",
+      "answer": "A사 요청을 기본안과 촬영 추가안으로 나눴어요. 금요일까지 회신이 없으면 다음 주 월요일에 확인할 목록에 넣어요."
     },
     "en": {
       "label": "Sales",
@@ -1635,7 +2336,8 @@
       "inputs": "Notes and quote",
       "finding": "Client needs two options before scheduling.",
       "plan": "Sales drafts base offer Wednesday, planning checks extras Thursday",
-      "next": "Lead reviews and checks replies Friday."
+      "next": "Lead reviews and checks replies Friday.",
+      "answer": "Client A gets two options with and without a shoot. If unanswered Friday, follow up Monday."
     },
     "ja": {
       "label": "営業・企画",
@@ -1643,34 +2345,100 @@
       "inputs": "議事録と見積",
       "finding": "日程決定前に2案必要。",
       "plan": "水曜営業が基本案、木曜企画が追加案確認",
-      "next": "責任者確認後金曜に返信確認。"
-    }
+      "next": "責任者確認後金曜に返信確認。",
+      "answer": "A社向け基本案と撮影追加案を作成。金曜未回答なら翌週月曜に確認。"
+    },
+    "result": "두 가지 견적과 후속 메일/Two quotes and follow-up/見積2案と返信",
+    "before": "상담 내용을 다시 읽고 견적 두 개를 따로 쓰던 일/Rebuilding quotes from meeting notes/面談から見積を2回作成",
+    "decision": "범위와 납기를 확인한 뒤 직접 보내세요./Verify scope and delivery before sending./範囲と納期を確認し送信。",
+    "headings": {
+      "inputs": "두 가지 견적과 후속 메일/Two quotes and follow-up/見積2案と返信",
+      "plan": "두 가지 견적과 후속 메일/Two quotes and follow-up/見積2案と返信",
+      "finding": "안/Option/案",
+      "next": "다시 확인할 일/What to check next/次の確認"
+    },
+    "tables": [
+      [
+        "안/Option/案",
+        "제작/Assets/制作",
+        "원/KRW/ウォン",
+        [
+          "기본/Base/基本",
+          "배너 3종/3 banners/バナー3種",
+          600000
+        ],
+        [
+          "추가/Plus/追加",
+          "촬영 포함/Shoot included/撮影込",
+          900000
+        ]
+      ]
+    ],
+    "chart": {
+      "inputs": 0
+    },
+    "start": "내 제안서 준비하기/Draft my quote/提案書を依頼",
+    "featuredDraft": "안녕하세요. 요청하신 배너 3종은 60만 원, 제품 촬영 포함 시 90만 원입니다. 원하시는 안과 희망 공개일을 알려 주시면 일정을 확인하겠습니다./Three banners are ₩600k, or ₩900k with photography. Which option and launch date would you prefer?/バナー3種は60万ウォン、撮影込み90万です。ご希望案と公開日をお願いします。"
   },
   "study": {
     "ko": {
       "label": "대학·연구",
-      "request": "논문 세 편의 차이를 찾아줘.",
-      "inputs": "논문과 연구 노트",
-      "finding": "두 편은 대학생만 조사했어요.",
-      "plan": "비교표 A·B 대학생 / C 전 연령 → 표본 차이 검토",
-      "next": "원문을 대조하고 세미나 질문에 넣어요."
+      "request": "인출 연습 논문 두 편을 세미나용으로 비교해 줘.",
+      "inputs": "초록 두 편과 발표 질문",
+      "finding": "측정 시점이 달라요. 첫 논문은 5분 후와 며칠 후의 결과가 달랐어요.",
+      "plan": "세미나 질문 · 이미 맞힌 단어를 다시 떠올려도 며칠 뒤 효과가 남을까요?",
+      "next": "원문에서 표본과 검사 간격을 확인한 뒤 인용 메모에 반영해요.",
+      "answer": "두 연구 모두 나중에 기억하는 정도를 봤지만 읽기 지문과 외국어 단어를 썼어요. 같은 효과 크기로 합치기 전에 과제 차이를 확인하세요."
     },
     "en": {
       "label": "Research",
-      "request": "Compare three papers.",
-      "inputs": "Papers and notes",
-      "finding": "Two sampled students only.",
-      "plan": "A and B students, C all ages → compare sampling limits",
-      "next": "Verify sources before the seminar."
+      "request": "Compare two retrieval studies for my seminar.",
+      "inputs": "Two abstracts and seminar notes",
+      "finding": "The first paper’s short and delayed tests differ.",
+      "plan": "Seminar · Does retrieving a known word help days later?",
+      "next": "Verify sample and intervals in full texts before citation.",
+      "answer": "Both study delayed recall, using passages versus foreign words. Check task differences before pooling effects."
     },
     "ja": {
       "label": "研究",
-      "request": "論文3本を比較して。",
-      "inputs": "論文とノート",
-      "finding": "2本は大学生のみ。",
-      "plan": "A・B大学生、C全年齢→標本の限界",
-      "next": "原文確認後ゼミの質問へ。"
-    }
+      "request": "想起練習の研究2本を比較して。",
+      "inputs": "抄録2本と発表の問い",
+      "finding": "1本目は5分後と後日で結果が異なります。",
+      "plan": "既に正答した語の想起は後日も有効か？",
+      "next": "本文で対象と間隔を確認後引用。",
+      "answer": "遅延再生を文章と外国語単語で比較。効果量を統合する前に課題差を確認。"
+    },
+    "result": "논문별 방법과 한계/Methods and limits/研究法と限界",
+    "before": "논문마다 과제와 측정 시점을 옮겨 적던 일/Transcribing tasks and test intervals/課題と測定時点の転記",
+    "decision": "초록과 원문을 구분하고 인용 전에 본문을 확인하세요./Check full texts before citing abstracts./引用前に本文と抄録を区別して確認。",
+    "headings": {
+      "inputs": "논문별 방법과 한계/Methods and limits/研究法と限界",
+      "plan": "논문별 방법과 한계/Methods and limits/研究法と限界",
+      "finding": "PMID",
+      "next": "다시 확인할 일/What to check next/次の確認"
+    },
+    "tables": [
+      [
+        "PMID",
+        "과제/Task/課題",
+        "평가/Test/評価",
+        [
+          "16507066",
+          "지문/Passage/文章",
+          "5m · 2d · 7d"
+        ],
+        [
+          "18276894",
+          "어휘/Words/語彙",
+          "지연/Delayed/遅延"
+        ]
+      ]
+    ],
+    "chart": {
+      "inputs": 0
+    },
+    "start": "내 논문 비교하기/Compare my papers/論文を比較",
+    "featuredDraft": "Roediger & Karpicke (2006) · PMID 16507066. 5분 뒤에는 반복 학습이, 지연 검사에서는 인출이 유리했어요./Roediger & Karpicke (2006) · PMID 16507066. Restudy led at five minutes, testing at longer delays./Roediger & Karpicke (2006) · PMID 16507066。5分後は再学習、遅延時はテストが優位。"
   },
   "travel": {
     "ko": {
@@ -1679,7 +2447,8 @@
       "inputs": "예약표와 예산 60만 원",
       "finding": "숙박 32만 원, 교통 16만 원이에요.",
       "plan": "남은 12만 원 → 이틀 식비 하루 6만 원",
-      "next": "취소 조건을 확인하고 여행 후 실제 지출과 비교해요."
+      "next": "취소 조건을 확인하고 여행 후 실제 지출과 비교해요.",
+      "answer": "열차 도착부터 입실까지 2시간이 비어요. 숙소에 짐 보관을 물어볼 문장과 하루 식비 6만 원 한도를 정리했어요."
     },
     "en": {
       "label": "Travel",
@@ -1687,7 +2456,8 @@
       "inputs": "Bookings and ₩600k cap",
       "finding": "Lodging ₩320k and transport ₩160k.",
       "plan": "₩120k left → ₩60k daily for food over two days",
-      "next": "Check cancellation terms and compare actual costs later."
+      "next": "Check cancellation terms and compare actual costs later.",
+      "answer": "Two hours before check-in. Review the bag-drop request and ₩60k daily meal allowance."
     },
     "ja": {
       "label": "旅行",
@@ -1695,8 +2465,40 @@
       "inputs": "予約と予算60万ウォン",
       "finding": "宿32万、交通16万。",
       "plan": "残り12万→2日間の食費は1日6万",
-      "next": "取消条件を確認し旅行後に支出を比較。"
-    }
+      "next": "取消条件を確認し旅行後に支出を比較。",
+      "answer": "到着から入室まで2時間。荷物預かりの質問と食費1日6万ウォンを整理。"
+    },
+    "result": "예약표와 식비 한도/Itinerary and meal cap/予約と食費上限",
+    "before": "예약 메일마다 도착 시간과 결제액을 찾던 일/Opening every booking to check times and totals/予約メールごとの時刻と料金確認",
+    "decision": "예약 번호와 취소 기한을 원문에서 확인하세요./Check confirmation numbers and deadlines./原文で予約番号と取消期限を確認。",
+    "headings": {
+      "inputs": "예약표와 식비 한도/Itinerary and meal cap/予約と食費上限",
+      "plan": "예약표와 식비 한도/Itinerary and meal cap/予約と食費上限",
+      "finding": "일정/Trip/日程",
+      "next": "다시 확인할 일/What to check next/次の確認"
+    },
+    "tables": [
+      [
+        "일정/Trip/日程",
+        "시각/Time/時間",
+        "원/KRW/ウォン",
+        [
+          "열차/Rail/列車",
+          "13:00",
+          160000
+        ],
+        [
+          "숙소/Stay/宿",
+          "15:00",
+          320000
+        ]
+      ]
+    ],
+    "chart": {
+      "inputs": 0
+    },
+    "start": "내 일정 맞춰보기/Check my itinerary/旅程を確認",
+    "featuredDraft": "“오후 1시에 도착해요. 체크인 전에 가방을 맡길 수 있을까요?” 이동 30분을 빼면 여유 90분. 출발 전 승차권과 숙소 회신을 확인하세요. 제공된 예약 기준이에요./“Can we drop bags before check-in?” Allow 30 minutes to transfer and 90 minutes spare. Verify tickets and luggage reply. Based on your bookings./「入室前に荷物を預けられますか？」移動30分、余裕90分。切符と返答を確認。提供予約ベース。"
   },
   "store-cs": {
     "label": "스마트스토어 문의",
@@ -1732,6 +2534,111 @@
           "발송 전 확인 · 미발송"
         ]
       }
+    ]
+  },
+  "cafe": {
+    "photo": "case-cafe",
+    "when": [
+      "09:00",
+      "10:00",
+      "11:00",
+      "14:00",
+      "7일 뒤/One week later/7日後"
+    ],
+    "creative": [
+      "에그 샌드위치 포장 8,500원/Egg sandwich to go · ₩8,500/たまごサンド 持ち帰り₩8,500",
+      "오전식탁 · 11–14시/Morning Table · 11–14/朝の食卓 · 11〜14時",
+      "당근 · 점심 11시부터 2시까지 에그 샌드위치를 포장해 드려요. 소스는 작은 컵에 따로 담아요./Karrot · Take out an egg sandwich from 11 to 2. Dressing comes on the side./Karrot · 11時から14時までたまごサンドを持ち帰りで。ソースは別添え。",
+      "네이버 플레이스 · 에그 샌드위치 8,500원. 포장 시 소스 별도 제공./Naver Place · Egg sandwich ₩8,500 with dressing on the side./Naver Place · たまごサンド8,500ウォン、ソース別添え。"
+    ],
+    "clips": [
+      "cafe"
+    ],
+    "ko": {
+      "label": "샌드위치 가게",
+      "request": "점심 장사하느라 리뷰도 홍보도 밀렸어. 포장 불만부터 챙겨 줘.",
+      "answer": "리뷰에서 소스 누락과 대기 불만을 나눴어요. 답변 두 통과 포장 확인표를 먼저 보세요. 점심 홍보 영상과 가격 수정안도 준비했어요.",
+      "inputs": "메뉴판과 사진 한 장으로 게시글부터 써요. 리뷰와 포장 주문표가 있으면 누락을 따로 집계해요.",
+      "finding": "포장 40건 중 소스 누락 신고가 3건이에요. 네이버 플레이스 가격도 메뉴판보다 500원 낮아요.",
+      "plan": "포장대에 붙일 확인표와 점심 시간에 올릴 당근 글을 준비했어요. 영상에서도 같은 가격을 써요.",
+      "review": "8,500원이 맞는지 확인하고 메뉴와 게시글을 직접 고치세요. 환불 여부는 주문을 대조한 뒤 결정하세요.",
+      "next": "다음 주 포장 건수와 소스 누락 신고를 다시 비교해요. 주문이 늘면 건수보다 주문당 신고 비율을 보세요."
+    },
+    "en": {
+      "label": "Sandwich shop",
+      "request": "Lunch rush keeps me from replying to reviews. Handle takeaway complaints and prep a post.",
+      "answer": "Review two replies and a packing checklist for missing sauce and long waits. A lunch reel and menu correction are ready too.",
+      "inputs": "Send a menu and photo for the post. Add reviews and pickup records to check omissions.",
+      "finding": "Three of 40 pickups reported missing sauce. Naver Place lists the sandwich ₩500 below the menu.",
+      "plan": "Pin the checklist at the counter. The Karrot post and lunch reel use the same price.",
+      "review": "Verify ₩8,500 and update the listing yourself. Check each order before deciding on refunds.",
+      "next": "Compare missing-sauce reports per pickup next week so a busy day doesn’t distort the result."
+    },
+    "ja": {
+      "label": "サンド店",
+      "request": "ランチで手が回らない。持ち帰りの苦情と告知をお願い。",
+      "answer": "ソース忘れと待ち時間の口コミに返信を2件用意。包装チェック表、昼の動画と価格修正案も確認できます。",
+      "inputs": "メニューと写真で投稿文を作成。口コミと持ち帰り記録で不足も集計。",
+      "finding": "持ち帰り40件にソース忘れの連絡3件。Naver Placeはメニューより500ウォン安い表示です。",
+      "plan": "包装台のチェック表とKarrotの告知案を作成。動画も同じ価格です。",
+      "review": "8,500ウォンを確認して手動で修正。返金は注文照合後に判断してください。",
+      "next": "翌週も持ち帰り件数に対するソース忘れの割合を比較します。"
+    },
+    "tables": [
+      [
+        "에그 샌드위치/Egg sandwich/たまごサンド",
+        "현재/Listed/表示",
+        "수정안/Draft/案",
+        [
+          "Naver Place",
+          "₩8,000",
+          "₩8,500"
+        ],
+        [
+          "매장/Counter/店頭",
+          "₩8,500",
+          "—"
+        ]
+      ]
+    ],
+    "formats": [
+      {
+        "shape": "wide",
+        "label": "토스 광고 시안/Toss ad draft/Toss広告案"
+      },
+      {
+        "shape": "portrait",
+        "label": "매장 안내/In-store sign/店頭案内"
+      }
+    ],
+    "post": 2,
+    "edits": {
+      "cafe": [
+        "점심 11시부터 2시까지",
+        "에그 샌드위치 포장 8,500원",
+        "오전식탁 · 소스는 따로 담아요"
+      ]
+    },
+    "result": "리뷰 답변과 포장 확인표/Replies and packing list/返信と包装チェック表",
+    "before": "리뷰를 다시 읽고 메뉴 가격을 채널마다 대조하던 일/Rereading reviews and matching menu prices by hand/口コミの読み直しと各媒体の価格照合",
+    "decision": "메뉴 가격과 보상 여부를 확인한 뒤 직접 답변하세요./Verify pricing and any remedy before replying./価格と対応を確認して返信してください。",
+    "headings": {
+      "inputs": "리뷰 답변과 포장 확인표/Replies and packing list/返信と包装チェック表",
+      "plan": "점심 포장 홍보글/Lunch pickup post/昼の持ち帰り投稿",
+      "finding": "포장 소스가 세 번 빠졌어요/Three missing dressings/ソース不足3件",
+      "review": "메뉴판과 500원 차이/₩500 price mismatch/メニューと500ウォン差",
+      "next": "포장 100건당 신고 비교/Reports per 100 pickups/持ち帰り100件当たりの報告"
+    },
+    "start": "우리 가게 리뷰 챙기기/Draft review replies/口コミ返信を作成",
+    "chart": {
+      "finding": 0
+    },
+    "tabs": [
+      "답변/Result/成果",
+      "가격/Why/根拠",
+      "홍보물/Draft/原稿",
+      "확인/Check/確認",
+      "일주후/Next/次回"
     ]
   }
 }

@@ -1,0 +1,61 @@
+{
+  "sections": [
+    {
+      "title": "어제 마감 기록/Yesterday at closing/昨日の閉店記録",
+      "lines": [
+        "컵당 재료비 2천 원으로 가정하면 폐기 원가는 24,000원이에요. 어제는 비가 왔어요. 주말과 같은 수요를 가정하지 않고 우유는 20컵 판매에 여유 2컵만 더했어요./At ₩2,000 per cup, waste cost ₩24,000. It rained yesterday. Allow two extra cups above the 20 milk cups sold and check weekend traffic separately./1個2千ウォンなら廃棄原価は24,000ウォン。昨日は雨。ミルクは販売20個に予備2個を足し、週末客数は別に確認。"
+      ],
+      "phase": "inputs",
+      "table": [
+        "컵/Cups/個",
+        "판매/Sold/販売",
+        "폐기/Waste/廃棄",
+        [
+          "우유/Milk/ミルク",
+          20,
+          10
+        ],
+        [
+          "딸기/Strawberry/いちご",
+          20,
+          1
+        ],
+        [
+          "피스타치오/Pistachio/ピスタチオ",
+          20,
+          1
+        ]
+      ]
+    },
+    {
+      "title": "한 주 행사비 비교/Compare one week of offers/1週間の費用比較",
+      "lines": [
+        "두 컵 정가 10,000원에서 재료비 4,000원을 빼요. 기존 손님 포함 쿠폰 총 17장만 각 2천 원씩 한 번 차감했어요. 광고로 늘어난 주문 수는 알 수 없어요. 인건비·세금·임차료는 제외했어요./A pair sells for ₩10,000 and costs ₩4,000 in ingredients. Deduct 17 coupons once, including returning customers. No causal attribution. Labor, tax and rent excluded./2個1万ウォン、材料費4千。既存客を含む券17枚を一度だけ控除。広告効果は未確定。人件費・税・賃料は除外。"
+      ],
+      "phase": "review",
+      "table": [
+        "가정/Scenario/条件",
+        "원/KRW/ウォン",
+        "추가 주문/Extra pairs/追加注文",
+        [
+          "광고·할인·시식/Full offer/全施策",
+          144000,
+          24
+        ],
+        [
+          "시식만/Samples only/試食のみ",
+          10000,
+          2
+        ]
+      ]
+    },
+    {
+      "title": "다음 주 입간판/Next week’s sign/次週の看板",
+      "lines": [
+        "쿠폰은 빼고 같은 시간대 주문과 우유 맛 폐기량을 기록해요. 날씨도 함께 적어 두세요./Remove coupons. Log orders at the same hours, discarded milk portions and weather./割引を外し同じ時間の注文、ミルクの廃棄、天気を記録。"
+      ],
+      "phase": "next",
+      "art": "화·수 오후 2~5시 · 우유 젤라토 한입 드셔 보세요/Tue & Wed 2–5 pm · Taste our milk gelato/火水14〜17時 ミルクをひと口"
+    }
+  ]
+}

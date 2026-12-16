@@ -161,9 +161,13 @@ globalThis.crwsHome = (() => {
   const roll = line.parentElement;
   const more = hero.querySelector('.entry-more');
   function showPreview(item) {
-    const { preview: text, inputs } = item[document.documentElement.lang];
+    const locale = document.documentElement.lang;
+    const text = item[locale]?.preview;
     const lead = hero.querySelector('.lead');
-    if (lead) { lead.textContent = inputs; lead.removeAttribute('aria-label'); }
+    if (lead && item.heroLead) {
+      lead.textContent = item.heroLead.split('/')[['ko','en','ja'].indexOf(locale)];
+      lead.removeAttribute('aria-label');
+    }
     if (text && more.firstChild.nodeType === Node.TEXT_NODE) more.firstChild.textContent = text + ' ';
   }
   const idle = () => document.hidden || reduced.matches || stopped ||
@@ -226,7 +230,7 @@ globalThis.crwsHome = (() => {
     next.addEventListener('click', () => { setStopped(true); rotate(true); });
   });
   let timer;
-  window.addEventListener('pageshow', () => { timer = setInterval(rotate, 3000); });
+  window.addEventListener('pageshow', () => { timer = setInterval(rotate, 7500); });
   window.addEventListener('pagehide', () => { field.value = ''; clearInterval(timer); });
   if (!auth) return;
   function sync() {

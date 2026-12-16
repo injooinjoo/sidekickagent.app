@@ -1,0 +1,13 @@
+{
+  "sections": [
+    {
+      "title": "담당자별 연락 메모/Contact assignments/担当別連絡メモ",
+      "lines": [
+        "월 · A 담당 · 01번 “월요일 만료예요. 목요일 저녁 수업을 계속 예약하실까요?”/Mon · A · 01 “Your pass ends Monday. Keep Thursday evenings?”/月・A・01「月曜満了です。木曜夜を継続しますか？」",
+        "금 · B 담당 · 02번 “금요일에 이용권이 끝나요. 다음 달 희망 시간을 알려 주세요.”/Fri · B · 02 “Your pass ends Friday. Which time works next month?”/金・B・02「金曜日で満了です。翌月の希望時間をお知らせください。」",
+        "최근 4주 예약이 없는 회원은 기록 오류부터 확인해요. 안내 미동의 6명은 연락 목록에서 제외합니다./Check four-week booking gaps for errors first. Exclude all six without consent./4週間予約なしは記録を確認。未同意6名は連絡対象外。"
+      ],
+      "phase": "plan"
+    }
+  ]
+}

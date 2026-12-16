@@ -1,5 +1,5 @@
 {
-  "export_rules_sha256": "34329b112abaa84bba22e99a9af57b9d6b1420dde02e58d05224d5f63824c133",
+  "export_rules_sha256": "af04ed2721cfb9fa8990416546cdcb7d38b09f7a586670a8b933ad6c2bc8eef7",
   "files": {
     ".nojekyll": {
       "bytes": 0,
@@ -13,11 +13,11 @@
       "bytes": 18,
       "sha256": "f462a1a3a4e1374b29d19f66b5566c5a8ca3ddbbb67a14c1741884ff300a229c"
     },
-    "_next/static/7b2117570eba8a19d55ade3d3870e2a74316ac78/_buildManifest.js": {
+    "_next/static/b79f233a93afd054594bf95f0b960cb5cec03bab/_buildManifest.js": {
       "bytes": 439,
       "sha256": "8e02a75da00e987962f69febfc0e6e24b8e83858177d6174208702329a3646a2"
     },
-    "_next/static/7b2117570eba8a19d55ade3d3870e2a74316ac78/_ssgManifest.js": {
+    "_next/static/b79f233a93afd054594bf95f0b960cb5cec03bab/_ssgManifest.js": {
       "bytes": 80,
       "sha256": "678f6ce2cb80b1fe72fc67e7412be6e2ab6ada083111b64f7c40d35e3cba5e00"
     },
@@ -877,9 +877,21 @@
       "bytes": 49632,
       "sha256": "a21ef180e7ad772b53817ad339ba6a431d602416c04e10f223c7a596d0a5d311"
     },
+    "assets/landing-app/case-build.webp": {
+      "bytes": 41934,
+      "sha256": "c8384e8997700e20f47e415262e9ae989828805885708fd190eb81650baf89fa"
+    },
+    "assets/landing-app/case-cafe.mp4": {
+      "bytes": 1374740,
+      "sha256": "c03e54f92c85298d33a75650734d3a5cfa216cb27943e52a08f24a4419d66e47"
+    },
+    "assets/landing-app/case-cafe.webp": {
+      "bytes": 137140,
+      "sha256": "6934835fb2b88640502bac9bb57cab9915586126c2ca014997bf786773e43e7b"
+    },
     "assets/landing-app/case-diner.mp4": {
-      "bytes": 800136,
-      "sha256": "b1e4925b61f2b2f7bd6f363ba32bde6d3902ce2162728dd7a8ffefec79eae8c8"
+      "bytes": 810864,
+      "sha256": "770842a00ad3c1fc3f866a67efb74e0cf7334eb84b46bd9b521b19f945e25491"
     },
     "assets/landing-app/case-diner.webp": {
       "bytes": 88812,
@@ -893,6 +905,10 @@
       "bytes": 38140,
       "sha256": "d91100cc913b563258ba2af4463e603e30de4c1b80fe7836066742c3723626ac"
     },
+    "assets/landing-app/case-intro.mp4": {
+      "bytes": 2534099,
+      "sha256": "49333ac6a0c2c6da3db5b2ce88e0a12bd365f1556223ff8001c09da693458c2f"
+    },
     "assets/landing-app/case-lamp.webp": {
       "bytes": 29646,
       "sha256": "1f7d269820bb97fadc56e04024461174f03fc26ea1eac427d6f668c82b63ef91"
@@ -904,6 +920,10 @@
     "assets/landing-app/case-real-estate.webp": {
       "bytes": 43262,
       "sha256": "fccaf9f3c8f03ddc7f89a5bafd2bfa944ffc574edb1f2eabeac72b9884881a7e"
+    },
+    "assets/landing-app/case-salon.webp": {
+      "bytes": 60736,
+      "sha256": "1392f17b1677c9991ec3bd7830d335df04fae7a58e4e1c0de030dccfa2814622"
     },
     "assets/landing-app/case-shop.mp4": {
       "bytes": 677183,
@@ -922,8 +942,8 @@
       "sha256": "ec6535c68d8d684bc0228b151179a74509d052231413a81c97338e1925f2ce32"
     },
     "assets/landing-app/case-youtube.mp4": {
-      "bytes": 651713,
-      "sha256": "1d979b1d1a92a6b3e39a75b7cb33f582d567f8a9211209625d27ee680cdbd41b"
+      "bytes": 2409020,
+      "sha256": "f7edb7fbd059dfb95f73f1c6ff8088f56234eba33b334fc0a6ec363cd4b95d53"
     },
     "assets/landing-app/case-youtube.webp": {
       "bytes": 55762,
@@ -1202,8 +1222,8 @@
       "sha256": "fc545b1d9fb9a684dba4d579f6c59c1612e47049d8c316ebb16120b71cb29a36"
     },
     "day.json": {
-      "bytes": 75051,
-      "sha256": "270406cef42fb3da1996dff3df43960513d31dd0d724e5f5e97bf48510012146"
+      "bytes": 125380,
+      "sha256": "5488150340a9148727889b9eaa2e57364b23c86eb049a4fb772a3c018170dbe1"
     },
     "delete-account/index.html": {
       "bytes": 8964,
@@ -1232,6 +1252,106 @@
     "en/terms/index.html": {
       "bytes": 36083,
       "sha256": "43889d6263002ae1350851d8afa89b528a6af46ff6736ce6006d97df902970a8"
+    },
+    "examples/ads.json": {
+      "bytes": 1235,
+      "sha256": "ecacddabf4b71144c343efa36a61c16e236771e02b6837e174da198d471864bc"
+    },
+    "examples/apparel.json": {
+      "bytes": 906,
+      "sha256": "c897dfb54400db468e8eb1f42b80f2049bad569869cfa438dd5a1d68e12557a1"
+    },
+    "examples/bakery.json": {
+      "bytes": 1157,
+      "sha256": "f51fc600b00a23675e4c6f97e4017bac066b4224a6ceade8fc91550c60420128"
+    },
+    "examples/blog.json": {
+      "bytes": 977,
+      "sha256": "21d0caad3924d772bf8672627da545934e3c281f87c4d4e4efd1d7d7800eea94"
+    },
+    "examples/briefing.json": {
+      "bytes": 600,
+      "sha256": "ac77af182eb922a65f247488d8ab1a7702cb2c28e2dafe7032fc829c48e114e7"
+    },
+    "examples/build.json": {
+      "bytes": 754,
+      "sha256": "6b7d59efcbb1073e0324f3788bd1dce7ef9fa6e3a617c4bc2e6e904cbef98495"
+    },
+    "examples/cafe.json": {
+      "bytes": 3165,
+      "sha256": "62e8752cb12d1fc3a6f9c67f60bda987cb432d99b258e48b958787e26f0b175a"
+    },
+    "examples/diner.json": {
+      "bytes": 2741,
+      "sha256": "9a09661f7d89a8dde125eb961c072ffd336d96e53f6107cb298d990f44e34021"
+    },
+    "examples/factory.json": {
+      "bytes": 642,
+      "sha256": "f0d4dfb23d567fcd6bc7d20e770614e59edb48e46489922d5ebd9b2f68df2e26"
+    },
+    "examples/fitness.json": {
+      "bytes": 1027,
+      "sha256": "19061b1d92df5536690b50194b70682477a10115047bca5b6f4ffdb3be6ba3fa"
+    },
+    "examples/hotel.json": {
+      "bytes": 769,
+      "sha256": "9114dec1a13bff1b8ccbd4c43560b288849aa739a89af852f5ddd66b3b7ea76e"
+    },
+    "examples/instagram.json": {
+      "bytes": 893,
+      "sha256": "ea6fea66209603152d8135eabc662a18a447e1665f6e088a838bda11343ab4ce"
+    },
+    "examples/law.json": {
+      "bytes": 565,
+      "sha256": "f96a4d05aa2298e8df552bcac1302fdfbffffcef5e0bda083c8d7e7c4385c5c7"
+    },
+    "examples/price-watch.json": {
+      "bytes": 867,
+      "sha256": "fbde66c9c0e45e9be0232687f3c2bbc0698b27b01f87df6579085c1460de617f"
+    },
+    "examples/real-estate.json": {
+      "bytes": 1427,
+      "sha256": "dab9700875e67772b158675ce22f9ebed4ce979a48b82e2e0a750f8a74f1b292"
+    },
+    "examples/sales.json": {
+      "bytes": 594,
+      "sha256": "2726c2db20db3bf359113a78d35dac50e7ce4fa32f929c86530b625f746208e1"
+    },
+    "examples/salon.json": {
+      "bytes": 673,
+      "sha256": "a12ca63530aba2ded97e0628701846fd405ed2530f40303ea2ebfcfae3e1da0f"
+    },
+    "examples/school.json": {
+      "bytes": 642,
+      "sha256": "414a3f57887b7cbd3d56fa23a0e10d2494591c0d287b614b896e681362c34d5a"
+    },
+    "examples/shop.json": {
+      "bytes": 1960,
+      "sha256": "c9f1c9e707943fa913c94f29929e080887fe6e3fee133dcc105a5c6cfb880d62"
+    },
+    "examples/shorts.json": {
+      "bytes": 472,
+      "sha256": "5321b7e87e44765d39c2a89254eaab1ceb451d9bb91f1be795a6029ee1a79aa9"
+    },
+    "examples/software.json": {
+      "bytes": 961,
+      "sha256": "e816dc14bf0ef4e41d48e057200df94887d6f1c52d0f0d67a442dc807163ed6f"
+    },
+    "examples/study.json": {
+      "bytes": 1045,
+      "sha256": "dac0f05ca8ce55ff0f126a2e52607a4714d8ef9fcc76ef4777b1f0cad23c5f54"
+    },
+    "examples/tax.json": {
+      "bytes": 539,
+      "sha256": "e8d064b9c322e6229216fcbd81474c2ed4e1dc6ca7ae5bcf4307557061c3f8a6"
+    },
+    "examples/travel.json": {
+      "bytes": 680,
+      "sha256": "837ebd5370d15ac6c5202ea8aa9fe72511c332cc441e1191c59930b347c25670"
+    },
+    "examples/youtube.json": {
+      "bytes": 919,
+      "sha256": "c3e01b8d4a4f11813dd81e27ab5a21fb9e1a060f298d9a85c8f9c8ef8ddf0ab2"
     },
     "favicon.ico": {
       "bytes": 3853,
@@ -1290,8 +1410,8 @@
       "sha256": "806a9eb99ce4e62436a8206e98f5dd901818a5d88ce3a67e90763ed762c0351c"
     },
     "landing-day.js": {
-      "bytes": 18576,
-      "sha256": "2b7f541ca34288337aca6b1ec5918041a8e6f4a5b1f774f739ef1fd04da0729c"
+      "bytes": 23366,
+      "sha256": "9d0d67cb6a1b9161e2133b62e3dcdc533be1a9239b3aa7d6ac289317a9df045b"
     },
     "landing-notice.js": {
       "bytes": 843,
@@ -1302,12 +1422,12 @@
       "sha256": "71d707ee62071e684380b5e856dfe288aaaff2bea0c4d5542761692cf74e50cb"
     },
     "landing-shots.css": {
-      "bytes": 22098,
-      "sha256": "0e836c0b4d30736bd5d95de35d21523f39d3f051ae959ba08543eb70f7115410"
+      "bytes": 23997,
+      "sha256": "5e2687ce8bf3f182213da2f5ac390738c807c439434dc6e47fbf8f342b5588bd"
     },
     "landing-start.js": {
-      "bytes": 14319,
-      "sha256": "ff6ef18c5ca4e2a536e8228b7dab8dd4c23b1e3ec758826dc3cffed89f8207b5"
+      "bytes": 14419,
+      "sha256": "a84a5dbf41c5303fabd2a862da52851488c03b9c2ef787eb48c37ce11af87446"
     },
     "landing-titles.js": {
       "bytes": 1367,
@@ -1486,48 +1606,48 @@
       "sha256": "d02c424a0c1caba3921cbe3e01ba76fe05889a809e770c167bd9849a4fac9d99"
     },
     "use-copy.js": {
-      "bytes": 50597,
-      "sha256": "fba16148c6fde3f43d23ae2a7c2b45d43094035560b30f5bf0326e84c2b83bf8"
+      "bytes": 50752,
+      "sha256": "c94e02548d2034eebee3afffec9396cbf6344a57bcdcc26d342a706b113899af"
     },
     "use.js": {
       "bytes": 4729,
       "sha256": "124828b2e9d5df01fc7bf15dd55c29e4d4eb450e61fc3121d23498fd7555b921"
     },
     "use/blog/index.html": {
-      "bytes": 15900,
-      "sha256": "1d3d49aaca8ab35026a0587f04a8cf853452361ec1878a85c0c3c73218ef8bf2"
+      "bytes": 16277,
+      "sha256": "cf1a8fa4f7ad8fea1512c6a92623ea309bcb167b8483ca36ddee3a9da15fde58"
     },
     "use/briefing/index.html": {
-      "bytes": 15023,
-      "sha256": "38a295e8835f8eab2fa35f10a8a48ad4bc1f24a05ea289dcd63efc4498b2ea37"
+      "bytes": 15410,
+      "sha256": "3e2d3e41069a9d3088b4f0b911156a7e2fcb9cb68d422342104e795c24c533a7"
     },
     "use/index.html": {
       "bytes": 12262,
       "sha256": "24d18b79b8f62a1d7f87512d4828247105b5b0b3246804552ac2c404d754d29a"
     },
     "use/instagram/index.html": {
-      "bytes": 15787,
-      "sha256": "cfbd3eb3b0527c9edc6799ba9c50d16acfadc92318b299b6438fb8d1076957bc"
+      "bytes": 16147,
+      "sha256": "8bebdbefb10120e3d300079fbe367230d5f1a409ee4e01059e814a742c0efd41"
     },
     "use/price-watch/index.html": {
-      "bytes": 14972,
-      "sha256": "67c3fcbeaf47e98b436eda14d2b660663596d6d1ebae88edd047139dec1d6994"
+      "bytes": 15406,
+      "sha256": "58a57296d6497454f2606c955c7ddc9274fac8debd8a52af11bb1de1e885e382"
     },
     "use/real-estate/index.html": {
-      "bytes": 15688,
-      "sha256": "d069645818c96316e962d6bfeae69d9c46334600fff6ccfa01ffa8b84c8f5249"
+      "bytes": 16089,
+      "sha256": "747880ea051122e82ad2147d07ee02a3cbb9a0cd2fa8a9ff2b2e7600e9ec1f91"
     },
     "use/store-cs/index.html": {
-      "bytes": 15894,
-      "sha256": "9341ba6df91e7966e769fcee19cb21258a8efdfe1123df4ac6b3c8bc9d2f330c"
+      "bytes": 16308,
+      "sha256": "1b8ef1d1b7f07ea21131beb8f5f0c1c5d88e3affd904bd569e591668eeaba516"
     },
     "use/tax/index.html": {
-      "bytes": 15424,
-      "sha256": "e7c9e441646bc7a086572534df60273ef3600332e2ff19df85471cf8aa6b4e83"
+      "bytes": 15822,
+      "sha256": "92cd79497c1f84301680ca5f88f23e9d984a7b4cfe1c563dada0069c1b607133"
     },
     "use/youtube/index.html": {
-      "bytes": 14646,
-      "sha256": "2e0bf334eb2a526cf0144406478b1f1dac964880a0339a50ddf5f1776b4592db"
+      "bytes": 15073,
+      "sha256": "f5cff800b3905bf9d1a9bac58589153c32e643a63b2bc8bed58b8272bf06800e"
     },
     "work-client.js": {
       "bytes": 3974,
@@ -1535,11 +1655,11 @@
     },
     "work/__next._tree.txt": {
       "bytes": 646,
-      "sha256": "226b14094596c6c35167083816ab8900bcaa418857b4af178c82e3ec9abf78f8"
+      "sha256": "92acf1934e37857c268c8afa71061222acfe3d0b8d4366a35d42e3a15148df7d"
     },
     "work/__next.work.__PAGE__.txt": {
       "bytes": 75017,
-      "sha256": "95c2c15be969e548c910c088e39c3b217d061c28934259d7c6d255f450403d0e"
+      "sha256": "2ebc96b2d1bf7e71f11ecc53bafe8b3391a074edd7ed618d2444d8d4995bbe4c"
     },
     "work/approval-decision.js": {
       "bytes": 13364,
@@ -1739,11 +1859,11 @@
     },
     "work/index.html": {
       "bytes": 94275,
-      "sha256": "db858a67b29233125943b804cc9a56b56e9de0e8426f7b30f28d331c43ae1957"
+      "sha256": "ebce3f70251d4bc162447ee662990e213d5d8178ba2687001173ea981ef5ef9b"
     },
     "work/index.txt": {
       "bytes": 75832,
-      "sha256": "b9acd885b423f42b186cddb9803b715605eaa81681b576ed1e967165f06ec7a3"
+      "sha256": "7f4afc9e8e560ecac51e98b59aae13ce1c7ae4db6beafee57918e5ff3bab14dc"
     },
     "work/live-state.js": {
       "bytes": 6598,
@@ -1836,5 +1956,5 @@
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/crws",
-  "source_sha": "7b2117570eba8a19d55ade3d3870e2a74316ac78"
+  "source_sha": "b79f233a93afd054594bf95f0b960cb5cec03bab"
 }

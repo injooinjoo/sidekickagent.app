@@ -1,0 +1,13 @@
+{
+  "sections": [
+    {
+      "title": "빈 시간 안내문/Appointment notice/空き枠案内",
+      "lines": [
+        "안녕하세요. 화요일 오후 두 시에 한 분 모실 수 있어요. 끝을 안쪽으로 말리는 드라이와 함께 케어를 원하시면 답장 주세요./One slot Tuesday at 2 pm. Reply if you’d like a conditioning treatment with a soft inward blowout./火曜14時に1枠ございます。内巻きブロー付きケアをご希望ならご返信ください。"
+      ],
+      "phase": "plan",
+      "art": "화요일 14시 · 헤어 케어 한 자리/Tuesday 2 pm · One slot/火曜14時・1枠"
+    }
+  ],
+  "photo": "case-salon"
+}

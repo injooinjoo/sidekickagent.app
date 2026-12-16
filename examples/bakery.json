@@ -1,0 +1,18 @@
+{
+  "sections": [
+    {
+      "title": "지난 화요일 폐기 원가와 내일 계획/Tuesday waste and next batch/火曜の廃棄原価と次回案",
+      "lines": [
+        "소금빵 12개 × 800원, 식빵 2개 × 1,500원. 치아바타는 14시 품절로 추가 수요를 몰라요. 비 예보가 있어 2개만 늘려요./12 rolls at ₩800 and two loaves at ₩1,500. Demand after the 2 pm sellout is unknown. With rain forecast, test two extra ciabattas./塩パン12個×800、食パン2個×1,500。14時完売後の需要は不明。雨予報なのでチャバタは2個増で試す。"
+      ],
+      "phase": "plan"
+    },
+    {
+      "title": "버터 발주 초안/Butter order draft/バター発注案",
+      "lines": [
+        "소금빵용 무염 버터 220g을 내일 오전 8시까지 받을 수 있을까요? 최소 주문량과 도착 시간을 알려 주세요./Can you deliver 220 g unsalted butter by 8 am tomorrow? Please confirm minimum order and delivery time./明朝8時までに無塩バター220gをお願いできますか。最小量と到着時刻をご連絡ください。"
+      ],
+      "phase": "review"
+    }
+  ]
+}

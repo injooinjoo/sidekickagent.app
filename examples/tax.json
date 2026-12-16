@@ -1,0 +1,24 @@
+{
+  "sections": [
+    {
+      "title": "원본 목록 대조 · 대표 2곳/File check · two examples/提出照合・代表2社",
+      "lines": [],
+      "phase": "inputs",
+      "table": [
+        "거래처/Client/取引先",
+        "접수/Received/受領",
+        "요청/Needed/不足",
+        [
+          "023",
+          "4 of 5",
+          "카드 영수증/Card receipt/カード領収書"
+        ],
+        [
+          "128",
+          "0 of 5",
+          "전체 5종/All five/5点すべて"
+        ]
+      ]
+    }
+  ]
+}
