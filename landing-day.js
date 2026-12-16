@@ -47,10 +47,8 @@
   }
   addEventListener('hashchange', () => { if (location.hash === '#film') revealFilm(); });
   title($('#moments-h'), '어떤 일을 하고 계세요?/What are you working on?/どんなお仕事ですか？');
-  $('#moments .section-p').textContent = tr('한 가지 부탁이 어떤 결과로 이어지는지 살펴보세요./Follow one request from the first clue to the next decision./ひとつの依頼から次の判断までを見てみましょう。');
+  $('#moments .section-p').textContent = tr('업종을 골라 보세요. 어떤 자료가 필요한지, 크루즈가 무엇을 만들고 어디서 내 확인이 필요한지 보여 드려요./Pick a business to see what to share, what you’ll get back and what you need to check./業種を選んで、必要な資料、受け取る成果物、ご自身で確認する点をご覧ください。');
   const original = $('.day-goals');
-  const intro = $('#hero .lead');
-  if (intro) title(intro,'자료를 주시면 AI 직원들이 분석부터 초안까지 이어서 준비해요. 결과를 보고 다음 일을 정하세요./Share your files. Your AI team turns the findings into a draft for you to review and build on./資料をもとにAIスタッフが分析から下書きまで担当。結果を確認して次の仕事を決められます。');
   const tray = el('div','case-picker');
   const more = el('select');
   more.setAttribute('aria-label',tr('더 많은 사례/More examples/他の事例'));
@@ -177,7 +175,7 @@
         const max = maxima[c];
         const cell = row.insertCell();
         cell.textContent = tr(value);
-        if (max>0 && Number.isFinite(value)) {
+        if (max>0 && Number.isFinite(value) && value>0) {
           const bar = el('span','sample-bar');
           bar.style.width = (value/max*100)+'%';
           cell.append(bar);
@@ -214,7 +212,7 @@
       if (section === field) target = label;
       gallery.append(label,el('p','',copy()[field]));
       for (const [n,rows] of (tables || []).entries()) {
-        const phase = Object.keys(story().chart || {}).find(k => story().chart[k] === n) || 'finding';
+        const phase = Object.keys(story().chart || {}).find(k => story().chart[k] === n) || story().tablePhases?.[n] || 'finding';
         if (phase === field) gallery.append(table(rows));
       }
       if (field==='plan' && creative) {
@@ -271,7 +269,11 @@
   actions.append(inspect,watch,report,plan,use,filmButton);
   function render() {
     const field = steps()[index], i=fields.indexOf(field);
+    const summary = field==='inputs' && copy().answer;
+    const message = summary || copy()[field];
     tabs.forEach((tab,n)=>{
+      const tabLabel = story().tabs?.[n] || (n===0 && copy().answer && '제안/Proposal/提案');
+      tab.textContent = tabLabel ? tr(tabLabel) : names[n];
       tab.hidden = !steps().includes(fields[n]);
       tab.setAttribute('aria-current',n===i?'step':'false');
     });
@@ -279,12 +281,13 @@
     next.textContent = index===steps().length-1?'↻':'→';
     next.setAttribute('aria-label',index===steps().length-1?tr('다시 보기/Replay/もう一度'):tr('다음 단계/Next step/次へ'));
     filmButton.hidden = !story().orders;
-    watch.hidden = !story().clips || field!=='plan';
+    watch.hidden = !story().clips || (field!=='plan' && !summary);
     report.hidden = !story().followUp || field!=='next';
     plan.hidden = report.hidden;
     const note = el('div','case-note');
     const who = el('p','day-kicker', [tr(story().when?.[i] || ''),owners[i]].filter(Boolean).join(' · '));
-    note.append(who,el('h3','',names[i]),el('p','',copy()[field]));
+    const headingText = story().headings?.[field];
+    note.append(who,el('h3','',headingText ? tr(headingText) : names[i]),el('p','',message));
     const visual = el('div','sample-work is-active');
     const { tables, creative, photo, hero, companion }=story();
     const heading = el('div','thread-head');
@@ -295,22 +298,25 @@
       const partner=crwsHome.partner(companion);
       if(partner) heading.append(partner);
     }
-    heading.append(el('b','',copy().label),el('span','badge',tr('업무 예시/Example/業務例')));
+    const postTitle = field==='plan' && story().post !== undefined && tr('당근 게시글 초안/Karrot draft/Karrot投稿案');
+    heading.append(el('b','',postTitle || copy().label),el('span','badge',tr('업무 예시/Example/業務例')));
     visual.append(heading);
     const rows = tables?.[story().chart?.[field] ?? (field==='finding'?0:-1)];
     if(rows) visual.append(table(rows));
     else if (field==='plan' && story().excerpt !== undefined) {
       visual.append(el('strong','',tr(creative[0])),el('p','',tr(creative[story().excerpt])));
     } else if(photo && field!=='review') {
-      visual.append(image(field==='inputs'?null:creative[0],'edited'));
+      visual.append(image(creative[0],'edited'));
+      if (field==='plan' && story().post !== undefined) visual.append(el('p','',tr(creative[story().post])));
     } else {
       const preview = field === 'next' ? 'plan' : steps()[index+1];
       const label = field === 'review' ? tr('검토 대기 · 미실행/Pending · not executed/確認待ち・未実行') : names[fields.indexOf(preview)];
       visual.append(el('strong','',label),el('p','',field === 'review' ? tr(creative[0]) : copy()[preview]));
     }
     if (field === 'review' && rows) note.append(el('small','',tr('검토 대기 · 미실행/Pending · not executed/確認待ち・未実行')));
+    if (field==='review' && story().footnote) visual.append(el('p','',tr(story().footnote)));
     panel.replaceChildren(note,visual);
-    live.textContent = names[i]+' · '+copy()[field];
+    live.textContent = tabs[i].textContent+' · '+message;
     if(!reduced.matches) visual.animate?.([{opacity:.45,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:400,easing:'cubic-bezier(.22,1,.36,1)'});
   }
   const firstSteps = $('#faq a[href="/use/"]')?.parentElement;
@@ -322,7 +328,7 @@
   $('#goal-help').textContent = tr('개인정보는 빼고 적어 주세요. 로그인 후 팀장에게 보낼 초안을 확인하고 직접 전송하세요./Leave out private details. Review and send the draft yourself after signing in./個人情報を除いて入力。ログイン後に下書きを確認し、ご自身で送信してください。');
   form.dataset.unavailable = tr('저장할 수 없어요. 복사한 뒤 대화에 붙여 넣어 주세요./Storage unavailable. Copy your request into chat./保存できません。コピーして貼り付けてください。');
   form.querySelector('button').textContent = tr('초안으로 이어가기/Continue with draft/下書きを引き継ぐ');
-  $('#hero').addEventListener('briefselected', e => select(e.detail,0,true));
+  $('#hero').addEventListener('briefselected', ({detail}) => select(detail.id, detail.preview ? fields.indexOf('plan') : 0, true));
   addEventListener('popstate',addressSelection);
   function stop() {
     pause();
