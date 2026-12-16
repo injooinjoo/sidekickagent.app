@@ -214,7 +214,7 @@ export function delegateTurn({ window, document, storage, request, onChange, inA
       return;
     }
     const answer = answerView(Array.isArray(payload.messages) ? payload.messages[0] : null);
-    finish(job, { answer, notice: answer ? '' : '답을 받지 못했어요. 다시 맡겨 주세요.' });
+    finish(job, { threadId: text(payload.thread_id), answer, notice: answer ? '' : '답을 받지 못했어요. 다시 맡겨 주세요.' });
   }
 
   // 진행은 보조다: 읽기 실패는 live-state 가 간격을 늘려 다시 묻고, 거절되면 진행 줄만 멈춘다(턴은 답 묻기가 끝낸다).
@@ -230,19 +230,6 @@ export function delegateTurn({ window, document, storage, request, onChange, inA
     }
   }
 
-  async function runAnswer(job, run) {
-    try {
-      const query = new URLSearchParams({ user_id: job.scope.userId, workspace_id: job.scope.projectId });
-      const thread = await call(job, `/threads/${encodeURIComponent(job.run.thread_id)}?${query}`);
-      const messages = Array.isArray(thread?.messages) ? thread.messages : [];
-      const last = [...messages].reverse().find((message) => message?.s !== 'user');
-      return answerView(last) || null;
-    } catch {
-      const summary = text(run?.normalized_response?.summary);
-      return summary ? { author: view.who || 'AI 직원', text: summary, files: [], note: '', choices: [] } : null;
-    }
-  }
-
   async function runChanged(job, change) {
     if (turn !== job) return;
     if (change.kind === 'denied') {
@@ -254,12 +241,10 @@ export function delegateTurn({ window, document, storage, request, onChange, inA
     const status = text(run?.status);
     if (!TERMINAL_RUN.has(status)) return update(job, progressView(run?.progress_flow, null));
     runs.stop();
-    if (status === 'completed') {
-      const answer = await runAnswer(job, run);
-      return finish(job, { answer, notice: answer ? '' : '일을 마쳤어요. 결과는 앱에서 확인해 주세요.' });
+    if (status === 'completed' || status === 'approval_required') {
+      return finish(job, { threadId: job.run.thread_id, notice: '' });
     }
     return finish(job, { answer: null, notice: {
-      approval_required: '확인 요청이 왔어요. 앱에서 확인해 주세요.',
       failed: '일을 마치지 못했어요. 다시 맡겨 주세요.',
       cancelled: '일이 취소됐어요.',
     }[status] });

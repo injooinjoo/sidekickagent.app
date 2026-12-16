@@ -144,7 +144,7 @@ export function mountShell({ document, window, auth, ui, sky = mountWorkSky({ do
   document.body.dataset.shell = '';
 
   const views = mountViews({ document, window, layout, t, onChange: () => {
-    layout.dataset.view = views?.current() ? 'page' : state.openThread ? 'thread' : 'home';
+    layout.dataset.view = views?.current() ? 'page' : state.openThread !== '' ? 'thread' : 'home';
     draw();
   } });
   const state = { openThread: '', roster: { key: '', employees: [] }, states: { key: '', map: new Map() }, faces: new Map() };
@@ -229,7 +229,7 @@ export function mountShell({ document, window, auth, ui, sky = mountWorkSky({ do
         })));
       }
       // 오늘 (the project's home) leads the work and conversations, so the home is always one row away.
-      const home = listRow(document, { id: '', title: t('오늘'), current: !state.openThread && !views.current() }, () => choose(threads, ''));
+      const home = listRow(document, { id: '', title: t('오늘'), current: state.openThread === '' && !views.current() }, () => choose(threads, ''));
       sections.push(sectionGroup(document, t(THREADS_LABEL), [home, ...(others?.rows || []).map((row) => {
         const line = threadLine(byId.get(row.id), t);
         return listRow(document, { id: row.id, title: row.title, detail: line?.text, tone: line?.tone,
@@ -263,7 +263,7 @@ export function mountShell({ document, window, auth, ui, sky = mountWorkSky({ do
     const parts = [];
     if (employee) parts.push(face(document, characterImage(state.faces.get(employee.id)), 28));
     parts.push(Object.assign(document.createElement('span'), { className: 'work-title-name',
-      textContent: employee?.name || (state.openThread ? open?.title || t('대화') : t('오늘')) }));
+      textContent: employee?.name || (state.openThread !== '' ? open?.title || t('대화') : t('오늘')) }));
     if (employee) {
       parts.push(Object.assign(document.createElement('span'), { className: 'work-title-role',
         textContent: `· ${employee === leadOf(staff) ? t('팀장') : employee.role || t('직원')}` }));
@@ -365,8 +365,8 @@ export function mountShell({ document, window, auth, ui, sky = mountWorkSky({ do
       message.value = draft;
       message.dispatchEvent(new window.Event('input', { bubbles: true }));
     }
-    state.openThread = detail.thread?.id || '';
-    layout.dataset.view = views.current() ? 'page' : state.openThread ? 'thread' : 'home';
+    state.openThread = detail.delegating ? null : detail.thread?.id || '';
+    layout.dataset.view = views.current() ? 'page' : state.openThread !== '' ? 'thread' : 'home';
     draw();
   });
   document.addEventListener(ROSTER_EVENT, ({ detail }) => {

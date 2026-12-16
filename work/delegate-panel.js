@@ -1,5 +1,5 @@
 // 웹 홈의 맡기기 칸(#8535)을 그린다. 판단은 delegate.js 와 서버가 한다. 글은 모두 textContent 로 넣고 HTML 문자열은 쓰지 않는다.
-// 웹 홈(work.js)이 오늘 목록을 그리면(#work-home 이 보이면) 고른 프로젝트로 칸이 열리고, 숨으면 묻기를 멈춘다.
+// 전송 즉시 대화 화면으로 이동한다. 대화 전환과 중단은 work.js가 맡는다.
 import { delegateTurn, textBlocks } from './delegate.js';
 
 const STATUS = { sending: '팀장에게 맡기고 있어요.', waiting: '처리 중이에요.' };
@@ -11,7 +11,7 @@ export function mountDelegatePanel({ document, window, auth }) {
   const nodes = { form: $('form'), draft: $('message'), send: $('send'), status: $('status'), turn: $('turn') };
   if (!home || !projects || Object.values(nodes).some((node) => !node)) return null;
   const inApp = () => document.documentElement.classList.contains('in-app');
-  let projectId = '';
+  let owner = null;
 
   const scope = () => ({ token: auth.token(), userId: auth.user()?.id || '', projectId: projects.value || '' });
   const ready = (captured) => Boolean(captured.token && captured.userId && captured.projectId);
@@ -64,9 +64,12 @@ export function mountDelegatePanel({ document, window, auth }) {
         view.line && view.step ? element('small', { textContent: view.step }) : null,
         view.draft ? element('p', { className: 'work-delegate-draft', textContent: view.draft }) : null));
     }
-    if (view.answer) rows.push(answerRow(view.answer));
+    // A routed turn gets its interactive choices only from the confirmed thread.
+    if (view.answer) rows.push(answerRow(view.threadId ? { ...view.answer, choices: [] } : view.answer));
     nodes.turn.replaceChildren(...rows);
-    nodes.turn.hidden = rows.length === 0;
+    nodes.turn.hidden = rows.length === 0 || view.phase === 'failed';
+    if (busy && nodes.status.parentNode !== nodes.turn.parentNode) nodes.turn.before(nodes.status);
+    else if (view.phase === 'failed' || view.phase === 'idle') nodes.form.after(nodes.status);
     const status = [document.createTextNode(STATUS[view.phase] || view.notice || '')];
     if (view.link) status.push(document.createTextNode(' '), element('a', { href: view.link.href, textContent: view.link.label }));
     if (view.retry) status.push(document.createTextNode(' '), element('button', { type: 'button',
@@ -75,30 +78,29 @@ export function mountDelegatePanel({ document, window, auth }) {
     // 턴이 없는 거절이면 보낸 글을 입력칸에 돌려 고쳐 보낼 수 있게 한다.
     if (view.phase === 'failed' && !view.retry && !nodes.draft.value) nodes.draft.value = view.message || '';
     nodes.send.disabled = turn.busy() || !nodes.draft.value.trim();
+    if (['sending', 'done', 'failed'].includes(view.phase)) document.dispatchEvent(new window.CustomEvent('work:delegate', {
+      detail: { view, turn },
+    }));
   }
 
   const turn = delegateTurn({ window, document, storage: window.sessionStorage, request, onChange: draw, inApp });
 
   function send(words) {
     const captured = scope();
-    if (!ready(captured) || turn.busy()) return;
+    if (!ready(captured) || turn.busy() || turn.view().threadId) return;
     if (turn.start(captured, words) && words === nodes.draft.value.trim()) nodes.draft.value = '';
-    draw(turn.view());
   }
 
   function homeChanged() {
-    if (home.hidden) {
-      turn.stop();
-      return;
-    }
+    if (home.hidden) return;
     const captured = scope();
     if (!ready(captured)) return;
-    if (captured.projectId !== projectId) {
-      projectId = captured.projectId;
+    if (captured.projectId !== owner?.projectId || captured.userId !== owner?.userId) {
+      owner = { projectId: captured.projectId, userId: captured.userId };
       turn.stop();
       nodes.draft.value = '';
+      turn.resume(captured);
     }
-    turn.resume(captured);
   }
 
   nodes.form.addEventListener('submit', (event) => {

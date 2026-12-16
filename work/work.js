@@ -41,6 +41,14 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
   const state = { generation: 0, read: 0, userId: '', projectId: '', threadId: '', projects: [], threads: [],
     thread: null, etag: null, pending: null, booted: false,
     homeRead: 0, homeReadAt: 0, homeThreads: new Set() };
+  let delegated = null;
+  function leaveDelegate() {
+    if (!delegated) return;
+    delegated.turn.stop();
+    delegated = null;
+    nodes.home.hidden = false;
+  }
+
   let cardGeneration = 0;
   let sendingCard = false;
   const answered = new Set();
@@ -85,6 +93,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
   }
 
   function invalidate() {
+    leaveDelegate();
     state.generation += 1;
     sendingCard = false;
     answered.clear();
@@ -128,7 +137,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
       group.append(...options(list));
       return [group];
     }));
-    select.disabled = rows.length === 0;
+    select.disabled = rows.length === 0 && (select !== nodes.threads || (!delegated && !state.threadId));
   }
 
   function needsApproval() {
@@ -193,9 +202,10 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
   }
 
   function drawThread() {
+    if (state.thread) leaveDelegate();
     attachments.close();
-    nodes.detail.hidden = !state.thread;
-    nodes.heading.textContent = state.thread?.title || '';
+    nodes.detail.hidden = !state.thread && !delegated;
+    nodes.heading.textContent = state.thread?.title || (delegated ? '대화' : '');
     const messages = state.thread?.messages || [];
     const filesByMessage = threadAttachmentRows(messages, scope());
     const rows = [];
@@ -252,10 +262,10 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     }
     nodes.messages.replaceChildren(...rows);
     ui?.commitMessages();
-    nodes.empty.hidden = rows.length !== 0;
+    nodes.empty.hidden = Boolean(delegated) || rows.length !== 0;
     decision.show(state.thread);
     updateComposer();
-    document.dispatchEvent(new window.CustomEvent(THREAD_EVENT, { detail: { thread: state.thread, page } }));
+    document.dispatchEvent(new window.CustomEvent(THREAD_EVENT, { detail: { thread: state.thread, page, delegating: Boolean(delegated) } }));
   }
 
   function clearTurn() {
@@ -383,7 +393,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
   }
 
   function drawHome(lists) {
-    nodes.home.hidden = !lists;
+    nodes.home.hidden = Boolean(delegated) || !lists;
     nodes.homeRetry.hidden = true;
     state.homeThreads = new Set();
     for (const [name, list] of Object.entries(nodes.lists)) {
@@ -576,6 +586,31 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
       failed(error, '전송을 확인하지 못했어요. 새로고침하거나 같은 메시지를 다시 보내 주세요.');
     }
   }
+
+  // The home relay owns the request until the server identifies the destination.
+  // A temporary conversation has no thread id and cannot send follow-ups.
+  document.addEventListener('work:delegate', ({ detail: { view, turn } }) => {
+    if (!delegated && view.phase === 'sending' && !state.threadId && !nodes.home.hidden) {
+      delegated = { turn, captured: scope() };
+      nodes.threads.disabled = false;
+      nodes.home.hidden = true;
+      drawThread();
+      nodes.heading.focus();
+    }
+    if (delegated?.turn !== turn || !current(delegated.captured)) return;
+    if (view.phase === 'failed') {
+      delegated = null;
+      nodes.home.hidden = false;
+      drawThread();
+    } else if (view.phase === 'done' && view.threadId) {
+      state.threadId = view.threadId;
+      nodes.threads.value = state.threadId;
+      const target = scope();
+      readThread({ focus: true }).then(() => {
+        if (current(target) && state.thread) readProject();
+      });
+    }
+  });
 
   nodes.projects.addEventListener('change', () => selectProject(nodes.projects.value));
   nodes.threads.addEventListener('change', () => selectThread(nodes.threads.value));
