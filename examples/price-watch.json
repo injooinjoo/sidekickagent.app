@@ -1,0 +1,12 @@
+{
+  "sections": [
+    {
+      "title": "수입 단가 비교서/Landed cost estimate/仕入単価比較",
+      "lines": [
+        "가정 · USD 1 = 1,250원. A 720달러와 운임 15만 원, B 800달러 운임 포함. 최소 100개, 관세·부가세 제외./Assume ₩1,250 per USD. A $720 plus ₩150k freight, B $800 delivered. Minimum 100. Excludes duty and VAT./1ドル1,250ウォン想定。A720ドル＋送料15万、B800ドル送料込。最低100個。関税・税別。",
+        "Could you confirm delivery for 100 units, the shipping terms and whether customs clearance fees are included?/Could you confirm delivery for 100 units, the shipping terms and whether customs clearance fees are included?/Could you confirm delivery for 100 units, the shipping terms and whether customs clearance fees are included?"
+      ],
+      "phase": "plan"
+    }
+  ]
+}

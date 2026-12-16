@@ -1,0 +1,19 @@
+{
+  "sections": [
+    {
+      "title": "티셔츠 상세페이지 수정안/Revised tee listing/商品説明の修正",
+      "lines": [
+        "기존 “M 또는 L 선택” → 후기 “어깨는 맞는데 가슴이 끼어요.” → 수정 “입는 티를 펼쳐 양쪽 겨드랑이 사이를 재세요. 52cm에 가까우면 M, 55cm면 L의 실측과 비교하세요.” 제공된 측정표 기준이에요./Before “Pick M or L.” Review “Tight across the chest.” New “Lay a tee flat. Compare its underarm width to M 52 cm or L 55 cm.” Based on supplied measurements./従来「MかL」→口コミ「胸がきつい」→修正「お手持ちの服を平置きし、脇下を測りM52cm・L55cmと比較」。提供実寸表より。"
+      ],
+      "phase": "plan"
+    },
+    {
+      "title": "한 건 팔 때 남는 돈/Contribution per order/1件ごとの限界利益",
+      "lines": [
+        "판매가에서 매입가와 수수료 10%, 광고비, 평균 반품비를 차례로 뺐어요. 티 20,000−12,000−2,000−4,000−2,500. 가방 16,000−9,000−1,600−2,000−500. 세금과 고정비 제외./Price less cost, 10% fee, ads and average returns. Tee 20,000−12,000−2,000−4,000−2,500. Tote 16,000−9,000−1,600−2,000−500. Before tax and overhead./売価から仕入、手数料10%、広告、返品平均を控除。シャツ20,000−12,000−2,000−4,000−2,500、バッグ16,000−9,000−1,600−2,000−500。税・固定費除外。",
+        "가방 최저가 12,778원은 11,500원을 0.9로 나눠 올린 값이에요. 2주 뒤 티셔츠 판매 건수 대비 사이즈 반품 비율을 같은 기간끼리 비교해요./Minimum tote price is ₩11,500 divided by 0.9 rounded up. Compare fit returns per tee sold over equal two-week periods./バッグ下限は11,500÷0.9の切上げ。変更前後2週の販売数に対するサイズ返品率を比較。"
+      ],
+      "phase": "review"
+    }
+  ]
+}

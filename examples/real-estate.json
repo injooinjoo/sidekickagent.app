@@ -1,0 +1,33 @@
+{
+  "sections": [
+    {
+      "title": "상담 01 · 방배동 방문 제안서/Bangbae · Viewing brief 01/方背洞・内見案01",
+      "lines": [
+        "원자료 · 매물 A 59㎡, 5월 1일, 8억 원. 상담 01은 58㎡ 이상, 8억 원 이하, 5월 초 입주 희망. C는 4천만 원 초과예요. A의 관리비와 채광을 현장에서 확인하세요./Raw listing A 59 m², May 1, ₩800m. Request 01 needs 58 m² or more by early May with ₩800m max. C is ₩40m over. Verify fees and light at A./Aは59㎡、5月1日、8億ウォン。希望01は58㎡以上、8億まで、5月上旬。Cは4千万超過。Aの管理費と日当たりを確認。"
+      ],
+      "phase": "plan",
+      "table": [
+        "방배동/Bangbae/方背洞",
+        "㎡",
+        "원/KRW/ウォン",
+        [
+          "A",
+          59,
+          800000000
+        ],
+        [
+          "C",
+          61,
+          840000000
+        ]
+      ]
+    },
+    {
+      "title": "방문 뒤 연락 메모/Viewing follow-up/内見後の連絡",
+      "lines": [
+        "01 · 오후 채광 사진 요청. 02 · 관리비 상세표 전달 전 확인. 03 · 입주 가능일 재확인 후 회신./01 Request afternoon light photos. 02 Verify fee breakdown before sharing. 03 Recheck move-in date./01 午後の写真依頼。02 管理費内訳を確認。03 入居日再確認後に返信。"
+      ],
+      "phase": "next"
+    }
+  ]
+}

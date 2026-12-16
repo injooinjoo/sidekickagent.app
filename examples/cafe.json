@@ -1,0 +1,47 @@
+{
+  "sections": [
+    {
+      "title": "리뷰별 답변 초안/Reply drafts/返信案",
+      "lines": [
+        "“소스가 없어요” · 따로 담아야 할 소스가 빠져 죄송합니다. 주문 내역을 매장에 알려 주시면 확인해 드릴게요./“Missing sauce” · We’re sorry the dressing was left out. Please share the order privately so we can check./「ソースがない」別添えを忘れ申し訳ありません。店舗に注文内容をご連絡ください。",
+        "“언제 찾죠?” · 점심 포장은 11시부터 2시까지예요. 방문 전 주문 번호로 준비 여부를 확인해 주세요./“When is pickup?” · Pickup is 11–2. Check with your order number before leaving./「受取時間は？」11〜14時です。来店前に注文番号でご確認ください。",
+        "포장대 · 주문 번호 대조 → 샌드위치 수량 → 소스 컵과 뚜껑 확인 → 봉인/Counter · Match order → count sandwiches → check dressing and lid → seal/包装台 · 番号→個数→ソースとふた→封をする"
+      ],
+      "phase": "plan"
+    },
+    {
+      "title": "이번 주 점심 운영표/Lunch shift sheet/昼の運営表",
+      "lines": [
+        "인근 두 가게의 공개 메뉴에는 포장 시간이 적혀 있어요. 월요일에는 네이버 시간을 고치고 수요일 인스타그램에는 “소스는 따로, 점심은 가볍게. 11시부터 포장해요”를 올리는 안이에요./Two nearby menus list pickup hours. Monday update Naver hours. Wednesday Instagram draft “Dressing on the side, lunch to go from 11.”/近隣2店は受取時間を掲載。月曜にNaverを修正、水曜Instagram案「ソースは別添え。11時から持ち帰り」。"
+      ],
+      "phase": "review",
+      "table": [
+        "시간/Time/時刻",
+        "사장님/Owner/店主",
+        "준비할 일/Draft/準備",
+        [
+          "09:00",
+          "재료 손질/Prep/仕込み",
+          "메뉴 대조/Menu check/価格照合"
+        ],
+        [
+          "11:00",
+          "조리/Cook/調理",
+          "홍보글/Post/告知"
+        ],
+        [
+          "14:00",
+          "검토/Review/確認",
+          "답변 초안/Replies/返信案"
+        ]
+      ]
+    },
+    {
+      "title": "점심 광고를 한다면/Optional lunch ad/昼の広告を出す場合",
+      "lines": [
+        "8,500원에서 재료 3,000원과 포장 500원을 빼면 5천 원이에요. 기존 손님 10명과 추가 손님이 모두 1천 원씩 할인받는다면 광고비 3만 원을 회수하려면 10건 더 팔아야 해요. 세금·인건비 제외. 채널별 쿠폰 사용만 따로 기록해요./₩8,500 less ₩3,000 ingredients and ₩500 packaging leaves ₩5,000. With ₩1,000 off for 10 regulars and all extra buyers, 10 extra orders cover a ₩30,000 ad. Excludes tax and labor. Track coupons by channel./8,500から材料3,000と包装500を引き5,000ウォン。既存10人と新規全員に千ウォン引きなら広告3万の回収に追加10件。税・人件費除外。媒体別に記録。"
+      ],
+      "phase": "review"
+    }
+  ]
+}

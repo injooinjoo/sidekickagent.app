@@ -1,0 +1,11 @@
+{
+  "sections": [
+    {
+      "title": "납품 부족 목록/Shipment gap report/納品不足表",
+      "lines": [
+        "회의 · 기존 재고 0개. 불량 30개의 검사 기록과 로트를 확인하세요. 원인은 미확정입니다. 금요일 420개, 월요일 80개 납품이 가능할지 고객에게 문의하세요./Meeting · No prior stock. Review lot and inspection records for 30 rejects. Cause unknown. Ask about 420 Friday and 80 Monday./会議用・在庫0。不良30個の検査記録とロットを確認、原因未確定。金曜420個と月曜80個の分納を相談。"
+      ],
+      "phase": "plan"
+    }
+  ]
+}

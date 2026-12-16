@@ -1,0 +1,12 @@
+{
+  "sections": [
+    {
+      "title": "고객 답변과 재현 순서/Reply and reproduction steps/返信と再現手順",
+      "lines": [
+        "고객 답변 · 저장 직전 연결이 끊겼나요? 문서는 닫지 말고 마지막 저장 시각만 알려 주세요. 내용은 보내지 않으셔도 돼요./Did the connection drop before saving? Keep the document open and share only the last save time, not its contents./保存前に切断されましたか。文書は閉じず、内容ではなく保存時刻だけお知らせください。",
+        "FAQ 수정안 · 저장 표시가 늦으면 연결과 마지막 저장 시각을 확인해 주세요. 담당자 메모 · 나머지 2건은 연결 상태 미확인./FAQ · Check connection and last save time. Team note · Connection history unknown for two reports./FAQ・接続と最終保存時刻を確認。残る2件の接続状況は未確認。"
+      ],
+      "phase": "plan"
+    }
+  ]
+}

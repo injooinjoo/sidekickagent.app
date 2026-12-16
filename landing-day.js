@@ -48,6 +48,12 @@
   addEventListener('hashchange', () => { if (location.hash === '#film') revealFilm(); });
   title($('#moments-h'), '어떤 일을 하고 계세요?/What are you working on?/どんなお仕事ですか？');
   $('#moments .section-p').textContent = tr('업종을 골라 보세요. 어떤 자료가 필요한지, 크루즈가 무엇을 만들고 어디서 내 확인이 필요한지 보여 드려요./Pick a business to see what to share, what you’ll get back and what you need to check./業種を選んで、必要な資料、受け取る成果物、ご自身で確認する点をご覧ください。');
+  // Only allow-listed public keys reach the existing consent-aware analytics client.
+  function viewed(kind) {
+    if (!examples.includes(id)) return;
+    try { window.SidekickWebAnalytics?.track('output_viewed', { output_type: 'demo_' + id + '_' + kind }); }
+    catch { /* The examples also work offline. */ }
+  }
   const original = $('.day-goals');
   const tray = el('div','case-picker');
   const more = el('select');
@@ -91,7 +97,7 @@
   stage.replaceChildren(controls,panel,actions,live,details);
   stage.hidden = false;
   const path = () => new URLSearchParams(location.search);
-  let id, index, timer, playing = false;
+  let id, index, timer, playing = false, onScreen = false;
   const story = () => data[id];
   const copy = () => story()[lang];
   const steps = () => copy().review ? fields : fields.filter(k => k !== 'review');
@@ -115,7 +121,7 @@
       render();
       address(false);
       schedule();
-    }, 7000);
+    }, 8000);
   }
   const play = button('', () => {
     if (playing) return pause();
@@ -136,14 +142,24 @@
   next.setAttribute('aria-label',tr('다음 단계/Next step/次へ'));
   const tabs = fields.map((field,i) => button(names[i], () => move(steps().indexOf(field))));
   controls.append(prev,...tabs,next,play);
+  let retryAddress;
   function address(push) {
+    clearTimeout(retryAddress);
     const url = new URL(location.href);
     url.searchParams.set('goal',id);
     url.searchParams.set('step',index+1);
-    history[push?'pushState':'replaceState'](null,'',url);
+    if (url.href === location.href) return;
+    try {
+      history[push?'pushState':'replaceState'](null,'',url);
+    } catch (error) {
+      // WebKit limits rapid history updates. Keep the UI usable and retry only the last state.
+      if (error.name !== 'SecurityError') throw error;
+      retryAddress = setTimeout(() => address(false), 1000);
+    }
   }
   function select(goal, step, manual) {
     pause();
+    stopRequest();
     if (details.open) { clearMedia(gallery); details.close(); }
     order.open = false;
     if (manual && location.hash==='#film') history.replaceState(null,'',location.pathname+location.search+'#moments');
@@ -159,7 +175,7 @@
     if (manual) address(true);
     if (goal === 'store-cs' || location.hash === '#film') order.open = true;
   }
-  function addressSelection() { select(path().get('goal'),Number(path().get('step'))-1,false); }
+  function addressSelection() { clearTimeout(retryAddress); select(path().get('goal'),Number(path().get('step'))-1,false); }
   function table([heading,left,right,...rows]) {
     const grid = el('table','case-table');
     grid.append(el('caption','',tr(heading)));
@@ -175,7 +191,7 @@
         const max = maxima[c];
         const cell = row.insertCell();
         cell.textContent = tr(value);
-        if (max>0 && Number.isFinite(value) && value>0) {
+        if (max>0 && Number.isFinite(value) && value>0 && value/max >= .025) {
           const bar = el('span','sample-bar');
           bar.style.width = (value/max*100)+'%';
           cell.append(bar);
@@ -184,20 +200,68 @@
     }
     return grid;
   }
-  function image(text,variant='') {
+  function image(text,variant='',photo=story().photo) {
     const frame = el('figure','case-photo '+variant);
     const img = el('img');
     img.loading = 'lazy';
-    img.src = base+story().photo+'.webp';
-    img.alt = tr(story().creative[0]);
+    img.src = base+photo+'.webp';
+    img.alt = tr(text || story().creative?.[0] || story().result);
     img.addEventListener('error', () => frame.classList.add('unavailable'));
     frame.append(img);
     if (text) {
       const caption = el('figcaption','',tr(text));
-      if (text === story().creative[0]) caption.append(el('small','',tr(story().creative[1])));
+      if (text === story().creative?.[0]) caption.append(el('small','',tr(story().creative[1])));
       frame.append(caption);
     }
     return frame;
+  }
+  // Load only the documents a visitor opens. The base story works without the packet.
+  const packets = new Map();
+  let packetRequest;
+  function stopRequest() {
+    packetRequest?.abort();
+    packetRequest = null;
+  }
+  details.addEventListener('close', () => { if (!details.open) stopRequest(); });
+  async function addDocuments(key, slots) {
+    stopRequest();
+    const request = new AbortController();
+    packetRequest = request;
+    try {
+      if (!packets.has(key)) {
+        const res = await fetch('/examples/'+key+'.json', {signal:request.signal});
+        if (!res.ok) throw Error('missing example');
+        const packet = await res.json();
+        if (request.signal.aborted) return;
+        packets.set(key,packet);
+      }
+      const packet = packets.get(key);
+      for (const doc of packet.sections) {
+        const part = el('section','case-proof');
+        part.append(el('h4','',tr(doc.title)));
+        if(doc.art) part.append(image(doc.art,'wide',packet.photo || story().photo));
+        if(doc.table) part.append(table(doc.table));
+        for (const line of doc.lines) part.append(el('p','',tr(line)));
+        slots[doc.phase].append(part);
+      }
+      for(const pmid of packet.pmids || []) {
+        const link=el('a','','PubMed '+pmid);
+        link.href='https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/';
+        link.target='_blank'; link.rel='noopener noreferrer';
+        slots.plan.lastElementChild.append(link);
+      }
+      const captions = data[story().subtitleSource]?.edits?.shorts;
+      if (captions) {
+        const srt = captions.map((line,i) =>
+          (i+1)+'\n00:00:0'+(i*3)+',000 --> 00:00:0'+(i*3+3)+',000\n'+line+'\n').join('\n');
+        const link = el('a','',tr('한국어 자막 받기/Korean subtitles/韓国語字幕')+' (.srt)');
+        link.download = 'camping.srt';
+        link.href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(srt);
+        slots.plan.append(link);
+      }
+    } catch {
+      if(!request.signal.aborted) slots.inputs.append(el('p','',tr('추가 자료를 불러오지 못했어요. 다시 열어 주세요./Reopen to retry loading documents./資料を再度開いてください。')));
+    }
   }
   function showcase(section) {
     pause();
@@ -205,14 +269,27 @@
     const name = el('h2','',copy().label);
     details.setAttribute('aria-label',name.textContent);
     gallery.append(name,el('small','',disclosure),el('p','',copy().request));
-    const { creative, tables, clips, thumbs, formats } = story();
+    viewed(section || 'document');
+    const pair=el('dl','handoff');
+    for(const [label,value] of [
+      ['직접 하던 일/Previously/これまで',tr(story().before)],
+      ['시작할 때/What to share/必要な資料',copy().inputs],
+      ['크루즈가 준비한 것/Prepared for you/準備したもの',copy().answer],
+      ['내가 결정할 일/Your decision/決めること',tr(story().decision)]
+    ]) pair.append(el('dt','',tr(label)),el('dd','',value));
+    gallery.append(pair);
+    const { creative, tables, thumbs, formats } = story();
+    const clips = story().clips || story().media?.clips;
+    const slots={};
     let target;
     for (const field of steps()) {
-      const label = el('h3','',names[fields.indexOf(field)]);
+      const label = el('h3','',story().headings?.[field] ? tr(story().headings[field]) : names[fields.indexOf(field)]);
       if (section === field) target = label;
-      gallery.append(label,el('p','',copy()[field]));
+      if(field!=='inputs') gallery.append(label,el('p','',copy()[field]));
+      slots[field]=el('div','case-documents');
+      gallery.append(slots[field]);
       for (const [n,rows] of (tables || []).entries()) {
-        const phase = Object.keys(story().chart || {}).find(k => story().chart[k] === n) || story().tablePhases?.[n] || 'finding';
+        const phase = Object.keys(story().chart || {}).reverse().find(k => story().chart[k] === n) || story().tablePhases?.[n] || 'finding';
         if (phase === field) gallery.append(table(rows));
       }
       if (field==='plan' && creative) {
@@ -226,14 +303,17 @@
           else gallery.append(image(creative[0],format.shape));
         }
         for(const line of thumbs||[]) gallery.append(image(line,'wide'));
+      }
+      if (field==='plan') {
         for(const clip of clips||[]) {
-          const v = el('video',data[id].wideClips?.includes(clip) ? 'wide' : '');
+          const v = el('video',story().wideClips?.includes(clip) ? 'wide' : '');
           v.controls = v.playsInline = v.muted = true;
           v.preload = 'none';
-          v.poster = base+story().photo+'.webp';
+          v.poster = base+(story().photo || story().media.poster)+'.webp';
           v.src = base+'case-'+clip+'.mp4';
-          const desc = tr('영상 예시 · 한국어 · 무음/Video sample · Korean · silent/映像例・韓国語・無音')+' · '+tr(creative[0]);
+          const desc = tr('영상 예시 · 한국어 · 무음/Video sample · Korean · silent/映像例・韓国語・無音')+' · '+tr(story().clipLabels?.[clip] || creative?.[0] || story().result);
           v.setAttribute('aria-label',desc);
+          v.addEventListener('play',()=>viewed('video_'+clip));
           v.addEventListener('play',()=>gallery.querySelectorAll('video').forEach(other=>{ if(other!==v)other.pause(); }));
           v.addEventListener('error',()=>{ visibleClip.unobserve(v); if(v.isConnected)v.replaceWith(el('p','',tr('영상 로드 실패/Video unavailable/動画を読み込めません'))); });
           const caption = el('small','',desc);
@@ -249,15 +329,24 @@
       if(section==='follow') target=nextPlan;
     }
     details.showModal();
-    gallery.scrollTop = target ? Math.max(0,target.offsetTop - 12) : 0;
+    const loading = addDocuments(id, slots);
+    if (target) {
+      const align = () => target.scrollIntoView({block:'start',behavior:'instant'});
+      align();
+      const position = gallery.scrollTop;
+      loading.then(() => {
+        if (target.isConnected && details.open && gallery.scrollTop === position) align();
+      });
+    } else gallery.scrollTop=0;
   }
-  const inspect = button(tr('결과물 펼쳐 보기/Explore results/成果物を見る'),()=>showcase());
+  const inspect = button('',()=>showcase());
   const watch = button(tr('영상 보기/Watch sample/映像を見る'),()=>showcase('video'));
   const report = button(tr('성과표 보기/See results/実績を見る'),()=>showcase('next'));
   const plan = button(tr('다음 주 계획 보기/Next week’s plan/来週の計画'),()=>showcase('follow'));
   for (const action of [inspect,watch,report,plan]) action.setAttribute('aria-haspopup','dialog');
   const use = button(tr('이 요청으로 시작/Use this request/この依頼で開始'), () => {
     pause();
+    viewed('start');
     if (!input.value || input.value === input.dataset.example) {
       input.value = input.dataset.example = copy().draft || copy().request;
     }
@@ -270,6 +359,9 @@
   function render() {
     const field = steps()[index], i=fields.indexOf(field);
     const summary = field==='inputs' && copy().answer;
+    inspect.textContent=tr(story().result)+tr(' 보기/ · Open/を見る');
+    use.textContent=tr(story().start);
+    watch.textContent=tr(story().watch || '홍보 영상 보기/Watch the promo/紹介動画を見る');
     const message = summary || copy()[field];
     tabs.forEach((tab,n)=>{
       const tabLabel = story().tabs?.[n] || (n===0 && copy().answer && '제안/Proposal/提案');
@@ -281,13 +373,14 @@
     next.textContent = index===steps().length-1?'↻':'→';
     next.setAttribute('aria-label',index===steps().length-1?tr('다시 보기/Replay/もう一度'):tr('다음 단계/Next step/次へ'));
     filmButton.hidden = !story().orders;
-    watch.hidden = !story().clips || (field!=='plan' && !summary);
+    watch.hidden = !(story().clips || story().media) || (field!=='plan' && !summary);
     report.hidden = !story().followUp || field!=='next';
     plan.hidden = report.hidden;
     const note = el('div','case-note');
     const who = el('p','day-kicker', [tr(story().when?.[i] || ''),owners[i]].filter(Boolean).join(' · '));
     const headingText = story().headings?.[field];
     note.append(who,el('h3','',headingText ? tr(headingText) : names[i]),el('p','',message));
+    if (summary) note.append(el('p','case-decision',tr(story().decision)));
     const visual = el('div','sample-work is-active');
     const { tables, creative, photo, hero, companion }=story();
     const heading = el('div','thread-head');
@@ -303,6 +396,9 @@
     visual.append(heading);
     const rows = tables?.[story().chart?.[field] ?? (field==='finding'?0:-1)];
     if(rows) visual.append(table(rows));
+    else if (field==='plan' && story().featuredDraft) {
+      visual.append(el('strong','',tr(story().result)),el('p','',tr(story().featuredDraft)));
+    }
     else if (field==='plan' && story().excerpt !== undefined) {
       visual.append(el('strong','',tr(creative[0])),el('p','',tr(creative[story().excerpt])));
     } else if(photo && field!=='review') {
@@ -316,6 +412,7 @@
     if (field === 'review' && rows) note.append(el('small','',tr('검토 대기 · 미실행/Pending · not executed/確認待ち・未実行')));
     if (field==='review' && story().footnote) visual.append(el('p','',tr(story().footnote)));
     panel.replaceChildren(note,visual);
+    if (onScreen) viewed(field);
     live.textContent = tabs[i].textContent+' · '+message;
     if(!reduced.matches) visual.animate?.([{opacity:.45,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:400,easing:'cubic-bezier(.22,1,.36,1)'});
   }
@@ -323,6 +420,7 @@
   if (firstSteps?.firstChild?.nodeType === Node.TEXT_NODE) firstSteps.firstChild.textContent = tr('여기서 쓴 초안은 로그인 후 업무 공간을 열면 팀장 입력란에 표시돼요. 내용을 확인하고 직접 전송하세요. /Open your workspace after signing in. Check the draft in the team lead composer, then send it yourself. /ログイン後、ワークスペースでチーム長宛の下書きを確認し、ご自身で送信してください。');
   title($('#start-h'),'목록에 없는 일도 말씀해 주세요./What would you like to get done?/ほかの仕事もお聞かせください。');
   form.hidden = false;
+  input.addEventListener('input',()=>viewed('custom'),{once:true});
   form.querySelector('label').textContent = tr('맡기고 싶은 일/Your request/依頼内容');
   input.placeholder = tr('이번 달에 빠진 거래처 자료를 찾아줘./Check which client documents are missing this month./今月足りない取引先の資料を調べて。');
   $('#goal-help').textContent = tr('개인정보는 빼고 적어 주세요. 로그인 후 팀장에게 보낼 초안을 확인하고 직접 전송하세요./Leave out private details. Review and send the draft yourself after signing in./個人情報を除いて入力。ログイン後に下書きを確認し、ご自身で送信してください。');
@@ -337,7 +435,11 @@
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) stop(); });
   addEventListener('pagehide',stop);
   reduced.addEventListener('change',stop);
-  new IntersectionObserver(([entry])=>{if(!entry.isIntersecting) stop();}).observe(stage);
+  new IntersectionObserver(([entry])=>{
+    onScreen = entry.isIntersecting;
+    if (onScreen) viewed(steps()[index]);
+    else stop();
+  }).observe(panel);
   addressSelection();
   if (location.hash === '#film') revealFilm();
 })();

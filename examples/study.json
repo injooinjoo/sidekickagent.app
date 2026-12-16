@@ -1,0 +1,16 @@
+{
+  "sections": [
+    {
+      "title": "논문별 방법과 한계/Methods and limits/研究法と限界",
+      "lines": [
+        "Roediger & Karpicke (2006) · PMID 16507066. 5분 뒤에는 반복 학습이, 지연 검사에서는 인출이 유리했어요./Roediger & Karpicke (2006) · PMID 16507066. Restudy led at five minutes, testing at longer delays./Roediger & Karpicke (2006) · PMID 16507066。5分後は再学習、遅延時はテストが優位。",
+        "Karpicke & Roediger (2008) · PMID 18276894. 단어를 맞힌 뒤 반복 인출이 지연 회상에 도움이 됐어요. 초록 기준이며 다른 연령대 일반화는 보류해요./Karpicke & Roediger (2008) · PMID 18276894. Repeated retrieval after success helped delayed recall. Abstract only. Generalizability uncertain./Karpicke & Roediger (2008) · PMID 18276894。正答後の反復想起で遅延再生が向上。抄録のみ。他年齢への一般化は保留。"
+      ],
+      "phase": "plan"
+    }
+  ],
+  "pmids": [
+    "16507066",
+    "18276894"
+  ]
+}

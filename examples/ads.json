@@ -1,0 +1,32 @@
+{
+  "sections": [
+    {
+      "title": "주문당 비용 상한/Break-even cost per order/注文単価の上限",
+      "lines": [
+        "가정 · 주문 4만 원에서 매입·수수료 등 25,000원을 빼면 광고비 상한은 15,000원. 세금·고정비 제외. 전환 0건은 단가를 계산하지 않아요./Assume ₩40k revenue less ₩25k variable costs. ₩15k ad ceiling before tax and overhead. No cost per order without orders./売上4万から変動費25,000を引き上限15,000。税と固定費を除外。注文0なら単価なし。",
+        "광고 문안 · “배송비까지 얼마일까요? 두 개를 담기 전 결제 총액을 먼저 확인하세요.”/Ad draft · “How much with shipping? Check your total before adding a second item.”/広告案「送料込みでいくら？2個目の前に総額を確認」。"
+      ],
+      "phase": "plan",
+      "table": [
+        "채널/Channel/媒体",
+        "주문/Orders/注文",
+        "건당 ₩/CPA ₩/単価₩",
+        [
+          "Naver",
+          10,
+          10000
+        ],
+        [
+          "Meta",
+          4,
+          20000
+        ],
+        [
+          "Google",
+          6,
+          10000
+        ]
+      ]
+    }
+  ]
+}

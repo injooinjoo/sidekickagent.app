@@ -31,7 +31,19 @@
 .product-story:not(.past-entry) .brand img { height: auto; width: 124px; }
 .product-story.past-entry .site-header { position: fixed; left: 0; right: 0; }
 #hero .hero-copy { margin: 0; width: 100%; text-align: center; }
-#hero .lead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#hero .lead {
+  margin: 16px auto 0; max-width: 32em; min-height: 3.1em;
+  font-size: clamp(16px,1.25vw,19px); line-height: 1.55; text-wrap: balance;
+  color: color-mix(in srgb,var(--ink) 86%,transparent); word-break: keep-all;
+}
+@media(max-width:700px) {
+  #hero .lead { min-height: 4.65em; max-width: 25em; margin-top: 12px; }
+  #hero .h1-mark { margin-bottom: 16px; }
+}
+@media(max-width:360px) {
+  #hero .lead { font-size:15px; }
+  :lang(en) #hero .lead { min-height: 6.2em; }
+}
 #hero h1 { margin: 0; font-size: clamp(44px, 4.45vw, 64px); line-height: 1.14; letter-spacing: -.05em; text-wrap: balance; word-break: keep-all; }
 #hero .h1-mark { display: block; margin: 0 auto 28px; width: 80px; height: 80px; }
 .entry-face { display: inline-block; width: 1em; height: 1em; object-fit: cover; border-radius: 50%; vertical-align: -.13em; }
@@ -242,6 +254,9 @@ img.partner-mark[src$="meta.png"] { background: white; padding: .12em; box-sizin
   font:inherit; font-size:15px; font-weight:550; background:transparent; color:var(--ink); border:1px solid var(--line);
   border-radius:26px; min-height:44px; min-width:44px; max-width:100%; padding:8px 16px; cursor:pointer
 }
+.case-picker button,.case-stage button {justify-content:center; text-align:center; line-height:1.3}
+.case-picker select {text-align:center; text-align-last:center; field-sizing:content}
+.case-picker select:has(option:first-child:checked) {width:88px}
 .case-stage button[hidden] {display:none}
 .case-controls button {border-color:transparent; padding:8px 12px}
 .case-controls button:disabled {opacity:.4; cursor:default}
@@ -273,6 +288,18 @@ img.partner-mark[src$="meta.png"] { background: white; padding: .12em; box-sizin
 .case-detail::backdrop {background:#0e18269c}
 .case-detail button {display:block; margin:8px 12px 8px auto; background:var(--ink); color:var(--on-ink)}
 .case-gallery {max-height:calc(88dvh - 64px); padding:0 20px 24px; position:relative; overscroll-behavior:contain; overflow:auto; line-height:1.65; text-align:left; overflow-wrap:anywhere}
+.case-note .case-decision {font-size: .92em; font-weight: 550; margin-top: 12px}
+.case-gallery .handoff {padding-block: 12px; border-block: 1px solid var(--line)}
+.case-gallery .handoff dt {font-weight: 650}
+.case-gallery .handoff dd {margin: 2px 0 14px}
+.case-gallery .handoff dd:last-child {margin-bottom: 0}
+.case-gallery caption {position:static;clip-path:none;width:auto;height:auto;text-align:left;font-weight:650}
+.case-gallery .case-proof {padding-block:12px; border-block-end:1px solid var(--line)}
+.case-gallery .case-proof h4 {margin:0 0 8px}
+.case-gallery .case-proof p {margin:6px 0}
+.case-gallery .case-proof a {color:inherit;text-decoration:underline;margin-right:12px}
+.case-gallery .case-proof pre {font:inherit;white-space:pre-wrap}
+.case-gallery .case-photo img {object-fit:cover}
 .case-gallery h3,.case-gallery table,.case-gallery small {margin:24px 0 10px}
 .case-gallery small {display:block}
 .case-gallery figure,.case-gallery video {display:block; max-width:100%; margin:12px auto; max-height:65vh}
@@ -289,12 +316,26 @@ img.partner-mark[src$="meta.png"] { background: white; padding: .12em; box-sizin
 #goal-form button {display:block; margin:18px auto; cursor:pointer}
 @media(max-width:740px){
   .case-picker select,.case-picker button,.case-stage button {font-size:14px;padding:8px 10px}
-  .case-panel {grid-template-columns:100%; gap:18px; min-height:0; margin:20px 0}
+  .case-panel {grid-template-columns:100%; gap:18px; min-height:0; margin:14px 0 20px}
   .case-panel .sample-work {padding:14px}
   .case-panel .case-photo {height:210px}
-  .case-note {font-size:16px;min-height:134px}
-  .case-note h3 {display:inline; font-size:18px}
-  .case-note .day-kicker {display:inline; margin-right:10px; font-size:14px}
+  .case-note {font-size:16px;line-height:1.52}
+  .case-picker {gap:4px; max-width:410px; margin-inline:auto}
+  .case-picker select {width:auto; max-width:52%; min-width:88px}
+  .product-story .day.case-ready {padding-block:20px 32px}
+  .product-story .day.case-ready .sec-head {margin-bottom:16px}
+  #day.case-ready .section-h {font-size:clamp(19px,5.2vw,22px); line-height:1.38; letter-spacing:-.025em}
+  #day.case-ready .section-p {font-size:14px; line-height:1.4; margin:10px auto 0; text-wrap:balance}
+  .case-controls {max-width:440px; gap:2px; margin-inline:auto}
+  .case-controls button {padding-inline:6px; white-space:normal; text-wrap:balance}
+  .case-controls button[aria-current] {flex:1 0 auto}
+  .case-controls:before {content:""; flex-basis:100%; order:1}
+  .case-controls button:first-child {order:2}
+  .case-controls button:last-child {order:3; min-width:82px}
+  .case-controls button:nth-last-child(2) {order:4}
+  .case-actions button {white-space:normal; text-wrap:balance}
+  .case-note .day-kicker {margin:0; font-size:13px; line-height:1.4; color:var(--muted)}
+  .case-note h3 {display:block; font-size:20px; line-height:1.35; letter-spacing:-.025em; margin:6px 0 10px}
   .case-gallery {padding-inline:14px}
   .case-table {font-size:14px}
   .case-comparison {grid-template-columns:100%}
@@ -303,25 +344,14 @@ img.partner-mark[src$="meta.png"] { background: white; padding: .12em; box-sizin
 #day.case-ready,#start {scroll-margin-top:68px}
 #entry-icon[src$="case-diner.webp"],.sample-work .avatar[src$="case-diner.webp"] {border-radius:32%}
 .case-stage .case-table th {word-break:keep-all}
-@media(max-width:740px) {
-  .case-controls {display:grid;grid-template-columns:repeat(5,1fr)}
-  .case-controls button {padding-inline:2px}
-  .case-controls button:first-child {grid-row:2;grid-column:2}
-  .case-controls button:nth-last-child(2) {grid-row:2;grid-column:4}
-  .case-controls button:last-child {grid-row:2;grid-column:3}
-}
 .case-photo figcaption small {display:block; color:inherit; margin:6px 0 0; font-size:.84em; font-weight:500}
 .case-gallery .case-banner {background:var(--work-bg); color:var(--work); font-size:clamp(20px,3vw,32px); font-weight:650; padding:8%; border-radius:14px; letter-spacing:-.035em}
 .case-gallery video {height: min(55vh,105vw); width:auto; aspect-ratio:9/16; object-fit:cover}
 .case-gallery video.wide {height:auto; width:100%; aspect-ratio:16/9}
 .case-gallery figure:not(.wide,.portrait,.feed) {aspect-ratio:1; max-width:60vh}
 .case-stage :focus-visible,.case-picker :focus-visible,#goal-form :focus-visible {outline:3px solid var(--work); outline-offset:3px}
-
-@media (max-width:430px) {
-  .case-controls:lang(en) {grid-template-columns:repeat(6,1fr);gap:4px}
-  .case-controls:lang(en) button {grid-column:span 2}
-  .case-controls:lang(en) button:first-child {grid-row:3;grid-column:1/3}
-  .case-controls:lang(en) button:nth-last-child(2) {grid-row:3;grid-column:5/7}
-  .case-controls:lang(en) button:last-child {grid-row:3;grid-column:3/5}
-  .case-controls:lang(en) button:nth-child(5):not([hidden]) {grid-column:2/4}
+@media(max-width:359px) {
+  .case-picker {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 6px}
+  .case-picker select {max-width:100%; justify-self:center}
+  .case-picker button {padding-inline:4px; white-space:normal}
 }
