@@ -27,7 +27,7 @@
   --shell-scrim: rgba(27, 30, 35, 0.34);
   --shell-accent: var(--ds-color-accent);
   --shell-surface-content: var(--ds-color-surface-content);
-  --shell-on-accent: #1A1D21;
+  --shell-on-accent: var(--ds-color-on-action);
   --shell-blur: blur(22px) saturate(1.4);
   --shell-card-max: 560px;
   max-width: none; margin: 0; padding: 0;
@@ -64,6 +64,10 @@ body[data-shell] { --header-h: 0px; }
 /* The head (ScreenHeader): ☰ on a narrow window · the title pill · ↻ · ⋯, over the conversation as it scrolls. */
 .work-shell[data-shell] > .work-heading {
   position: sticky; top: 0; z-index: 4; flex-wrap: nowrap; justify-content: flex-start; gap: 8px; padding-top: 16px; padding-bottom: 8px;
+}
+/* Keep earlier lines from showing through the sticky controls on mobile WebKit. */
+.work-shell[data-shell]:has(#work-layout[data-view="thread"]) > .work-heading {
+  background: color-mix(in srgb, var(--shell-app-bg) 96%, transparent);
 }
 .work-shell[data-shell] #work-refresh { margin-left: auto; }
 .work-shell[data-shell] .work-heading > .work-more { margin-left: auto; }
@@ -159,14 +163,14 @@ body[data-shell] { --header-h: 0px; }
   display: block; width: 100%; height: calc(100vh - 76px); height: calc(100dvh - 76px); border: 0; background: transparent;
   color-scheme: light dark;
 }
-.work-shell[data-shell] #work-thread:not([hidden]) { display: flex; flex-direction: column; min-height: calc(100vh - 76px); }
+.work-shell[data-shell] #work-thread:not([hidden]) { display: flex; flex-direction: column; min-height: calc(100dvh - 76px); }
 /* The conversation's name lives in the head's title pill; the section keeps its own heading for a screen reader. */
 .work-shell[data-shell] #work-thread-title, #crws-work #work-home-title,
 .work-shell[data-shell] .studio-detail:has(.a2ui-heading) .studio-title,
 .work-shell[data-shell] .team-detail:has(#team-name) .team-title {
   position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
-.work-shell[data-shell] #work-messages { padding-top: 16px; }
+.work-shell[data-shell] :is(#work-messages, #work-delegate-turn) { padding-top: var(--ds-space-md); }
 
 /* Messages: the app's chat cards. Each sizes to its words, up to a sensible width — never across the column. */
 .work-shell[data-shell] .work-messages { display: flex; flex-direction: column; gap: 12px; }
@@ -231,7 +235,10 @@ body[data-shell] { --header-h: 0px; }
   min-height: 56px; padding: 8px; box-sizing: border-box; border-radius: 28px; background: var(--shell-glass-strong);
   -webkit-backdrop-filter: var(--shell-blur); backdrop-filter: var(--shell-blur);
 }
-.work-shell[data-shell] #work-messages { padding-bottom: 20px; }
+/* Reserve the sticky inset as well as the visible gap above the composer. */
+.work-shell[data-shell] #work-messages {
+  padding-bottom: calc(max(var(--ds-space-xl), env(safe-area-inset-bottom)) + var(--ds-space-xxl));
+}
 /* Match the Next shell's clearance for the sticky header and composer. */
 .work-shell[data-shell] .work-message { scroll-margin-block: 6rem; }
 .work-shell[data-shell] #work-composer textarea {
@@ -268,7 +275,7 @@ body[data-shell] { --header-h: 0px; }
     display: block; position: fixed; inset: 0; z-index: 40; border: 0; padding: 0; background: var(--shell-scrim);
   }
   .work-shell[data-shell] .work-message { max-width: 88%; }
-  .work-shell[data-shell] #work-thread:not([hidden]) { min-height: calc(100vh - 72px); }
+  .work-shell[data-shell] #work-thread:not([hidden]) { min-height: calc(100dvh - 72px); }
   .work-shell[data-shell] .work-title-role { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
