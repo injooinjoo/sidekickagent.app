@@ -13,11 +13,11 @@
       "bytes": 18,
       "sha256": "f462a1a3a4e1374b29d19f66b5566c5a8ca3ddbbb67a14c1741884ff300a229c"
     },
-    "_next/static/b79f233a93afd054594bf95f0b960cb5cec03bab/_buildManifest.js": {
+    "_next/static/737f14f0176103e34514f750639d497223aa5c04/_buildManifest.js": {
       "bytes": 439,
       "sha256": "8e02a75da00e987962f69febfc0e6e24b8e83858177d6174208702329a3646a2"
     },
-    "_next/static/b79f233a93afd054594bf95f0b960cb5cec03bab/_ssgManifest.js": {
+    "_next/static/737f14f0176103e34514f750639d497223aa5c04/_ssgManifest.js": {
       "bytes": 80,
       "sha256": "678f6ce2cb80b1fe72fc67e7412be6e2ab6ada083111b64f7c40d35e3cba5e00"
     },
@@ -1242,8 +1242,8 @@
       "sha256": "e3141cf8e6e8f0b1ebc17a67314fe3ae32a45d67cd5a855cb729a9c913f54256"
     },
     "design/tokens.css": {
-      "bytes": 1891,
-      "sha256": "c4e85d3741e96401c0193cef7409eb3ac1d384a7ff9560736b4a526b06f6587c"
+      "bytes": 6101,
+      "sha256": "8adb808be55d0c7dc19d751b231541ac1627ab6589cb277ddd888f0ed7e256dd"
     },
     "en/privacy/index.html": {
       "bytes": 111375,
@@ -1655,11 +1655,11 @@
     },
     "work/__next._tree.txt": {
       "bytes": 646,
-      "sha256": "92acf1934e37857c268c8afa71061222acfe3d0b8d4366a35d42e3a15148df7d"
+      "sha256": "7bc8c38318502f84b744c0049114e904248c1044488adbb68f171e1d871b2c09"
     },
     "work/__next.work.__PAGE__.txt": {
       "bytes": 75017,
-      "sha256": "2ebc96b2d1bf7e71f11ecc53bafe8b3391a074edd7ed618d2444d8d4995bbe4c"
+      "sha256": "5f8a8480be9c337de4c744c62514f2f5e39ed51ce3abcfc9b93e2c90173a74b9"
     },
     "work/approval-decision.js": {
       "bytes": 13364,
@@ -1859,11 +1859,11 @@
     },
     "work/index.html": {
       "bytes": 94275,
-      "sha256": "ebce3f70251d4bc162447ee662990e213d5d8178ba2687001173ea981ef5ef9b"
+      "sha256": "e8f17517336b8a084b82add559c704114024b0d5ac57446802e979778cb64524"
     },
     "work/index.txt": {
       "bytes": 75832,
-      "sha256": "7f4afc9e8e560ecac51e98b59aae13ce1c7ae4db6beafee57918e5ff3bab14dc"
+      "sha256": "02871506aaaa0392332ced495483123a2ff96291f0b2b19bb565c5be18d48174"
     },
     "work/live-state.js": {
       "bytes": 6598,
@@ -1956,5 +1956,5 @@
   },
   "schema_version": 1,
   "source_repository": "injooinjoo/crws",
-  "source_sha": "b79f233a93afd054594bf95f0b960cb5cec03bab"
+  "source_sha": "737f14f0176103e34514f750639d497223aa5c04"
 }
