@@ -154,10 +154,7 @@ globalThis.crwsHome = (() => {
   apps.addEventListener('click', () => { notice.hidden = !notice.hidden; });
   const line = document.getElementById('entry-line');
   const icon = document.getElementById('entry-icon');
-  const controls = hero.querySelector('.roll-controls');
-  const pause = document.getElementById('roll-pause');
-  const next = document.getElementById('roll-next');
-  let examples = [], current = 0, stopped = false, moving = false;
+  let examples = [], current = 0, moving = false;
   const roll = line.parentElement;
   const more = hero.querySelector('.entry-more');
   function showPreview(item) {
@@ -170,16 +167,11 @@ globalThis.crwsHome = (() => {
     }
     if (text && more.firstChild.nodeType === Node.TEXT_NODE) more.firstChild.textContent = text + ' ';
   }
-  const idle = () => document.hidden || reduced.matches || stopped ||
+  const idle = () => document.hidden || reduced.matches || roll.matches(':hover') ||
     document.activeElement === field || document.activeElement === more || more.matches(':hover') || document.body.classList.contains('past-entry');
 
-  function setStopped(value) {
-    stopped = value;
-    pause.textContent = stopped ? '▶' : 'Ⅱ';
-    pause.setAttribute('aria-label', crwsHome.t(stopped ? '업무 전환 재생' : '업무 전환 일시 정지'));
-  }
-  async function rotate(manual = false) {
-    if (!examples.length || moving || (!manual && idle())) return;
+  async function rotate() {
+    if (!examples.length || moving || idle()) return;
     moving = true;
     try {
       if (!reduced.matches && roll.animate) {
@@ -187,10 +179,10 @@ globalThis.crwsHome = (() => {
           { duration: 160, easing: 'ease-in', fill: 'forwards' });
         await exit.finished;
         exit.cancel();
-        if (!manual && idle()) return;
+        if (idle()) return;
       }
       current = (current + 1) % examples.length;
-      const [id, item] = examples[current];
+      const [, item] = examples[current];
       showPreview(item);
       const { hero: [, , image], companion } = item;
       const [subject, title] = item[document.documentElement.lang]?.hero || item.hero;
@@ -204,9 +196,6 @@ globalThis.crwsHome = (() => {
       line.replaceChildren(first, ' ' + crwsHome.t(title));
       icon.src = '/assets/landing-app/' + image + '.webp';
       document.getElementById('hero-h').setAttribute('aria-label', crwsHome.t('크루즈') + ', ' + line.textContent + (companion === 'coupang' ? ', ' + name : ''));
-      if (manual) {
-        hero.dispatchEvent(new CustomEvent('briefselected', { detail: { id } }));
-      }
       if (!reduced.matches) roll.animate?.([{ opacity: 0, transform: 'translateY(.32em)' }, { opacity: 1, transform: 'none' }],
         { duration: 240, easing: 'ease-out' });
     } finally { moving = false; }
@@ -223,11 +212,6 @@ globalThis.crwsHome = (() => {
     more.addEventListener('click', () => {
       hero.dispatchEvent(new CustomEvent('briefselected', { detail: { id: examples[current][0], preview: true } }));
     });
-    controls.hidden = false;
-    pause.hidden = reduced.matches;
-    reduced.addEventListener('change', () => { pause.hidden = reduced.matches; });
-    pause.addEventListener('click', () => setStopped(!stopped));
-    next.addEventListener('click', () => { setStopped(true); rotate(true); });
   });
   let timer;
   window.addEventListener('pageshow', () => { timer = setInterval(rotate, 7500); });

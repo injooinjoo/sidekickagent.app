@@ -3,6 +3,7 @@ import {
   sidekickFromLaunch, turnWasAccepted,
 } from './thread-model.js';
 import { attachmentView, threadAttachmentRows } from './attachments.js';
+import { turnActivity, progressView } from './delegate.js';
 import { threadRefresh } from './thread-refresh.js';
 import { homeLists, startOfToday } from './home-lists.js';
 import { UNSUPPORTED_COPY, messageView } from './message-view.js';
@@ -92,7 +93,19 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
       captured.userId === auth.user()?.id && captured.projectId === state.projectId && captured.threadId === state.threadId;
   }
 
+  const followUp = turnActivity(window, document,
+    (job, path, { signal }) => request(job.scope, path, {}, READ_TIMEOUT, signal),
+    (job, change) => {
+      if (!current(job.scope) || state.pending !== job.record || !job.record.sending) return;
+      const body = change.payload;
+      if (change.kind === 'snapshot' && body?.client_message_id !== job.record.id) return;
+      const draft = change.kind === 'snapshot' ? progressView(body.flow).draft : '';
+      job.preview.textContent = draft;
+      job.preview.hidden = !draft;
+    });
+
   function invalidate() {
+    followUp.stop();
     leaveDelegate();
     state.generation += 1;
     sendingCard = false;
@@ -341,7 +354,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     }
   }
 
-  async function readThread({ focus = false, sent = false, signal, publish } = {}) {
+  async function readThread({ focus = false, alignTurn = false, sent = false, signal, publish } = {}) {
     const captured = scope();
     const read = ++state.read;
     const background = Boolean(signal);
@@ -375,6 +388,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
       else refresh.stop();
       notice(sent || confirmed ? '메시지를 보냈어요.' : '');
       if (focus) nodes.heading.focus();
+      if (alignTurn) document.dispatchEvent(new window.CustomEvent('work:turn-ready'));
     } catch (error) {
       if (!current(captured) || read !== state.read || signal?.aborted) return;
       if (validator && error?.status === 304) return;
@@ -571,19 +585,51 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     pending.sending = true;
     updateComposer();
     notice('메시지를 보내고 있어요.');
+    const question = document.createElement('li');
+    question.className = 'work-message';
+    question.dataset.role = 'user';
+    const message = document.createElement('p');
+    message.textContent = text;
+    question.append(message);
+    const preview = document.createElement('li');
+    preview.className = 'work-message work-delegate-draft';
+    preview.dataset.kind = 'progress';
+    preview.hidden = true;
+
+    const timer = window.setTimeout(() => {
+      if (current(captured) && state.pending === pending && pending.sending) {
+        nodes.draft.value = '';
+        nodes.messages.append(question, preview);
+        nodes.empty.hidden = true;
+        document.dispatchEvent(new window.CustomEvent('work:turn-ready', { detail: { pending: true } }));
+        followUp.follow(JSON.stringify([captured.token, captured.userId, captured.projectId, id]),
+          { scope: captured, record: pending, preview });
+      }
+    }, 1200);
     try {
-      const body = JSON.stringify(pending.body);
-      const answer = await request(captured, '/chat-relay', { method: 'POST', body }, TURN_TIMEOUT);
+      let answer;
+      try {
+        const body = JSON.stringify(pending.body);
+        answer = await request(captured, '/chat-relay', { method: 'POST', body }, TURN_TIMEOUT);
+      } finally {
+        window.clearTimeout(timer);
+        if (current(captured)) followUp.stop();
+      }
       if (!current(captured) || state.pending !== pending) return;
       if (!turnWasAccepted(answer, captured, pending.id)) throw new Error('invalid_turn_receipt');
       clearTurn();
       updateComposer();
-      await readThread({ sent: true });
+      await readThread({ sent: true, alignTurn: true });
     } catch (error) {
       if (!current(captured) || state.pending !== pending) return;
       pending.sending = false;
+      nodes.draft.value = text;
       updateComposer();
       failed(error, '전송을 확인하지 못했어요. 새로고침하거나 같은 메시지를 다시 보내 주세요.');
+    } finally {
+      question.remove();
+      preview.remove();
+      if (current(captured) && !nodes.messages.children.length) nodes.empty.hidden = false;
     }
   }
 
@@ -606,7 +652,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
       state.threadId = view.threadId;
       nodes.threads.value = state.threadId;
       const target = scope();
-      readThread({ focus: true }).then(() => {
+      readThread({ alignTurn: true }).then(() => {
         if (current(target) && state.thread) readProject();
       });
     }

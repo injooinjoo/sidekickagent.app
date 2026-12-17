@@ -1,7 +1,7 @@
 :HL["/_next/static/css/640c058e9a119639.css","style"]
 :HL["/_next/static/css/96af1f665cb14ee4.css","style"]
 :HL["/_next/static/css/3f85718ebfed07d3.css","style"]
-:HL["/_next/static/css/057618727a71a812.css","style"]
+:HL["/_next/static/css/3358810b7a181523.css","style"]
 :HL["/app-mode.js","script"]
 :HL["/pwa.js","script"]
 :HL["/maintenance.js","script"]
@@ -12,4 +12,4 @@
 :HL["/assets/crws-wordmark.svg","image"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"work","h":96,"c":"$Q2"}]]
-0:{"b":"737f14f0176103e34514f750639d497223aa5c04","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"ebaa14b5321cdba60f4558b2c2b53bed0d12ed45","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

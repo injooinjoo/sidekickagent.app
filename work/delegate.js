@@ -66,6 +66,13 @@ export function answerView(message) {
     note: base.unsupported ? `${UNSUPPORTED_COPY} ${base.unsupported}` : '', choices };
 }
 
+export function turnActivity(window, document, call, receive) {
+  return liveState({ window, document, prefix: 'sidekick-delegate-activity', every: ACTIVITY_EVERY,
+    read: (job, signal) => call(job, `/chat-relay/activity?${new URLSearchParams({ workspace_id: job.scope.projectId,
+      user_id: job.scope.userId, client_message_id: job.record.id })}`, { signal }),
+    receive });
+}
+
 // 진행 묻기(또는 업무의 진행 흐름)에서 지금 한 줄·지금 단계·쓰는 중인 답·맡은 직원 이름.
 export function progressView(flow, assignee) {
   const steps = Array.isArray(flow?.steps) ? flow.steps : [];
@@ -131,10 +138,7 @@ export function delegateTurn({ window, document, storage, request, onChange, inA
 
   // 탭 간에 나눌 열쇠: 토큰·계정·프로젝트·턴. 다른 계정이나 다른 턴의 탭과는 나누지 않는다.
   const turnKey = (job) => JSON.stringify([job.scope.token || '', job.scope.userId, job.scope.projectId, job.record.id]);
-  const activity = liveState({ window, document, prefix: 'sidekick-delegate-activity', every: ACTIVITY_EVERY,
-    read: (job, signal) => call(job, `/chat-relay/activity?${new URLSearchParams({ workspace_id: job.scope.projectId,
-      user_id: job.scope.userId, client_message_id: job.record.id })}`, { signal }),
-    receive: (job, change) => activityChanged(job, change) });
+  const activity = turnActivity(window, document, call, activityChanged);
   const runs = liveState({ window, document, prefix: 'sidekick-delegate-run', every: RUN_EVERY,
     read: (job, signal) => call(job, `/runs/${encodeURIComponent(job.run.run_id)}`, { signal }),
     receive: (job, change) => void runChanged(job, change) });
@@ -208,9 +212,11 @@ export function delegateTurn({ window, document, storage, request, onChange, inA
     if (payload?.client_message_id !== job.record.id) return refused(job, { status: 500 });
     if (payload.kind === 'run') return followRun(job, payload);
     if (payload.status === 'processing') {
+      // Check a short turn once early, then use the normal cadence for long jobs.
+      const delay = job.processing ? REASK_EVERY : RUN_EVERY;
       job.processing = true;
       update(job, { phase: 'waiting' });
-      if (visible()) job.reaskTimer = window.setTimeout(() => ask(job), REASK_EVERY);
+      if (visible()) job.reaskTimer = window.setTimeout(() => ask(job), delay);
       return;
     }
     const answer = answerView(Array.isArray(payload.messages) ? payload.messages[0] : null);
