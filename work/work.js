@@ -1,6 +1,6 @@
 import {
   THREAD_PAGE_SIZE, accountSidekickStart, hasConfirmedTurn, listsForProject, pickerGroups, projectsForAccount, reconcileThread, turnBody,
-  sidekickFromLaunch, turnWasAccepted,
+  resumeThreadId, sidekickFromLaunch, turnWasAccepted,
 } from './thread-model.js';
 import { attachmentView, threadAttachmentRows } from './attachments.js';
 import { turnActivity, progressView } from './delegate.js';
@@ -320,11 +320,19 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     notice(errorCopy(error, fallback));
   }
 
+  // Only a verified detail read can establish a resume target. Never persist messages or credentials.
+  function rememberThread(threadId) {
+    const { crwsThread, ...rest } = window.history.state || {};
+    if (threadId) rest.crwsThread = { userId: state.userId, projectId: state.projectId, threadId };
+    window.history.replaceState(rest, '');
+  }
+
   function applyThreadSnapshot(captured, payload, background = false) {
     const next = reconcileThread(state.thread, payload, captured, mergeVersionedMessageFields, canonicalMessageSequence);
     // A repeated poll must not replace DOM nodes and close an attachment already open.
     const changed = !background || JSON.stringify(state.thread) !== JSON.stringify(next);
     // Keep the message identities captured by the current card handlers on an unchanged poll.
+    if (!state.thread) rememberThread(next.id);
     if (changed) state.thread = next;
     const confirmed = state.pending && !state.pending.sending && hasConfirmedTurn(next, state.pending.id);
     if (confirmed) clearTurn();
@@ -335,6 +343,9 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
 
   function clearDeniedThread() {
     invalidate();
+    rememberThread('');
+    state.threadId = '';
+    nodes.threads.value = '';
     state.thread = null;
     state.etag = null;
     clearTurn();
@@ -434,25 +445,27 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
   }
 
   // One read of the project's first conversation page and its activity since local midnight, nothing repeating.
-  async function readProject() {
+  async function readProject({ sidebarOnly = false } = {}) {
     const captured = scope();
     const read = ++state.homeRead;
     const fresh = () => current(captured) && read === state.homeRead;
-    notice('오늘 할 일을 불러오고 있어요.');
+    if (!sidebarOnly && !state.threadId) notice('오늘 할 일을 불러오고 있어요.');
     try {
-      const threads = await request(captured, `/threads?${query(captured, { limit: String(THREAD_PAGE_SIZE) })}`);
+      const threads = await request(captured, `/threads?${query(captured, { limit: String(THREAD_PAGE_SIZE), sidebar: 'true' })}`);
       if (!fresh()) return;
       state.threads = listsForProject(threads, captured);
       pickedOptions(nodes.threads, state.threads, '대화 선택');
       if (state.threadId) nodes.threads.value = state.threadId;
+      if (sidebarOnly) return;
       const since = startOfToday(new window.Date());
       const activity = await request(captured, `/project-activity?${query(captured, { since })}`);
       if (!fresh()) return;
       drawHome(homeLists(activity, state.threads, captured.projectId));
       state.homeReadAt = window.Date.now();
-      notice('');
+      if (!state.threadId) notice('');
     } catch (error) {
       if (!fresh()) return;
+      if (sidebarOnly && ![401, 403, 423].includes(error?.status)) return;
       drawHome(null);
       failed(error, '오늘 할 일을 불러오지 못했어요.');
       nodes.homeRetry.hidden = nodes.layout.hidden;
@@ -464,15 +477,28 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     else failed(error, fallback);
   }
 
-  async function selectProject(id) {
+  async function selectProject(id, saved) {
     invalidate();
     eraseThread();
     state.projectId = state.projects.find((project) => project.id === id)?.id || '';
     state.threads = [];
+    state.homeReadAt = 0;
     drawHome(null);
     pickedOptions(nodes.threads, [], '대화 선택');
     // This history entry survives reload. Copying the URL carries no project or account id.
-    window.history.replaceState({ ...window.history.state, crwsProject: state.projectId }, '', window.location.pathname);
+    state.threadId = resumeThreadId(saved, state.userId, state.projectId);
+    const entry = { ...window.history.state, crwsProject: state.projectId };
+    if (!state.threadId) delete entry.crwsThread;
+    window.history.replaceState(entry, '', window.location.pathname);
+    if (state.threadId) {
+      // Start with the selected detail, even if it is outside the first page.
+      const target = scope();
+      await readThread({ alignTurn: true });
+      if (!current(target)) {
+        if (!state.threadId && state.projectId === id && state.userId === target.userId && !state.homeReadAt) await readProject();
+        return;
+      }
+    }
     if (state.projectId) await readProject();
     else notice('');
   }
@@ -481,6 +507,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     invalidate();
     eraseThread();
     state.threadId = state.threads.some((thread) => thread.id === id) || state.homeThreads.has(id) ? id : '';
+    rememberThread('');
     if (state.threadId) await readThread({ focus: true });
     else notice('');
   }
@@ -492,7 +519,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     nodes.refresh.hidden = !token;
     if (!token) {
       if (window.history.state?.crwsProject) {
-        const { crwsProject, ...rest } = window.history.state;
+        const { crwsProject, crwsThread, ...rest } = window.history.state;
         window.history.replaceState(rest, '');
       }
       nodes.signIn.hidden = false;
@@ -540,6 +567,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
   async function openProjects() {
     pickedOptions(nodes.projects, state.projects, '프로젝트 선택', pickerGroups(state.projects));
     nodes.layout.hidden = false;
+    const saved = requested ? null : window.history.state?.crwsThread;
     const asked = requested || window.history.state?.crwsProject;
     requested = null;
     const project = state.projects.find((item) => item.id === asked) || state.projects.find((item) => item.recent) ||
@@ -547,7 +575,7 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     nodes.projects.value = project.id;
     const owner = state.userId;
     const token = auth.token();
-    await selectProject(project.id);
+    await selectProject(project.id, saved);
     if (token && token === auth.token() && owner === state.userId && state.projectId === project.id &&
         !state.threadId && !nodes.home.hidden) restoreHomeDraft(owner);
   }
@@ -597,12 +625,12 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
     preview.dataset.kind = 'progress';
     preview.hidden = true;
 
+    nodes.draft.value = '';
+    nodes.messages.append(question, preview);
+    nodes.empty.hidden = true;
+    document.dispatchEvent(new window.CustomEvent('work:turn-ready', { detail: { pending: true } }));
     const timer = window.setTimeout(() => {
       if (current(captured) && state.pending === pending && pending.sending) {
-        nodes.draft.value = '';
-        nodes.messages.append(question, preview);
-        nodes.empty.hidden = true;
-        document.dispatchEvent(new window.CustomEvent('work:turn-ready', { detail: { pending: true } }));
         followUp.follow(JSON.stringify([captured.token, captured.userId, captured.projectId, id]),
           { scope: captured, record: pending, preview });
       }
@@ -671,8 +699,10 @@ export function mountWorkPage({ auth, document, window, mergeVersionedMessageFie
   nodes.homeRetry.addEventListener('click', () => readProject());
   nodes.startButton.addEventListener('click', startSidekick);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && state.projectId && state.homeReadAt &&
-        window.Date.now() - state.homeReadAt >= HOME_STALE_AFTER) readProject();
+    if (document.visibilityState !== 'visible' || window.navigator.onLine === false || !state.projectId ||
+        !state.homeReadAt || delegated) return;
+    // A different device may have opened a new conversation even during a short app switch.
+    readProject({ sidebarOnly: window.Date.now() - state.homeReadAt < HOME_STALE_AFTER });
   });
   window.addEventListener('pagehide', eraseAccount);
   window.addEventListener('pageshow', (event) => { if (event.persisted && !inApp()) boot(); });

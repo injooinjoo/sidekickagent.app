@@ -7,6 +7,10 @@ const titleOf = (value, fallback) => (typeof value === 'string' && value.trim())
 
 export const THREAD_PAGE_SIZE = 20;
 
+export function resumeThreadId(saved, userId, projectId) {
+  return saved?.userId === userId && saved.projectId === projectId && validId(saved.threadId) ? saved.threadId : '';
+}
+
 // The account's own crws is the workspace whose server id starts with acctsk_ (account_sidekick.py). Ordinary
 // projects have kind 'personal' too and a name is the person's own words, so neither of those decides it.
 const ACCOUNT_SIDEKICK_PREFIX = 'acctsk_';
