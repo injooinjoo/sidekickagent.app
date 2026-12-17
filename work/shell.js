@@ -347,10 +347,8 @@ export function mountShell({ document, window, auth, ui, sky = mountWorkSky({ do
     choiceHint.textContent = '';
     drafts.write(message.value);
   });
-  // The controller marks a submitted turn read-only synchronously.
-  message.form.addEventListener('submit', () => window.queueMicrotask(() => {
-    if (message.readOnly) drafts.write('');
-  }));
+  // A browser may flush microtasks between submit listeners. Clear only once the controller owns the draft.
+  message.form.addEventListener('work:turn-pending', () => drafts.write(''));
   messages.addEventListener('click', event => {
     if (!message.value || !event.target.closest('.crws-choices button, .a2ui-choice button')) return;
     event.preventDefault();
@@ -365,6 +363,8 @@ export function mountShell({ document, window, auth, ui, sky = mountWorkSky({ do
       message.value = draft;
       message.dispatchEvent(new window.Event('input', { bubbles: true }));
     }
+    if (detail.delegating && state.openThread !== null) beginTurn();
+    if (state.openThread !== detail.thread?.id) messages.style.removeProperty('min-height');
     state.openThread = detail.delegating ? null : detail.thread?.id || '';
     layout.dataset.view = views.current() ? 'page' : state.openThread !== '' ? 'thread' : 'home';
     draw();
@@ -376,6 +376,32 @@ export function mountShell({ document, window, auth, ui, sky = mountWorkSky({ do
     draw();
     readStates(scope);
   });
+  // A short reply needs enough space below it for the question to reach the header.
+  const composer = document.getElementById('work-composer');
+  let followQuestion = false;
+  function beginTurn() { followQuestion = true; }
+  function stopFollowing() { followQuestion = false; }
+  composer.addEventListener('submit', beginTurn);
+  window.addEventListener('wheel', stopFollowing, { passive: true });
+  window.addEventListener('touchmove', stopFollowing, { passive: true });
+  window.addEventListener('keydown', event => {
+    if (['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(event.key)) stopFollowing();
+  });
+  document.addEventListener('work:turn-ready', event => {
+    const opened = state.openThread;
+    window.requestAnimationFrame(() => {
+      if (!followQuestion || !opened || opened !== state.openThread || layout.dataset.view !== 'thread' || layout.dataset.detail) return;
+      if (!event.detail?.pending) stopFollowing();
+      const question = [...messages.children].findLast(row => row.dataset.role === 'user');
+      if (!question) return;
+      const gap = parseFloat(window.getComputedStyle(messages).rowGap);
+      const top = heading.getBoundingClientRect().bottom + gap;
+      const offset = question.getBoundingClientRect().top - messages.getBoundingClientRect().top;
+      messages.style.minHeight = 'calc(100dvh + ' + (offset - top - composer.offsetHeight) + 'px)';
+      window.scrollBy({ top: question.getBoundingClientRect().top - top, behavior: 'instant' });
+    });
+  });
+
   // Only an explicit thread selection focuses the heading. A refresh or
   // return from Studio must leave the reader at their current message.
   document.getElementById('work-thread-title').addEventListener('focus', () => {

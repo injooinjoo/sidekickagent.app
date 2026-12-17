@@ -188,8 +188,6 @@ html:lang(ja) .product-story .home :is(h1, h2, h3, h4, p, b, li, summary) {
 
 /* Preserve the login anchor while longer job names roll through the heading. */
 #hero .hero-copy { position: relative; max-width: 1120px; }
-.roll-controls:not([hidden]) { display: flex; justify-content: center; position: absolute; width: 100%; }
-.roll-controls button { background: none; color: var(--muted); border: 0; width: 44px; height: 44px; font: inherit; cursor: pointer; }
 @media (max-width: 700px) {
   #hero h1 { font-size: clamp(28px, 9.3vw, 44px); }
   #entry-login, #entry-work { margin-top: 46px; }
